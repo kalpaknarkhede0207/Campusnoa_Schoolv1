@@ -1,0 +1,221 @@
+export interface ModuleCatalogItem {
+  key: string;
+  label: string;
+  description: string;
+  category: 'Core' | 'Academics' | 'Finance' | 'Campus' | 'Portals & AI';
+  defaultEnabled: boolean;
+}
+
+export const MODULE_CATALOG: ModuleCatalogItem[] = [
+  { key: 'admissions', label: 'Admissions CRM', description: 'Enquiries, follow-ups, admission form & conversion.', category: 'Core', defaultEnabled: true },
+  { key: 'students', label: 'Student Directory', description: 'Student profiles, sibling groups, promotion & TC register.', category: 'Core', defaultEnabled: true },
+  { key: 'staff', label: 'Staff, Leaves & Payroll', description: 'Employee directory, leave quotas, salary & audits.', category: 'Core', defaultEnabled: true },
+  { key: 'attendance', label: 'Attendance & Hygiene', description: 'Daily roll call, RFID logs, holidays & daily activity.', category: 'Core', defaultEnabled: true },
+  { key: 'academics', label: 'Homework, Diary & Proxy', description: 'Classwork, syllabus, lesson plans, notes & substitutions.', category: 'Academics', defaultEnabled: true },
+  { key: 'exams', label: 'Timetable, Exams & Cards', description: 'Schedules, admit cards, seating rooms, broadsheets & marks.', category: 'Academics', defaultEnabled: true },
+  { key: 'hpc', label: 'NEP 2020 Holistic Progress Card', description: 'Competency-based HPC evaluations for Nursery–8th.', category: 'Academics', defaultEnabled: true },
+  { key: 'fees', label: 'Fees & Receipts', description: 'Fee structures, dues ledger, demand bills & receipts.', category: 'Finance', defaultEnabled: true },
+  { key: 'accounting', label: 'Double-Entry Accounting & Tally', description: 'Dainikee, cashbook, vouchers, cheques & Tally XML export.', category: 'Finance', defaultEnabled: true },
+  { key: 'communication', label: 'Circulars & Inbox', description: 'Announcements, newsletters, feedback & messaging.', category: 'Campus', defaultEnabled: true },
+  { key: 'campusLife', label: 'Events, Calendar & Food Menu', description: 'School calendar, public gallery & meal menu.', category: 'Campus', defaultEnabled: true },
+  { key: 'liveClasses', label: 'Live Classes', description: 'Online class links and live schedule management.', category: 'Campus', defaultEnabled: true },
+  { key: 'transport', label: 'Gate Desk, Certs & Bus', description: 'Bus routes, diesel/service logs, gate passes & certificates.', category: 'Campus', defaultEnabled: true },
+  { key: 'frontOffice', label: 'Visitors & Lost-Found', description: 'Reception visitor register and lost/found logs.', category: 'Campus', defaultEnabled: true },
+  { key: 'inventory', label: 'Store & Indents', description: 'Stock items, purchase indents & consumption logs.', category: 'Campus', defaultEnabled: true },
+  { key: 'library', label: 'Library Management', description: 'Book catalog, issue/return desk & overdue tracking.', category: 'Campus', defaultEnabled: true },
+  { key: 'compliance', label: 'Compliance & Registers', description: 'APAAR, UDISE+ export, board lists & DPDP logs.', category: 'Core', defaultEnabled: true },
+  { key: 'eventPhotos', label: 'Private Child-Only Event Photos', description: 'Teachers tag students so parents see only their own child.', category: 'Portals & AI', defaultEnabled: true },
+  { key: 'aiTools', label: 'AI Helpers & Quick Commands', description: 'Smart circular drafting, quick actions & parent assistant.', category: 'Portals & AI', defaultEnabled: true },
+];
+
+export const COLOR_PRESETS = [
+  {
+    id: 'CAMPUSNOA_NAVY',
+    name: 'CampusNoa Navy & Teal',
+    description: 'Default flagship SaaS palette',
+    primaryColor: '#06285B',
+    secondaryColor: '#009B72',
+    accentColor: '#0066CC',
+    sidebarColor: '#06285B',
+  },
+  {
+    id: 'ROYAL_MAROON',
+    name: 'Royal Maroon & Gold',
+    description: 'Heritage & convent schools',
+    primaryColor: '#5B1A18',
+    secondaryColor: '#C28E2C',
+    accentColor: '#8B2635',
+    sidebarColor: '#4A1413',
+  },
+  {
+    id: 'FOREST_GREEN',
+    name: 'Forest Green & Emerald',
+    description: 'Modern & eco CBSE schools',
+    primaryColor: '#0F4C3A',
+    secondaryColor: '#10B981',
+    accentColor: '#047857',
+    sidebarColor: '#0B3A2C',
+  },
+  {
+    id: 'CLASSIC_SLATE',
+    name: 'Classic Slate & Indigo',
+    description: 'Minimal executive look',
+    primaryColor: '#1E293B',
+    secondaryColor: '#4F46E5',
+    accentColor: '#2563EB',
+    sidebarColor: '#0F172A',
+  },
+  {
+    id: 'DEEP_TEAL',
+    name: 'Deep Teal & Amber',
+    description: 'Warm approachable primary school look',
+    primaryColor: '#134E4A',
+    secondaryColor: '#D97706',
+    accentColor: '#0D9488',
+    sidebarColor: '#0D3B38',
+  },
+];
+
+export type EnabledModulesMap = Record<string, boolean>;
+
+export function buildModulesMap(overrides: Partial<EnabledModulesMap> = {}): EnabledModulesMap {
+  const map: EnabledModulesMap = {};
+  for (const m of MODULE_CATALOG) {
+    map[m.key] = overrides[m.key] !== undefined ? Boolean(overrides[m.key]) : m.defaultEnabled;
+  }
+  return map;
+}
+
+export interface TemplatePresetDef {
+  id: 'PRE_PRIMARY' | 'PRIMARY_K8' | 'FULL_K10' | 'FINANCE_FIRST';
+  name: string;
+  description: string;
+  enabledModules: EnabledModulesMap;
+  templateConfig: {
+    scholarNoLabel: string;
+    receiptPrefix: string;
+    footerNote: string;
+    showPoweredBy: boolean;
+    enabledClasses: string[];
+  };
+}
+
+export const TEMPLATE_PRESETS: TemplatePresetDef[] = [
+  {
+    id: 'FULL_K10',
+    name: 'Full K–10 Suite',
+    description: 'All modules enabled for complete Nursery–10th operations.',
+    enabledModules: buildModulesMap(),
+    templateConfig: {
+      scholarNoLabel: 'Scholar No.',
+      receiptPrefix: 'REC/2026-27/',
+      footerNote: 'Thank you for trusting our institution.',
+      showPoweredBy: true,
+      enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'],
+    },
+  },
+  {
+    id: 'PRIMARY_K8',
+    name: 'Primary & Middle (K–8)',
+    description: 'Academics, NEP HPC, fees, attendance, transport & parent photos.',
+    enabledModules: buildModulesMap({
+      library: false,
+      inventory: false,
+      liveClasses: false,
+    }),
+    templateConfig: {
+      scholarNoLabel: 'Admission No.',
+      receiptPrefix: 'FEE/2026/',
+      footerNote: 'Nursery to 8th Standard · NEP 2020 Ready.',
+      showPoweredBy: true,
+      enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'],
+    },
+  },
+  {
+    id: 'PRE_PRIMARY',
+    name: 'Pre-Primary & Preschool',
+    description: 'Simple setup for Nursery–UKG with attendance, fees & private child photos.',
+    enabledModules: buildModulesMap({
+      exams: false,
+      hpc: false,
+      library: false,
+      inventory: false,
+      liveClasses: false,
+      accounting: false,
+      compliance: false,
+      frontOffice: false,
+    }),
+    templateConfig: {
+      scholarNoLabel: 'Kid ID',
+      receiptPrefix: 'PRE/2026/',
+      footerNote: 'Joyful Early Learning Campus.',
+      showPoweredBy: true,
+      enabledClasses: ['Nursery', 'LKG', 'UKG'],
+    },
+  },
+  {
+    id: 'FINANCE_FIRST',
+    name: 'Finance & Accounting First',
+    description: 'Focused on students, fee collection, double-entry accounts & Tally export.',
+    enabledModules: buildModulesMap({
+      academics: false,
+      exams: false,
+      hpc: false,
+      campusLife: false,
+      liveClasses: false,
+      library: false,
+      inventory: false,
+      eventPhotos: false,
+      frontOffice: false,
+    }),
+    templateConfig: {
+      scholarNoLabel: 'GR No.',
+      receiptPrefix: 'ACC/2026-27/',
+      footerNote: 'Subject to school trust audit guidelines.',
+      showPoweredBy: true,
+      enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'],
+    },
+  },
+];
+
+export function getPresetById(id?: string): TemplatePresetDef {
+  return TEMPLATE_PRESETS.find((p) => p.id === id) || TEMPLATE_PRESETS[0];
+}
+
+export interface PortalModuleItem {
+  key: string;
+  label: string;
+  route: string;
+}
+
+export const PORTAL_MODULES: Record<'TEACHER' | 'PARENT', PortalModuleItem[]> = {
+  TEACHER: [
+    { key: 'attendance', label: 'Attendance & Care', route: '/teacher/attendance' },
+    { key: 'academics', label: 'Homework & Quiz', route: '/teacher/academics' },
+    { key: 'exams', label: 'Marks & NEP', route: '/teacher/marks' },
+    { key: 'staff', label: 'Leaves & PTM', route: '/teacher/leaves' },
+    { key: 'eventPhotos', label: 'Event Photos', route: '/teacher/photos' },
+    { key: 'communication', label: 'Circulars & Chat', route: '/teacher/communication' },
+  ],
+  PARENT: [
+    { key: 'attendance', label: 'Attendance & Care', route: '/parent/attendance' },
+    { key: 'academics', label: 'Homework & Marks', route: '/parent/academics' },
+    { key: 'fees', label: 'Fees & Receipts', route: '/parent/fees' },
+    { key: 'requests', label: 'Leaves & Gate PIN', route: '/parent/requests' },
+    { key: 'profile', label: 'Profile & Pickups', route: '/parent/profile' },
+    { key: 'transport', label: 'Bus & GPS', route: '/parent/transport' },
+    { key: 'eventPhotos', label: 'Child Photos', route: '/parent/photos' },
+    { key: 'communication', label: 'PTM, Menu & Alerts', route: '/parent/communication' },
+  ],
+};
+
+export function defaultRoleModuleAccess(): Record<string, Record<string, boolean>> {
+  const result: Record<string, Record<string, boolean>> = {};
+  for (const [role, items] of Object.entries(PORTAL_MODULES)) {
+    result[role] = {};
+    for (const item of items) {
+      result[role][item.key] = true;
+    }
+  }
+  return result;
+}

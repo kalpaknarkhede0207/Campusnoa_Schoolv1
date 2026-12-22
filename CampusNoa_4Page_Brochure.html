@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusNoa School ERP — 4-Page Product Brochure</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      margin: 12mm auto;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Typography & Shared Elements */
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wordmark-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+    }
+    .wordmark-mark.light {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .wordmark-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .wordmark-sub {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    .page-header {
+      padding: 14mm 16mm 8mm 16mm;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .page-footer {
+      padding: 7mm 16mm;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    /* PAGE 1: COVER / OVERVIEW */
+    .cover {
+      background: linear-gradient(155deg, #0b1536 0%, #10255a 58%, #1e3a8a 100%);
+      color: #ffffff;
+    }
+
+    .cover-top {
+      padding: 16mm 18mm 0 18mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cover-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #bfdbfe;
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .cover-body {
+      padding: 14mm 18mm 10mm 18mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cover-h1 {
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin-bottom: 18px;
+    }
+
+    .cover-h1 span {
+      color: #93c5fd;
+    }
+
+    .cover-lead {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #dbeafe;
+      max-width: 165mm;
+      margin-bottom: 26px;
+    }
+
+    .cover-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .cover-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 16px 14px;
+    }
+
+    .cover-card-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .cover-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .cover-card-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .cover-strip {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 10mm 18mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 4px solid #3b82f6;
+    }
+
+    .cover-strip-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .cover-strip-sub {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    /* INNER FEATURE PAGES (PAGE 2 & PAGE 3) */
+    .content-area {
+      padding: 9mm 16mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-intro {
+      margin-bottom: 2px;
+    }
+
+    .section-intro h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .section-intro p {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .feature-block {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .feature-block-head {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feature-block-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .feature-block-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      padding: 12px 14px;
+    }
+
+    .feature-item h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .feature-item p {
+      font-size: 11.2px;
+      line-height: 1.42;
+      color: #475569;
+    }
+
+    /* PAGE 4: CONCLUSION & KALVION DETAILS */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .benefit-box {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 6px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+
+    .benefit-box h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .benefit-box p {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .timeline-step {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .timeline-day {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+
+    .timeline-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .timeline-desc {
+      font-size: 11px;
+      line-height: 1.4;
+      color: #475569;
+    }
+
+    .company-card {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .company-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 12px;
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .company-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .company-val {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .visit-link {
+      color: #93c5fd;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+  <section class="page cover">
+    <div class="cover-top">
+      <div class="wordmark">
+        <div class="wordmark-mark light">CN</div>
+        <div>
+          <div class="wordmark-title">CampusNoa</div>
+          <div class="wordmark-sub">School ERP Platform</div>
+        </div>
+      </div>
+      <div class="cover-pill" style="margin-bottom: 0;">Nursery to 10th Standard</div>
+    </div>
+
+    <div class="cover-body">
+      <div class="cover-pill">Complete School Management Product Overview</div>
+      <h1 class="cover-h1">
+        One Unified Platform.<br />
+        <span>Complete Control Over</span><br />
+        Every School Operation.
+      </h1>
+      <p class="cover-lead">
+        Replace scattered spreadsheets, disconnected fee registers, manual attendance files, and informal messaging groups. CampusNoa brings your Principal Desk, Accounts Office, Teachers, Parents, and Students together into a single, easy-to-use school management system built for Indian schools.
+      </p>
+
+      <div class="cover-cards">
+        <div class="cover-card">
+          <div class="cover-card-num">4 Portals</div>
+          <div class="cover-card-title">Dedicated Role Access</div>
+          <div class="cover-card-desc">
+            Separate, distraction-free portals for Principal &amp; Admin, Teachers, Parents, and Students.
+          </div>
+        </div>
+        <div class="cover-card">
+          <div class="cover-card-num">100%</div>
+          <div class="cover-card-title">Transparent Finance</div>
+          <div class="cover-card-desc">
+            Fee collection, demand bills, cheque tracking, expense vouchers, daily cashbook, and Tally export.
+          </div>
+        </div>
+        <div class="cover-card">
+          <div class="cover-card-num">5,000+</div>
+          <div class="cover-card-title">Built for Large Schools</div>
+          <div class="cover-card-desc">
+            Instant student search, class-section scoping, and fast bulk printing for growing campuses.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-strip">
+      <div>
+        <div class="cover-strip-title">Designed for CBSE &amp; State Board Schools (Nursery – 10th)</div>
+        <div class="cover-strip-sub">Admissions • Finance &amp; Accounting • Attendance • Examinations • HR &amp; Payroll • Transport &amp; Compliance</div>
+      </div>
+      <div class="cover-strip-title" style="color: #1d4ed8;">Page 1 of 4</div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: FEATURES PART 1 ==================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="wordmark">
+        <div class="wordmark-mark">CN</div>
+        <div>
+          <div class="wordmark-title" style="font-size: 16px;">CampusNoa</div>
+          <div class="wordmark-sub" style="color: #64748b;">Product Features — Part 1</div>
+        </div>
+      </div>
+      <span class="page-tag">Finance, Admissions &amp; Daily Operations</span>
+    </header>
+
+    <div class="content-area">
+      <div class="section-intro">
+        <h2>Core Administration, Fee Control &amp; Student Lifecycle</h2>
+        <p>Every financial transaction, admission record, and daily campus entry is tracked cleanly without paperwork delays.</p>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">01. Complete Finance &amp; School Accounting</span>
+          <span class="feature-block-num">Fee Counter + Accounts</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Fee Structures &amp; Session Copy</h4>
+            <p>Configure class-wise annual or installment fee packages (Nursery–10th), late-fee rules, and copy structures to the next academic year with one click.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Fast Counter Fee Collection</h4>
+            <p>Search students instantly by name, scholar number, or mobile. Collect via Cash, UPI, Online, or Cheque with GST and Advance Fee options.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Demand Bills &amp; Defaulter Follow-Up</h4>
+            <p>Print class-section Fee Demand Notices, record parent follow-up calls, manage concessions/RTE discounts, and track cheque clearance or bounces.</p>
+          </div>
+          <div class="feature-item">
+            <h4>School Accounting &amp; Statements</h4>
+            <p>Manage Bank &amp; Vendor Masters, Expense/Contra/Journal Vouchers, Daily Cash Denomination Verification, Fund Requisitions, Dainikee, Cashbook &amp; Tally Export.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">02. Admissions CRM &amp; Student Directory</span>
+          <span class="feature-block-num">Enrollment to Alumni</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Enquiry &amp; Admission Workflow</h4>
+            <p>Track walk-in and phone enquiries, convert confirmed enquiries to admissions, and maintain complete student &amp; family profiles.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Document Verification Vault</h4>
+            <p>Track verification status of Birth Certificates, Aadhaar, APAAR IDs, Previous TC, and Caste Certificates inside each student profile.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Bulk Promotion &amp; Deleted Archive</h4>
+            <p>Promote entire class sections at session end, graduate 10th pass-outs to Alumni, or restore accidentally deactivated records.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Formal TC Register &amp; Bulk ID Cards</h4>
+            <p>Issue sequential Transfer Certificates with UDISE/PEN details and print Portrait or Landscape Student ID Cards by class and section.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">03. Attendance, Hygiene &amp; Campus Gate Security</span>
+          <span class="feature-block-num">Daily Safety</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Class Attendance &amp; RFID Logs</h4>
+            <p>One-tap daily attendance by teachers alongside automated RFID gate entry/exit logs visible to both Principal and Parents.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Daily Hygiene &amp; Activity Check</h4>
+            <p>Record uniform neatness, tiffin completion, and classroom participation—especially valuable for Pre-Primary and Primary parents.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Guardian Gate Pass &amp; PIN Desk</h4>
+            <p>Secure early-pickup verification using 4-digit parent security PINs, preventing unauthorized student departures.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Front Office &amp; Visitor Log</h4>
+            <p>Maintain visitor entry passes, courier logs, parent appointments, and Lost &amp; Found item tracking at reception.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>CampusNoa School ERP — Product Features</span>
+      <span>Page 2 of 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 3: FEATURES PART 2 ==================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="wordmark">
+        <div class="wordmark-mark">CN</div>
+        <div>
+          <div class="wordmark-title" style="font-size: 16px;">CampusNoa</div>
+          <div class="wordmark-sub" style="color: #64748b;">Product Features — Part 2</div>
+        </div>
+      </div>
+      <span class="page-tag">Examinations, Academics, HR &amp; Portals</span>
+    </header>
+
+    <div class="content-area">
+      <div class="section-intro">
+        <h2>Academic Excellence, Examination Control &amp; Connected Portals</h2>
+        <p>From exam seating plans and NEP 2020 progress cards to teacher leave management and parent communication.</p>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">04. Examinations, Admit Cards &amp; NEP 2020</span>
+          <span class="feature-block-num">Assessment Suite</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Admit Cards &amp; No-Dues Fee Gate</h4>
+            <p>Generate sequential exam roll numbers, enforce optional fee No-Dues checks, and print Hall Tickets and Exam Signature Sheets in bulk.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Exam Room &amp; Seating Allocation</h4>
+            <p>Define exam halls by rows and benches, auto-assign student seating plans, and publish invigilator duty charts.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Result Broadsheet &amp; Ranker List</h4>
+            <p>Assign optional subjects for higher classes, apply CBSE 8-point grading (A1–E2), and generate consolidated class broadsheets with ranks.</p>
+          </div>
+          <div class="feature-item">
+            <h4>NEP 2020 Holistic Progress Card</h4>
+            <p>Record multi-dimensional Stream, Mountain, and Sky assessments with teacher and parent reflections for Nursery to 8th Standard.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">05. Academics, Teacher Desk &amp; Parent Engagement</span>
+          <span class="feature-block-num">Classroom &amp; Home</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Timetable &amp; Proxy Substitutions</h4>
+            <p>Manage weekly class timetables and automatically assign substitute teachers whenever a faculty member is on approved leave.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Homework, Diary &amp; Study Material</h4>
+            <p>Share daily homework, classwork logs, lesson plans, syllabus trackers, study notes, video links, and online practice quizzes.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Parent &amp; Student Portals</h4>
+            <p>Sibling switcher for parents, live attendance calendars, fee payment history, circular acknowledgements, PTM slot booking, and direct messaging.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Transport, Store, Library &amp; Compliance</h4>
+            <p>Bus route &amp; stop management, uniform/book store indents, library circulation, plus UDISE+ export, APAAR/PEN tracking, and DPDP consent logs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-block-head">
+          <span class="feature-block-title">06. Staff &amp; HR Management</span>
+          <span class="feature-block-num">Faculty Operations</span>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>Leave Quotas (CL / EL / SL) &amp; Approvals</h4>
+            <p>Allocate annual Casual, Earned, and Sick leave balances per employee with automatic deduction upon Principal approval.</p>
+          </div>
+          <div class="feature-item">
+            <h4>Geofence Check-In &amp; Employee Gate Pass</h4>
+            <p>Verify staff arrival within campus boundaries, issue mid-day employee gate passes, and maintain monthly payroll &amp; staff ID cards.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>CampusNoa School ERP — Product Features</span>
+      <span>Page 3 of 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 4: CONCLUSION & KALVION ==================== -->
+  <section class="page">
+    <header class="page-header">
+      <div class="wordmark">
+        <div class="wordmark-mark">CN</div>
+        <div>
+          <div class="wordmark-title" style="font-size: 16px;">CampusNoa</div>
+          <div class="wordmark-sub" style="color: #64748b;">Conclusion &amp; Company Details</div>
+        </div>
+      </div>
+      <span class="page-tag">Why Schools Choose CampusNoa</span>
+    </header>
+
+    <div class="content-area" style="justify-content: space-between;">
+      <div>
+        <div class="section-intro" style="margin-bottom: 10px;">
+          <h2>Built for Clarity, Accountability &amp; Effortless Daily Adoption</h2>
+          <p>CampusNoa eliminates operational chaos so Principals can lead, Accountants can close books faster, Teachers can teach, and Parents stay informed.</p>
+        </div>
+
+        <div class="benefits-grid">
+          <div class="benefit-box">
+            <h4>Zero Revenue Leakage</h4>
+            <p>Every fee receipt, concession, refund, cheque bounce, and cash expense is recorded with user accountability and ready for CA &amp; Tally audits.</p>
+          </div>
+          <div class="benefit-box">
+            <h4>Designed for Non-Technical Staff</h4>
+            <p>Clean, large-font screens and instant search ensure clerks, receptionists, and teachers learn the system in minutes—not weeks.</p>
+          </div>
+          <div class="benefit-box">
+            <h4>Indian School &amp; NEP 2020 Ready</h4>
+            <p>Includes APAAR ID, PEN, RTE quota tracking, UDISE+ exports, CBSE grading, and Holistic Progress Cards out of the box.</p>
+          </div>
+          <div class="benefit-box">
+            <h4>Smooth 5,000+ Student Performance</h4>
+            <p>Built to handle large student registers, bulk CSV imports, and class-section printing cleanly without slowing down your office computers.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-intro" style="margin-bottom: 10px;">
+          <h2 style="font-size: 18px;">7-Day Campus Go-Live Roadmap</h2>
+          <p>Fast, guided onboarding with zero disruption to ongoing classes.</p>
+        </div>
+        <div class="timeline-row">
+          <div class="timeline-step">
+            <div class="timeline-day">Days 1 – 2</div>
+            <div class="timeline-title">Data &amp; Fee Setup</div>
+            <div class="timeline-desc">Import student rosters via CSV, configure class fee structures, concessions, and bank/cash heads.</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-day">Days 3 – 4</div>
+            <div class="timeline-title">Staff &amp; Timetable</div>
+            <div class="timeline-desc">Create teacher and accountant logins, assign class subjects, and load weekly timetables.</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-day">Days 5 – 6</div>
+            <div class="timeline-title">ID Cards &amp; Training</div>
+            <div class="timeline-desc">Generate student &amp; staff ID cards and conduct quick hands-on walkthroughs for office &amp; faculty.</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-day">Day 7</div>
+            <div class="timeline-title">Full Campus Live</div>
+            <div class="timeline-desc">Launch parent and student portals, digital fee receipts, daily attendance, and Principal brief.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="company-top">
+          <div class="wordmark">
+            <div class="wordmark-mark light" style="width: 38px; height: 38px; font-size: 15px;">KT</div>
+            <div>
+              <div class="wordmark-title" style="font-size: 18px;">Kalvion Technologies Pvt. Ltd.</div>
+              <div class="wordmark-sub" style="color: #93c5fd;">Enterprise Education Software &amp; Digital Campus Solutions</div>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 11px; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.8px;">Schedule a Live Demo</div>
+            <div style="font-size: 13px; font-weight: 700;">CampusNoa School ERP</div>
+          </div>
+        </div>
+
+        <div class="company-grid">
+          <div>
+            <div class="company-label">Email Support</div>
+            <div class="company-val">support@kalviontech.com</div>
+          </div>
+          <div>
+            <div class="company-label">Phone / WhatsApp</div>
+            <div class="company-val">+91 9730264256</div>
+          </div>
+          <div>
+            <div class="company-label">Official Website</div>
+            <div class="company-val">
+              Visit here: <a href="https://www.kalviontech.com" target="_blank" rel="noreferrer" class="visit-link">www.kalviontech.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>© Kalvion Technologies Pvt. Ltd. — CampusNoa School ERP</span>
+      <span>Page 4 of 4</span>
+    </footer>
+  </section>
+
+</body>
+</html>
