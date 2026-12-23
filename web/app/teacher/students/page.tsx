@@ -35,6 +35,7 @@ interface StudentRow {
   aadhaarNo?: string | null;
   apaarId?: string | null;
   photoUrl?: string | null;
+  canEdit?: boolean;
 }
 
 function compressPhoto(file: File, maxSide = 420): Promise<string> {
@@ -89,6 +90,7 @@ export default function TeacherStudentsPage() {
   const [assignedClasses, setAssignedClasses] = useState<AssignedClass[]>([]);
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('All');
+  const [scope, setScope] = useState<'assigned' | 'all'>('assigned');
   const [loading, setLoading] = useState(true);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -102,7 +104,7 @@ export default function TeacherStudentsPage() {
     setLoading(true);
     try {
       const [stuRes, ovRes] = await Promise.all([
-        apiFetch<{ students: StudentRow[] }>('/teacher/students', { schoolId: activeSchool.id }),
+        apiFetch<{ students: StudentRow[] }>(`/teacher/students?scope=${scope}`, { schoolId: activeSchool.id }),
         apiFetch<{ assignedClasses: AssignedClass[] }>('/teacher/overview', { schoolId: activeSchool.id }),
       ]);
       setStudents(stuRes.students);
@@ -110,7 +112,7 @@ export default function TeacherStudentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeSchool?.id]);
+  }, [activeSchool?.id, scope]);
 
   useEffect(() => {
     loadData();
@@ -260,6 +262,26 @@ export default function TeacherStudentsPage() {
       )}
 
       <Card className="p-3.5 flex flex-wrap items-center gap-3">
+        <div className="inline-flex rounded-md border border-slate-300 overflow-hidden shrink-0">
+          <button
+            type="button"
+            onClick={() => { setScope('assigned'); setClassFilter('All'); }}
+            className={`px-3 py-2 text-xs font-semibold ${
+              scope === 'assigned' ? 'bg-[#06285B] text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            My Classes (Editable)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setScope('all'); setClassFilter('All'); }}
+            className={`px-3 py-2 text-xs font-semibold border-l border-slate-300 ${
+              scope === 'all' ? 'bg-[#06285B] text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            All School (View Only)
+          </button>
+        </div>
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
@@ -274,15 +296,14 @@ export default function TeacherStudentsPage() {
           onChange={(e) => setClassFilter(e.target.value)}
           className="px-3 py-2 rounded-md border border-slate-300 text-xs bg-white"
         >
-          <option value="All">All Assigned Classes ({students.length})</option>
-          {uniqueClasses.map((c) => {
-            const key = `${c.className}-${c.section}`;
-            return (
-              <option key={key} value={key}>
-                Class {key}
-              </option>
-            );
-          })}
+          <option value="All">
+            {scope === 'all' ? `All Classes (${students.length})` : `All Assigned Classes (${students.length})`}
+          </option>
+          {Array.from(new Set(students.map((st) => `${st.className}-${st.section}`))).sort().map((key) => (
+            <option key={key} value={key}>
+              Class {key}
+            </option>
+          ))}
         </select>
       </Card>
 
@@ -315,9 +336,13 @@ export default function TeacherStudentsPage() {
                   )}
                 </div>
               </div>
-              <Button size="sm" variant="outline" onClick={() => openEdit(st)}>
-                <Edit2 className="w-3.5 h-3.5" /> Edit
-              </Button>
+              {st.canEdit !== false ? (
+                <Button size="sm" variant="outline" onClick={() => openEdit(st)}>
+                  <Edit2 className="w-3.5 h-3.5" /> Edit
+                </Button>
+              ) : (
+                <Badge variant="default">View Only</Badge>
+              )}
             </div>
 
             <div className="text-xs text-slate-600 space-y-1 border-t border-slate-100 pt-2.5">

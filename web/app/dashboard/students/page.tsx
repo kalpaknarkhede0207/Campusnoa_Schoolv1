@@ -23,6 +23,7 @@ interface StudentRow {
   rfidCardNo?: string;
   transportOpted: boolean;
   busStopName?: string;
+  photoUrl?: string | null;
   busRoute?: { routeNumber: string; routeName: string; busNumber: string };
 }
 
@@ -160,12 +161,28 @@ export default function StudentsPage() {
                 students.map((s) => (
                   <tr key={s.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">
-                        {s.firstName} {s.lastName}
-                      </p>
-                      <p className="text-[11px] text-slate-500 tabular-nums">
-                        Scholar #{s.scholarNo} • Adm {s.admissionNo}
-                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg overflow-hidden bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold flex items-center justify-center shrink-0">
+                          {s.photoUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={s.photoUrl}
+                              alt={`${s.firstName} ${s.lastName}`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            `${s.firstName[0] || ''}${s.lastName[0] || ''}`.toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 truncate">
+                            {s.firstName} {s.lastName}
+                          </p>
+                          <p className="text-[11px] text-slate-500 tabular-nums">
+                            Scholar #{s.scholarNo} • Adm {s.admissionNo}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant="info">

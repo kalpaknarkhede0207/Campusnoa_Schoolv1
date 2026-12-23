@@ -59,19 +59,27 @@ router.get('/overview', async (req: AuthenticatedRequest, res) => {
 router.get('/students', async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
   const assigned = req.assignedClasses || [];
-  if (assigned.length === 0) {
+  const scope = String(req.query.scope || 'assigned');
+
+  if (scope !== 'all' && assigned.length === 0) {
     res.json({ students: [] });
     return;
   }
 
-  const students = await prisma.student.findMany({
-    where: {
-      schoolId,
-      isActive: true,
-      OR: assigned.map((a) => ({ className: a.className, section: a.section })),
-    },
+  const where: Record<string, unknown> = { schoolId, isActive: true };
+  if (scope !== 'all') {
+    where.OR = assigned.map((a) => ({ className: a.className, section: a.section }));
+  }
+
+  const rows = await prisma.student.findMany({
+    where,
     orderBy: [{ className: 'asc' }, { section: 'asc' }, { firstName: 'asc' }],
   });
+
+  const students = rows.map((st) => ({
+    ...st,
+    canEdit: isClassAssigned(assigned, st.className, st.section),
+  }));
 
   res.json({ students });
 });

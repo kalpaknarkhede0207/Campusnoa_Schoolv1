@@ -203,20 +203,24 @@ test('Concurrent PTM slot booking allows one 200 and returns 409 Conflict for se
 
 test('Teacher RBAC: blocks unassigned class (403) and allows assigned class', async () => {
   const { token, user } = await login('EMP-101', 'teacher123');
-  const nurseryStudent = await prisma.student.findFirst({
-    where: { schoolId: user.schoolId, className: 'Nursery', section: 'A' },
-  });
-  const tenthStudent = await prisma.student.findFirst({
-    where: { schoolId: user.schoolId, className: '10th', section: 'A' },
-  });
+  // Dynamic unassigned student check so tests pass regardless of manual assignments
+  const teacherRow = await prisma.staff.findFirst({ where: { id: user.staffId! }, select: { assignedClasses: true } });
+  const assignedList = Array.isArray(teacherRow?.assignedClasses)
+    ? (teacherRow!.assignedClasses as Array<{ className: string; section: string }>)
+    : [];
+  const allActive = await prisma.student.findMany({ where: { schoolId: user.schoolId, isActive: true } });
+  const nurseryStudent = allActive.find(
+    (s) => !assignedList.some((a) => a.className === s.className && a.section === s.section)
+  );
+  const tenthStudent = allActive.find((s) => s.className === '10th' && s.section === 'A');
   assert.ok(nurseryStudent && tenthStudent);
 
   const denied = await fetch(`${baseUrl}/api/teacher/attendance`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
-      className: 'Nursery',
-      section: 'A',
+      className: nurseryStudent.className,
+      section: nurseryStudent.section,
       date: '2026-12-06',
       entries: [{ studentId: nurseryStudent.id, status: 'PRESENT' }],
     }),
@@ -725,9 +729,14 @@ test('Teacher uploads private Event Photo -> only tagged child parent sees it (4
   const teacher = await login('EMP-101', 'teacher123');
   const parent = await login('devendra.parent@campusnoa.edu.in', 'parent123');
 
-  const nurseryStudent = await prisma.student.findFirst({
-    where: { schoolId: teacher.user.schoolId, className: 'Nursery', section: 'A', isActive: true },
-  });
+  const teacherStaff = await prisma.staff.findFirst({ where: { id: teacher.user.staffId! }, select: { assignedClasses: true } });
+  const assignedList = Array.isArray(teacherStaff?.assignedClasses)
+    ? (teacherStaff!.assignedClasses as Array<{ className: string; section: string }>)
+    : [];
+  const allActive = await prisma.student.findMany({ where: { schoolId: teacher.user.schoolId, isActive: true } });
+  const nurseryStudent = allActive.find(
+    (s) => !assignedList.some((a) => a.className === s.className && a.section === s.section)
+  );
   const chaturvediSiblings = await prisma.student.findMany({
     where: { schoolId: teacher.user.schoolId, siblingGroupCode: 'SIB-CHATURVEDI', isActive: true },
     orderBy: { className: 'asc' },
@@ -997,9 +1006,14 @@ test('User Role -> Staff Auto-Sync, Teacher Students CRUD/Photo, Profile & Paren
   const ninthStudent = await prisma.student.findFirst({
     where: { schoolId, siblingGroupCode: 'SIB-CHATURVEDI', className: '9th', section: 'A', isActive: true },
   });
-  const nurseryStudent = await prisma.student.findFirst({
-    where: { schoolId, className: 'Nursery', section: 'A', isActive: true },
-  });
+  const teacherStaff = await prisma.staff.findFirst({ where: { id: teacher.user.staffId! }, select: { assignedClasses: true } });
+  const assignedList = Array.isArray(teacherStaff?.assignedClasses)
+    ? (teacherStaff!.assignedClasses as Array<{ className: string; section: string }>)
+    : [];
+  const allActive = await prisma.student.findMany({ where: { schoolId, isActive: true } });
+  const nurseryStudent = allActive.find(
+    (s) => !assignedList.some((a) => a.className === s.className && a.section === s.section)
+  );
   assert.ok(ninthStudent && nurseryStudent);
   const origStudentPhoto = ninthStudent.photoUrl;
 
@@ -1056,4 +1070,57 @@ test('User Role -> Staff Auto-Sync, Teacher Students CRUD/Photo, Profile & Paren
   await prisma.staff.update({ where: { id: origTeacherId }, data: { photoUrl: origTeacherPhoto } });
   await prisma.user.delete({ where: { id: createUserBody.user.id } });
   await prisma.staff.delete({ where: { id: createUserBody.staff.id } });
+});
+
+test('Shared Teacher Directory (?scope=all canEdit) & Principal Attendance Submission Tracker (markedByName)', async () => {
+  const admin = await login('admin.bhopal@campusnoa.edu.in', 'admin123');
+  const teacher = await login('EMP-101', 'teacher123');
+  const schoolId = admin.user.schoolId!;
+
+  // 1. Teacher ?scope=all returns all students with accurate canEdit flags
+  const allRes = await fetch(`${baseUrl}/api/teacher/students?scope=all`, {
+    headers: { Authorization: `Bearer ${teacher.token}` },
+  });
+  assert.equal(allRes.status, 200);
+  const allBody = await allRes.json();
+  const assignedRow = allBody.students.find((s: { className: string; section: string }) => s.className === '10th' && s.section === 'A');
+  const unassignedRow = allBody.students.find((s: { canEdit: boolean }) => s.canEdit === false);
+  assert.ok(assignedRow && unassignedRow);
+  assert.equal(assignedRow.canEdit, true);
+  assert.equal(unassignedRow.canEdit, false);
+
+  // 2. Teacher marks attendance -> Principal sees markedByName + classSubmissions
+  const testDate = '2026-12-23';
+  const tenthStudents = await prisma.student.findMany({
+    where: { schoolId, className: '10th', section: 'A', isActive: true },
+  });
+  const markRes = await fetch(`${baseUrl}/api/teacher/attendance`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${teacher.token}` },
+    body: JSON.stringify({
+      className: '10th',
+      section: 'A',
+      date: testDate,
+      entries: tenthStudents.map((s) => ({ studentId: s.id, status: 'PRESENT' })),
+    }),
+  });
+  assert.equal(markRes.status, 200);
+
+  const prinRes = await fetch(`${baseUrl}/api/attendance?date=${testDate}&className=10th&section=A`, {
+    headers: { Authorization: `Bearer ${admin.token}` },
+  });
+  assert.equal(prinRes.status, 200);
+  const prinBody = await prinRes.json();
+  assert.equal(prinBody.roster[0].markedByName, teacher.user.fullName);
+  const tenthSummary = prinBody.classSubmissions.find(
+    (c: { className: string; section: string }) => c.className === '10th' && c.section === 'A'
+  );
+  assert.ok(tenthSummary);
+  assert.equal(tenthSummary.status, 'MARKED');
+  assert.equal(tenthSummary.markedByName, teacher.user.fullName);
+
+  // Cleanup test attendance
+  await prisma.studentAttendance.deleteMany({
+    where: { schoolId, date: testDate, studentId: { in: tenthStudents.map((s) => s.id) } },
+  });
 });

@@ -27,22 +27,93 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
   ]);
 
   const recordMap = new Map(records.map((r) => [r.studentId, r]));
-  const roster = students.map((s) => ({
-    studentId: s.id,
-    scholarNo: s.scholarNo,
-    rollNo: s.rollNo,
-    name: `${s.firstName} ${s.lastName}`.trim(),
-    fatherName: s.fatherName,
-    fatherMobile: s.fatherMobile,
-    className: s.className,
-    section: s.section,
-    status: recordMap.get(s.id)?.status || null,
-    markedVia: recordMap.get(s.id)?.markedVia || null,
-    smsSent: recordMap.get(s.id)?.smsSent || false,
-    remark: recordMap.get(s.id)?.remark || '',
+  const roster = students.map((s) => {
+    const rec = recordMap.get(s.id);
+    return {
+      studentId: s.id,
+      scholarNo: s.scholarNo,
+      rollNo: s.rollNo,
+      name: `${s.firstName} ${s.lastName}`.trim(),
+      fatherName: s.fatherName,
+      fatherMobile: s.fatherMobile,
+      className: s.className,
+      section: s.section,
+      status: rec?.status || null,
+      markedVia: rec?.markedVia || null,
+      markedByName: rec?.markedByName || null,
+      markedAt: rec?.createdAt ? rec.createdAt.toISOString() : null,
+      smsSent: rec?.smsSent || false,
+      remark: rec?.remark || '',
+    };
+  });
+
+  // Compute class-wise teacher submission summary (across all active students on this date)
+  const allStudentsForSummary =
+    className && className !== 'All' || section && section !== 'All'
+      ? await prisma.student.findMany({
+          where: { schoolId, isActive: true },
+          select: { id: true, className: true, section: true },
+        })
+      : students.map((s) => ({ id: s.id, className: s.className, section: s.section }));
+
+  const classMap = new Map<
+    string,
+    {
+      className: string;
+      section: string;
+      totalStudents: number;
+      markedCount: number;
+      presentCount: number;
+      absentCount: number;
+      leaveCount: number;
+      markedByName: string | null;
+      markedVia: string | null;
+      lastMarkedAt: string | null;
+    }
+  >();
+
+  for (const s of allStudentsForSummary) {
+    const key = `${s.className}|||${s.section}`;
+    if (!classMap.has(key)) {
+      classMap.set(key, {
+        className: s.className,
+        section: s.section,
+        totalStudents: 0,
+        markedCount: 0,
+        presentCount: 0,
+        absentCount: 0,
+        leaveCount: 0,
+        markedByName: null,
+        markedVia: null,
+        lastMarkedAt: null,
+      });
+    }
+    const bucket = classMap.get(key)!;
+    bucket.totalStudents += 1;
+    const rec = recordMap.get(s.id);
+    if (rec) {
+      bucket.markedCount += 1;
+      if (rec.status === 'PRESENT') bucket.presentCount += 1;
+      else if (rec.status === 'ABSENT') bucket.absentCount += 1;
+      else bucket.leaveCount += 1;
+      if (rec.markedByName) bucket.markedByName = rec.markedByName;
+      if (rec.markedVia) bucket.markedVia = rec.markedVia;
+      const iso = rec.createdAt.toISOString();
+      if (!bucket.lastMarkedAt || iso > bucket.lastMarkedAt) bucket.lastMarkedAt = iso;
+    }
+  }
+
+  const classSubmissions = Array.from(classMap.values()).map((b) => ({
+    ...b,
+    status:
+      b.markedCount === 0
+        ? ('PENDING' as const)
+        : b.markedCount >= b.totalStudents
+          ? ('MARKED' as const)
+          : ('PARTIAL' as const),
   }));
 
-  res.json({ date, roster });
+  res.json({ date, roster, classSubmissions });
 });
 
 const bulkMarkSchema = z.object({

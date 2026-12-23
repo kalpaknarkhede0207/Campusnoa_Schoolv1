@@ -25,6 +25,23 @@ interface RosterItem {
   className: string;
   section: string;
   status: StatusType | null;
+  markedVia?: string | null;
+  markedByName?: string | null;
+  markedAt?: string | null;
+}
+
+interface ClassSubmission {
+  className: string;
+  section: string;
+  totalStudents: number;
+  markedCount: number;
+  presentCount: number;
+  absentCount: number;
+  leaveCount: number;
+  status: 'MARKED' | 'PARTIAL' | 'PENDING';
+  markedByName: string | null;
+  markedVia: string | null;
+  lastMarkedAt: string | null;
 }
 
 export default function AttendancePage() {
@@ -35,6 +52,7 @@ export default function AttendancePage() {
   const [markedVia, setMarkedVia] = useState<'MANUAL' | 'QR' | 'AI_FACE'>('MANUAL');
   const [sendSms, setSendSms] = useState(true);
   const [roster, setRoster] = useState<RosterItem[]>([]);
+  const [classSubmissions, setClassSubmissions] = useState<ClassSubmission[]>([]);
   const [draftStatus, setDraftStatus] = useState<Record<string, StatusType>>({});
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
@@ -45,11 +63,12 @@ export default function AttendancePage() {
     if (className !== 'All') params.set('className', className);
     if (section !== 'All') params.set('section', section);
 
-    const res = await apiFetch<{ roster: RosterItem[] }>(`/attendance?${params.toString()}`, {
+    const res = await apiFetch<{ roster: RosterItem[]; classSubmissions?: ClassSubmission[] }>(`/attendance?${params.toString()}`, {
       schoolId: activeSchool.id,
     });
 
     setRoster(res.roster);
+    setClassSubmissions(res.classSubmissions || []);
     const initial: Record<string, StatusType> = {};
     for (const item of res.roster) {
       initial[item.studentId] = item.status || 'PRESENT';
@@ -168,6 +187,69 @@ export default function AttendancePage() {
         </div>
       )}
 
+      {classSubmissions.length > 0 && (
+        <Card className="p-4 mb-5 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Class-Wise Teacher Attendance Tracker ({date})
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Shows which teacher marked attendance for each class. Click a class card to filter the register.
+              </p>
+            </div>
+            <Badge variant="success">
+              {classSubmissions.filter((c) => c.status === 'MARKED').length} / {classSubmissions.length} Classes Marked
+            </Badge>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {classSubmissions.map((cs) => {
+              const selected = className === cs.className && section === cs.section;
+              return (
+                <button
+                  key={`${cs.className}-${cs.section}`}
+                  type="button"
+                  onClick={() => {
+                    setClassName(cs.className);
+                    setSection(cs.section);
+                  }}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    selected
+                      ? 'border-[#0066CC] bg-blue-50/70 ring-1 ring-[#0066CC]/30'
+                      : cs.status === 'MARKED'
+                        ? 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70'
+                        : 'border-amber-200 bg-amber-50/40 hover:bg-amber-50/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      Class {cs.className}-{cs.section}
+                    </span>
+                    <Badge
+                      variant={
+                        cs.status === 'MARKED'
+                          ? 'success'
+                          : cs.status === 'PARTIAL'
+                            ? 'warning'
+                            : 'default'
+                      }
+                    >
+                      {cs.status}
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-1 truncate">
+                    {cs.markedByName ? `By: ${cs.markedByName}` : 'Not marked yet'}
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5 tabular-nums">
+                    {cs.markedCount}/{cs.totalStudents} marked • P:{cs.presentCount} A:{cs.absentCount} L:{cs.leaveCount}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
       <Card className="overflow-hidden">
         <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs tabular-nums">
@@ -187,6 +269,7 @@ export default function AttendancePage() {
                 <th className="px-4 py-2.5">Scholar / Roll</th>
                 <th className="px-4 py-2.5">Student &amp; Father</th>
                 <th className="px-4 py-2.5">Class</th>
+                <th className="px-4 py-2.5">Marked By</th>
                 <th className="px-4 py-2.5">Status</th>
               </tr>
             </thead>
@@ -204,6 +287,19 @@ export default function AttendancePage() {
                     </td>
                     <td className="px-4 py-2.5">
                       <Badge variant="info">{r.className}-{r.section}</Badge>
+                    </td>
+                    <td className="px-4 py-2.5 text-[11px]">
+                      {r.markedByName ? (
+                        <div>
+                          <p className="font-semibold text-slate-800">{r.markedByName}</p>
+                          <p className="text-[10px] text-slate-500">
+                            {r.markedVia || 'MANUAL'}
+                            {r.markedAt ? ` • ${new Date(r.markedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">Not marked</span>
+                      )}
                     </td>
                     <td className="px-4 py-2.5">
                       <div className="inline-flex gap-1">
