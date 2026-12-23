@@ -45,7 +45,7 @@ interface ClassSubmission {
 }
 
 export default function AttendancePage() {
-  const { activeSchool } = useAuth();
+  const { user, activeSchool } = useAuth();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [className, setClassName] = useState('All');
   const [section, setSection] = useState('All');
@@ -53,9 +53,12 @@ export default function AttendancePage() {
   const [sendSms, setSendSms] = useState(true);
   const [roster, setRoster] = useState<RosterItem[]>([]);
   const [classSubmissions, setClassSubmissions] = useState<ClassSubmission[]>([]);
+  const [allowPrincipalMark, setAllowPrincipalMark] = useState(false);
   const [draftStatus, setDraftStatus] = useState<Record<string, StatusType>>({});
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+
+  const canMark = user?.role === 'SUPER_ADMIN' || user?.role === 'TEACHER' || allowPrincipalMark;
 
   const loadRoster = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -63,12 +66,17 @@ export default function AttendancePage() {
     if (className !== 'All') params.set('className', className);
     if (section !== 'All') params.set('section', section);
 
-    const res = await apiFetch<{ roster: RosterItem[]; classSubmissions?: ClassSubmission[] }>(`/attendance?${params.toString()}`, {
+    const res = await apiFetch<{
+      roster: RosterItem[];
+      classSubmissions?: ClassSubmission[];
+      allowPrincipalAttendanceMarking?: boolean;
+    }>(`/attendance?${params.toString()}`, {
       schoolId: activeSchool.id,
     });
 
     setRoster(res.roster);
     setClassSubmissions(res.classSubmissions || []);
+    setAllowPrincipalMark(res.allowPrincipalAttendanceMarking === true);
     const initial: Record<string, StatusType> = {};
     for (const item of res.roster) {
       initial[item.studentId] = item.status || 'PRESENT';
@@ -257,9 +265,13 @@ export default function AttendancePage() {
             <Badge variant="danger">Absent: {counts.absent}</Badge>
             <Badge variant="warning">Leave: {counts.leave}</Badge>
           </div>
-          <Button onClick={handleSubmit} disabled={saving || roster.length === 0}>
-            <Send className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Submit Attendance'}
-          </Button>
+          {canMark ? (
+            <Button onClick={handleSubmit} disabled={saving || roster.length === 0}>
+              <Send className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Submit Attendance'}
+            </Button>
+          ) : (
+            <Badge variant="info">View-Only — Marked by Teachers</Badge>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -302,28 +314,44 @@ export default function AttendancePage() {
                       )}
                     </td>
                     <td className="px-4 py-2.5">
-                      <div className="inline-flex gap-1">
-                        {(['PRESENT', 'ABSENT', 'LEAVE'] as StatusType[]).map((st) => (
-                          <button
-                            key={st}
-                            type="button"
-                            onClick={() =>
-                              setDraftStatus((prev) => ({ ...prev, [r.studentId]: st }))
-                            }
-                            className={`px-2.5 py-1 rounded text-[11px] font-semibold ${
-                              current === st
-                                ? st === 'PRESENT'
-                                  ? 'bg-emerald-700 text-white'
-                                  : st === 'ABSENT'
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-amber-600 text-white'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            }`}
-                          >
-                            {st === 'PRESENT' ? 'P' : st === 'ABSENT' ? 'A' : 'L'}
-                          </button>
-                        ))}
-                      </div>
+                      {canMark ? (
+                        <div className="inline-flex gap-1">
+                          {(['PRESENT', 'ABSENT', 'LEAVE'] as StatusType[]).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() =>
+                                setDraftStatus((prev) => ({ ...prev, [r.studentId]: st }))
+                              }
+                              className={`px-2.5 py-1 rounded text-[11px] font-semibold ${
+                                current === st
+                                  ? st === 'PRESENT'
+                                    ? 'bg-emerald-700 text-white'
+                                    : st === 'ABSENT'
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-amber-600 text-white'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                              }`}
+                            >
+                              {st === 'PRESENT' ? 'P' : st === 'ABSENT' ? 'A' : 'L'}
+                            </button>
+                          ))}
+                        </div>
+                      ) : r.status ? (
+                        <Badge
+                          variant={
+                            r.status === 'PRESENT'
+                              ? 'success'
+                              : r.status === 'ABSENT'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                        >
+                          {r.status}
+                        </Badge>
+                      ) : (
+                        <Badge variant="default">PENDING</Badge>
+                      )}
                     </td>
                   </tr>
                 );

@@ -8,6 +8,7 @@ export interface SchoolTemplateConfig {
   receiptPrefix?: string;
   footerNote?: string;
   showPoweredBy?: boolean;
+  allowPrincipalAttendanceMarking?: boolean;
   enabledClasses?: string[];
   roleModuleAccess?: Record<string, Record<string, boolean>>;
   [key: string]: unknown;

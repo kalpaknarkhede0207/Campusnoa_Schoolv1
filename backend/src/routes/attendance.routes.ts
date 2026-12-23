@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/database';
 import { authenticate, authorize, AuthenticatedRequest, resolveTenant } from '../middleware/auth';
+import { HttpError } from '../middleware/errorHandler';
 
 const router = Router();
 router.use(authenticate, resolveTenant);
@@ -16,7 +17,7 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
   if (className && className !== 'All') studentWhere.className = className;
   if (section && section !== 'All') studentWhere.section = section;
 
-  const [students, records] = await Promise.all([
+  const [students, records, schoolRow] = await Promise.all([
     prisma.student.findMany({
       where: studentWhere,
       orderBy: [{ className: 'asc' }, { section: 'asc' }, { rollNo: 'asc' }, { firstName: 'asc' }],
@@ -24,7 +25,15 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
     prisma.studentAttendance.findMany({
       where: { schoolId, date },
     }),
+    prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { templateConfig: true },
+    }),
   ]);
+  const schoolCfg = (schoolRow?.templateConfig && typeof schoolRow.templateConfig === 'object'
+    ? schoolRow.templateConfig
+    : {}) as Record<string, unknown>;
+  const allowPrincipalAttendanceMarking = schoolCfg.allowPrincipalAttendanceMarking === true;
 
   const recordMap = new Map(records.map((r) => [r.studentId, r]));
   const roster = students.map((s) => {
@@ -113,7 +122,7 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
           : ('PARTIAL' as const),
   }));
 
-  res.json({ date, roster, classSubmissions });
+  res.json({ date, roster, classSubmissions, allowPrincipalAttendanceMarking });
 });
 
 const bulkMarkSchema = z.object({
@@ -134,6 +143,21 @@ router.post(
   authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'),
   async (req: AuthenticatedRequest, res) => {
     const schoolId = req.tenantSchoolId!;
+    if (req.user!.role === 'SCHOOL_ADMIN') {
+      const schoolRow = await prisma.school.findUnique({
+        where: { id: schoolId },
+        select: { templateConfig: true },
+      });
+      const cfg = (schoolRow?.templateConfig && typeof schoolRow.templateConfig === 'object'
+        ? schoolRow.templateConfig
+        : {}) as Record<string, unknown>;
+      if (cfg.allowPrincipalAttendanceMarking !== true) {
+        throw new HttpError(
+          403,
+          'Principal attendance marking is disabled for this school. Teachers mark attendance, and Principals have view-only access. Enable "Allow Principal to Mark Attendance" in Template Studio if the Principal is the school owner.'
+        );
+      }
+    }
     const data = bulkMarkSchema.parse(req.body);
 
     const results = await prisma.$transaction(

@@ -96,6 +96,7 @@ export interface TemplatePresetDef {
     receiptPrefix: string;
     footerNote: string;
     showPoweredBy: boolean;
+    allowPrincipalAttendanceMarking: boolean;
     enabledClasses: string[];
   };
 }
@@ -111,6 +112,7 @@ export const TEMPLATE_PRESETS: TemplatePresetDef[] = [
       receiptPrefix: 'REC/2026-27/',
       footerNote: 'Thank you for trusting our institution.',
       showPoweredBy: true,
+      allowPrincipalAttendanceMarking: false,
       enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'],
     },
   },
@@ -128,6 +130,7 @@ export const TEMPLATE_PRESETS: TemplatePresetDef[] = [
       receiptPrefix: 'FEE/2026/',
       footerNote: 'Nursery to 8th Standard · NEP 2020 Ready.',
       showPoweredBy: true,
+      allowPrincipalAttendanceMarking: false,
       enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'],
     },
   },
@@ -150,6 +153,7 @@ export const TEMPLATE_PRESETS: TemplatePresetDef[] = [
       receiptPrefix: 'PRE/2026/',
       footerNote: 'Joyful Early Learning Campus.',
       showPoweredBy: true,
+      allowPrincipalAttendanceMarking: false,
       enabledClasses: ['Nursery', 'LKG', 'UKG'],
     },
   },
@@ -173,6 +177,7 @@ export const TEMPLATE_PRESETS: TemplatePresetDef[] = [
       receiptPrefix: 'ACC/2026-27/',
       footerNote: 'Subject to school trust audit guidelines.',
       showPoweredBy: true,
+      allowPrincipalAttendanceMarking: false,
       enabledClasses: ['Nursery', 'LKG', 'UKG', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'],
     },
   },

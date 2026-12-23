@@ -105,6 +105,7 @@ export default function TemplateStudioPage() {
   const [receiptPrefix, setReceiptPrefix] = useState('REC/2026-27/');
   const [footerNote, setFooterNote] = useState('Thank you for trusting our institution.');
   const [showPoweredBy, setShowPoweredBy] = useState(true);
+  const [allowPrincipalAttendanceMarking, setAllowPrincipalAttendanceMarking] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -152,6 +153,7 @@ export default function TemplateStudioPage() {
     setReceiptPrefix(typeof cfg.receiptPrefix === 'string' && cfg.receiptPrefix ? cfg.receiptPrefix : 'REC/2026-27/');
     setFooterNote(typeof cfg.footerNote === 'string' && cfg.footerNote ? cfg.footerNote : 'Thank you for trusting our institution.');
     setShowPoweredBy(cfg.showPoweredBy !== false);
+    setAllowPrincipalAttendanceMarking(cfg.allowPrincipalAttendanceMarking === true);
 
     const mergedRoleAccess: Record<string, Record<string, boolean>> = {};
     const savedRoleAccess = (cfg.roleModuleAccess && typeof cfg.roleModuleAccess === 'object')
@@ -234,6 +236,7 @@ export default function TemplateStudioPage() {
     setReceiptPrefix('REC/2026-27/');
     setFooterNote('Thank you for trusting our institution.');
     setShowPoweredBy(true);
+    setAllowPrincipalAttendanceMarking(false);
     setStatusMsg({ type: 'ok', text: 'Reset to CampusNoa default look — click Save Template to apply.' });
   };
 
@@ -261,6 +264,7 @@ export default function TemplateStudioPage() {
             receiptPrefix: receiptPrefix.trim() || 'REC/2026-27/',
             footerNote: footerNote.trim(),
             showPoweredBy,
+            allowPrincipalAttendanceMarking,
             roleModuleAccess,
           },
         }),
@@ -675,6 +679,33 @@ export default function TemplateStudioPage() {
               />
               Show &ldquo;Powered by CampusNoa&rdquo; on printed documents &amp; footer
             </label>
+
+            <div className="pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={!canEdit}
+                onClick={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
+                className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-lg border text-left transition-all ${
+                  allowPrincipalAttendanceMarking
+                    ? 'bg-emerald-50/50 border-emerald-200'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900">
+                    Allow Principal to Mark Attendance (Owner-Principal Mode)
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Keep <strong>OFF</strong> when the school has teaching staff — Principals will see a view-only attendance tracker showing which teacher marked each class. Turn <strong>ON</strong> only when the Principal is the school owner and marks attendance directly.
+                  </p>
+                </div>
+                {allowPrincipalAttendanceMarking ? (
+                  <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
+                ) : (
+                  <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
+                )}
+              </button>
+            </div>
           </Card>
         </div>
 

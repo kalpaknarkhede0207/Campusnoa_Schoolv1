@@ -1124,3 +1124,59 @@ test('Shared Teacher Directory (?scope=all canEdit) & Principal Attendance Submi
     where: { schoolId, date: testDate, studentId: { in: tenthStudents.map((s) => s.id) } },
   });
 });
+
+test('Principal Attendance Policy: View-Only (403) when staff-managed, allowed (200) when owner mode ON', async () => {
+  const admin = await login('admin.bhopal@campusnoa.edu.in', 'admin123');
+  const schoolId = admin.user.schoolId!;
+  const origSchool = await prisma.school.findUnique({ where: { id: schoolId }, select: { templateConfig: true } });
+  const stu = await prisma.student.findFirst({ where: { schoolId, isActive: true } });
+  assert.ok(stu);
+
+  try {
+    // 1. Policy OFF (default staff-managed school) -> Principal gets 403
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: {
+        templateConfig: {
+          ...((origSchool?.templateConfig as Record<string, unknown>) || {}),
+          allowPrincipalAttendanceMarking: false,
+        },
+      },
+    });
+    const blockedRes = await fetch(`${baseUrl}/api/attendance/bulk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${admin.token}` },
+      body: JSON.stringify({
+        date: '2026-12-23',
+        entries: [{ studentId: stu.id, status: 'PRESENT' }],
+      }),
+    });
+    assert.equal(blockedRes.status, 403);
+
+    // 2. Policy ON (owner-principal school) -> Principal gets 200
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: {
+        templateConfig: {
+          ...((origSchool?.templateConfig as Record<string, unknown>) || {}),
+          allowPrincipalAttendanceMarking: true,
+        },
+      },
+    });
+    const allowedRes = await fetch(`${baseUrl}/api/attendance/bulk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${admin.token}` },
+      body: JSON.stringify({
+        date: '2026-12-23',
+        entries: [{ studentId: stu.id, status: 'PRESENT' }],
+      }),
+    });
+    assert.equal(allowedRes.status, 200);
+    await prisma.studentAttendance.deleteMany({ where: { schoolId, date: '2026-12-23', studentId: stu.id } });
+  } finally {
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: { templateConfig: (origSchool?.templateConfig ?? null) as never },
+    });
+  }
+});
