@@ -15,7 +15,7 @@ import {
 import { RoleShell, RoleNavItem } from '@/components/layout/RoleShell';
 
 const TEACHER_NAV: RoleNavItem[] = [
-  { href: '/teacher', label: 'Today Desk', icon: Home, exact: true },
+  { href: '/teacher', label: 'My Classes', icon: Home, exact: true },
   { href: '/teacher/students', label: 'Students', icon: Users },
   { href: '/teacher/attendance', label: 'Attendance & Care', icon: CalendarCheck, moduleKey: 'attendance' },
   { href: '/teacher/academics', label: 'Homework & Quiz', icon: BookOpen, moduleKey: 'academics' },

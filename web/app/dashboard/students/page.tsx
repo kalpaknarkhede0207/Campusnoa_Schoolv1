@@ -137,7 +137,7 @@ export default function StudentsPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                <th className="px-4 py-3">Student &amp; Scholar No</th>
+                <th className="px-4 py-3">Student &amp; Roll No.</th>
                 <th className="px-4 py-3">Class / Sec</th>
                 <th className="px-4 py-3">Father &amp; Mobile</th>
                 <th className="px-4 py-3">RFID / Transport</th>
@@ -179,7 +179,7 @@ export default function StudentsPage() {
                             {s.firstName} {s.lastName}
                           </p>
                           <p className="text-[11px] text-slate-500 tabular-nums">
-                            Scholar #{s.scholarNo} • Adm {s.admissionNo}
+                            Roll No. {s.scholarNo} • Adm {s.admissionNo}
                           </p>
                         </div>
                       </div>

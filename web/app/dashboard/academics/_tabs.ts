@@ -6,5 +6,5 @@ export const ACADEMICS_TABS = [
   { href: '/dashboard/academics/syllabus', label: 'Syllabus & Papers' },
   { href: '/dashboard/academics/lesson-plans', label: 'Lesson Plans' },
   { href: '/dashboard/academics/diary', label: 'Teacher Diary' },
-  { href: '/dashboard/academics/substitutions', label: 'Auto-Proxy' },
+  { href: '/dashboard/academics/substitutions', label: 'Substitute Teachers' },
 ];

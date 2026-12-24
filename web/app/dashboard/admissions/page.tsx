@@ -97,7 +97,7 @@ export default function AdmissionsPage() {
   return (
     <div>
       <PageHeader
-        title="Admissions CRM & Class Promotion"
+        title="Admissions & Enquiries"
         description="Track admission inquiries and promote batches across Nursery to 10th Standard."
         actions={
           <Button onClick={() => setOpenAdd(true)}>

@@ -40,7 +40,8 @@ interface ReportCardData {
 export default function TeacherReportCardPrintPage() {
   const params = useParams();
   const id = String(params.id || '');
-  const { activeSchool } = useAuth();
+  const { activeSchool, getLabel } = useAuth();
+  const idLabel = getLabel('scholarNoLabel', 'Roll No.');
   const [card, setCard] = useState<ReportCardData | null>(null);
   const [error, setError] = useState('');
 
@@ -107,7 +108,7 @@ export default function TeacherReportCardPrintPage() {
         <div className="flex items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-lg p-4">
           <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-xs flex-1">
             <p><span className="font-semibold text-slate-500">Student:</span> <strong className="text-slate-900">{card.student.firstName} {card.student.lastName}</strong></p>
-            <p><span className="font-semibold text-slate-500">Scholar No:</span> <strong className="text-slate-900">{card.student.scholarNo}</strong></p>
+            <p><span className="font-semibold text-slate-500">{idLabel}:</span> <strong className="text-slate-900">{card.student.scholarNo}</strong></p>
             <p><span className="font-semibold text-slate-500">Class:</span> <strong>{card.student.className}-{card.student.section}</strong></p>
             <p><span className="font-semibold text-slate-500">DOB:</span> {card.student.dateOfBirth}</p>
             <p><span className="font-semibold text-slate-500">Father:</span> {card.student.fatherName}</p>

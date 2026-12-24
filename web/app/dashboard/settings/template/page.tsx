@@ -65,21 +65,21 @@ interface PortalModuleItem {
 type StudioTab = 'profile' | 'branding' | 'modules' | 'menus' | 'documents' | 'licensing';
 
 const CUSTOMIZABLE_MENUS: Array<{ href: string; defaultLabel: string; section: string }> = [
-  { href: '/dashboard', defaultLabel: 'Principal Brief', section: 'Admin Sidebar' },
-  { href: '/dashboard/admissions', defaultLabel: 'Admissions CRM', section: 'Admin Sidebar' },
+  { href: '/dashboard', defaultLabel: 'Home', section: 'Admin Sidebar' },
+  { href: '/dashboard/admissions', defaultLabel: 'Admissions & Enquiries', section: 'Admin Sidebar' },
   { href: '/dashboard/students', defaultLabel: 'Student Directory', section: 'Admin Sidebar' },
   { href: '/dashboard/staff', defaultLabel: 'Staff, Leaves & Payroll', section: 'Admin Sidebar' },
-  { href: '/dashboard/attendance', defaultLabel: 'Attendance & Hygiene', section: 'Admin Sidebar' },
-  { href: '/dashboard/academics', defaultLabel: 'Homework, Diary & Proxy', section: 'Admin Sidebar' },
+  { href: '/dashboard/attendance', defaultLabel: 'Attendance', section: 'Admin Sidebar' },
+  { href: '/dashboard/academics', defaultLabel: 'Homework & Diary', section: 'Admin Sidebar' },
   { href: '/dashboard/exams', defaultLabel: 'Timetable, Exams & Cards', section: 'Admin Sidebar' },
   { href: '/dashboard/fees', defaultLabel: 'Fees & Receipts', section: 'Admin Sidebar' },
-  { href: '/dashboard/communication', defaultLabel: 'Circulars & Inbox', section: 'Admin Sidebar' },
-  { href: '/dashboard/campus-life', defaultLabel: 'Events, Live & Food', section: 'Admin Sidebar' },
-  { href: '/dashboard/operations', defaultLabel: 'Gate Desk, Certs & Bus', section: 'Admin Sidebar' },
+  { href: '/dashboard/communication', defaultLabel: 'Notices & Messages', section: 'Admin Sidebar' },
+  { href: '/dashboard/campus-life', defaultLabel: 'Events, Live Classes & Menu', section: 'Admin Sidebar' },
+  { href: '/dashboard/operations', defaultLabel: 'Gate Pass, Certificates & Bus', section: 'Admin Sidebar' },
   { href: '/dashboard/front-office', defaultLabel: 'Visitors & Lost-Found', section: 'Admin Sidebar' },
-  { href: '/dashboard/inventory', defaultLabel: 'Store & Indents', section: 'Admin Sidebar' },
-  { href: '/dashboard/library', defaultLabel: 'Library (Add-on)', section: 'Admin Sidebar' },
-  { href: '/dashboard/compliance', defaultLabel: 'Compliance & Registers', section: 'Admin Sidebar' },
+  { href: '/dashboard/inventory', defaultLabel: 'Store & Supplies', section: 'Admin Sidebar' },
+  { href: '/dashboard/library', defaultLabel: 'Library', section: 'Admin Sidebar' },
+  { href: '/dashboard/compliance', defaultLabel: 'Govt. Reports & Registers', section: 'Admin Sidebar' },
   { href: '/dashboard/settings', defaultLabel: 'Users, Import & Setup', section: 'Admin Sidebar' },
 ];
 
@@ -156,7 +156,7 @@ export default function TemplateStudioPage() {
   const [customMenuLabels, setCustomMenuLabels] = useState<Record<string, string>>({});
 
   // Panel E: Document & Print Studio
-  const [scholarNoLabel, setScholarNoLabel] = useState('Scholar No.');
+  const [scholarNoLabel, setScholarNoLabel] = useState('Roll No.');
   const [receiptPrefix, setReceiptPrefix] = useState('REC/2026-27/');
   const [footerNote, setFooterNote] = useState('Thank you for trusting our institution.');
   const [showPoweredBy, setShowPoweredBy] = useState(true);
@@ -241,7 +241,7 @@ export default function TemplateStudioPage() {
         ? { ...cfg.customMenuLabels }
         : {}
     );
-    setScholarNoLabel(typeof cfg.scholarNoLabel === 'string' && cfg.scholarNoLabel ? cfg.scholarNoLabel : 'Scholar No.');
+    setScholarNoLabel(typeof cfg.scholarNoLabel === 'string' && cfg.scholarNoLabel ? cfg.scholarNoLabel : 'Roll No.');
     setReceiptPrefix(typeof cfg.receiptPrefix === 'string' && cfg.receiptPrefix ? cfg.receiptPrefix : 'REC/2026-27/');
     setFooterNote(typeof cfg.footerNote === 'string' && cfg.footerNote ? cfg.footerNote : 'Thank you for trusting our institution.');
     setShowPoweredBy(cfg.showPoweredBy !== false);
@@ -350,7 +350,7 @@ export default function TemplateStudioPage() {
     }
     setRoleModuleAccess(fullRoles);
     setCustomMenuLabels({});
-    setScholarNoLabel('Scholar No.');
+    setScholarNoLabel('Roll No.');
     setReceiptPrefix('REC/2026-27/');
     setFooterNote('Thank you for trusting our institution.');
     setShowPoweredBy(true);
@@ -421,7 +421,7 @@ export default function TemplateStudioPage() {
                   licensedModules,
                 }
               : {}),
-            scholarNoLabel: scholarNoLabel.trim() || 'Scholar No.',
+            scholarNoLabel: scholarNoLabel.trim() || 'Roll No.',
             receiptPrefix: receiptPrefix.trim() || 'REC/2026-27/',
             footerNote: footerNote.trim(),
             showPoweredBy,
@@ -468,7 +468,7 @@ export default function TemplateStudioPage() {
 
   const previewFeesLabel = customMenuLabels['/dashboard/fees']?.trim() || 'Fees & Receipts';
   const previewStudentsLabel = customMenuLabels['/dashboard/students']?.trim() || 'Student Directory';
-  const previewBriefLabel = customMenuLabels['/dashboard']?.trim() || 'Principal Brief';
+  const previewBriefLabel = customMenuLabels['/dashboard']?.trim() || 'Home';
 
   return (
     <div className="space-y-5">
@@ -1182,7 +1182,7 @@ export default function TemplateStudioPage() {
                       value={scholarNoLabel}
                       disabled={!canEdit}
                       onChange={(e) => setScholarNoLabel(e.target.value)}
-                      placeholder="Scholar No. / GR No. / Admission No."
+                      placeholder="Roll No. / GR No. / Admission No."
                       className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </label>

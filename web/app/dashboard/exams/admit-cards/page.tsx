@@ -150,7 +150,7 @@ export default function AdmitCardsPage() {
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <p><span className="text-slate-500">Student:</span> <strong>{c.student.firstName} {c.student.lastName}</strong></p>
                 <p><span className="text-slate-500">Class:</span> <strong>{c.student.className}-{c.student.section}</strong></p>
-                <p><span className="text-slate-500">Scholar No:</span> {c.student.scholarNo}</p>
+                <p><span className="text-slate-500">Roll No.:</span> {c.student.scholarNo}</p>
                 <p><span className="text-slate-500">Father:</span> {c.student.fatherName}</p>
               </div>
               <div className="mt-4 pt-2.5 border-t border-dashed border-slate-300 flex justify-between text-[11px] text-slate-500">
@@ -171,7 +171,7 @@ export default function AdmitCardsPage() {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
                 <th className="px-4 py-2.5">Exam Roll No</th>
-                <th className="px-4 py-2.5">Scholar #</th>
+                <th className="px-4 py-2.5">Roll No.</th>
                 <th className="px-4 py-2.5">Student Name</th>
                 <th className="px-4 py-2.5">Answer Sheet No.</th>
                 <th className="px-4 py-2.5">Student Signature</th>

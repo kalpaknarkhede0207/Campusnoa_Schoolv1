@@ -31,7 +31,7 @@ export default function ParentAttendancePage() {
   return (
     <div>
       <PageHeader
-        title="Attendance, RFID Gate Swipes & Hygiene"
+        title="Attendance & Daily Updates"
         description="Monthly attendance calendar, RFID gate timings, nails/uniform checks, and tiffin completion."
       />
 
@@ -70,7 +70,7 @@ export default function ParentAttendancePage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">Daily Care &amp; Hygiene</h2>
+          <h2 className="text-sm font-semibold text-slate-900 mb-3">Daily Care Notes</h2>
           <div className="divide-y divide-slate-100 text-xs tabular-nums">
             {data?.dailyActivities.map((d) => (
               <div key={d.id} className="py-2">

@@ -43,22 +43,22 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: 'Overview',
     items: [
-      { href: '/dashboard', label: 'Principal Brief', icon: LayoutDashboard, exact: true },
+      { href: '/dashboard', label: 'Home', icon: LayoutDashboard, exact: true },
     ],
   },
   {
     title: 'Students & Staff',
     items: [
-      { href: '/dashboard/admissions', label: 'Admissions CRM', icon: UserPlus, moduleKey: 'admissions' },
+      { href: '/dashboard/admissions', label: 'Admissions & Enquiries', icon: UserPlus, moduleKey: 'admissions' },
       { href: '/dashboard/students', label: 'Student Directory', icon: GraduationCap, moduleKey: 'students' },
       { href: '/dashboard/staff', label: 'Staff, Leaves & Payroll', icon: Users, moduleKey: 'staff' },
-      { href: '/dashboard/attendance', label: 'Attendance & Hygiene', icon: CalendarCheck, moduleKey: 'attendance' },
+      { href: '/dashboard/attendance', label: 'Attendance', icon: CalendarCheck, moduleKey: 'attendance' },
     ],
   },
   {
     title: 'Academics & Fees',
     items: [
-      { href: '/dashboard/academics', label: 'Homework, Diary & Proxy', icon: BookOpen, moduleKey: 'academics' },
+      { href: '/dashboard/academics', label: 'Homework & Diary', icon: BookOpen, moduleKey: 'academics' },
       { href: '/dashboard/exams', label: 'Timetable, Exams & Cards', icon: ClipboardList, moduleKey: 'exams' },
       { href: '/dashboard/fees', label: 'Fees & Receipts', icon: CreditCard, moduleKey: 'fees' },
     ],
@@ -66,13 +66,13 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: 'Campus & Front Office',
     items: [
-      { href: '/dashboard/communication', label: 'Circulars & Inbox', icon: Megaphone, moduleKey: 'communication' },
-      { href: '/dashboard/campus-life', label: 'Events, Live & Food', icon: Calendar, moduleKey: 'campusLife' },
-      { href: '/dashboard/operations', label: 'Gate Desk, Certs & Bus', icon: Bus, moduleKey: 'transport' },
+      { href: '/dashboard/communication', label: 'Notices & Messages', icon: Megaphone, moduleKey: 'communication' },
+      { href: '/dashboard/campus-life', label: 'Events, Live Classes & Menu', icon: Calendar, moduleKey: 'campusLife' },
+      { href: '/dashboard/operations', label: 'Gate Pass, Certificates & Bus', icon: Bus, moduleKey: 'transport' },
       { href: '/dashboard/front-office', label: 'Visitors & Lost-Found', icon: Clipboard, moduleKey: 'frontOffice' },
-      { href: '/dashboard/inventory', label: 'Store & Indents', icon: Package, moduleKey: 'inventory' },
-      { href: '/dashboard/library', label: 'Library (Add-on)', icon: Library, moduleKey: 'library' },
-      { href: '/dashboard/compliance', label: 'Compliance & Registers', icon: ShieldCheck, moduleKey: 'compliance' },
+      { href: '/dashboard/inventory', label: 'Store & Supplies', icon: Package, moduleKey: 'inventory' },
+      { href: '/dashboard/library', label: 'Library', icon: Library, moduleKey: 'library' },
+      { href: '/dashboard/compliance', label: 'Govt. Reports & Registers', icon: ShieldCheck, moduleKey: 'compliance' },
       { href: '/dashboard/settings/template', label: 'Template Studio', icon: Palette },
       { href: '/dashboard/settings', label: 'Users, Import & Setup', icon: Sliders, exact: true },
     ],

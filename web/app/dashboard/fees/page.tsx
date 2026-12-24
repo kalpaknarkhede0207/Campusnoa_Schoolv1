@@ -141,7 +141,7 @@ export default function FeesLedgerPage() {
                 <tr key={row.studentId} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <p className="font-semibold text-slate-900">{row.name}</p>
-                    <p className="text-[11px] text-slate-500">Scholar #{row.scholarNo} • {row.fatherName}</p>
+                    <p className="text-[11px] text-slate-500">Roll No. {row.scholarNo} • {row.fatherName}</p>
                   </td>
                   <td className="px-4 py-3"><Badge variant="info">{row.className}-{row.section}</Badge></td>
                   <td className="px-4 py-3 text-right">₹{row.totalFee.toLocaleString('en-IN')}</td>
@@ -197,7 +197,7 @@ export default function FeesLedgerPage() {
         {collectTarget && (
           <form onSubmit={handleCollect} className="space-y-3">
             <div className="p-2.5 rounded bg-slate-50 border border-slate-200 text-xs flex justify-between tabular-nums">
-              <span>Scholar #{collectTarget.scholarNo} ({collectTarget.className}-{collectTarget.section})</span>
+              <span>Roll No. {collectTarget.scholarNo} ({collectTarget.className}-{collectTarget.section})</span>
               <strong>Balance: ₹{collectTarget.balance.toLocaleString('en-IN')}</strong>
             </div>
             <input

@@ -138,7 +138,7 @@ export default function TeacherHomePage() {
   return (
     <div>
       <PageHeader
-        title={data?.staff ? `Welcome, ${data.staff.name}` : 'Teacher Desk'}
+        title={data?.staff ? `Welcome, ${data.staff.name}` : 'Teacher Home'}
         description={
           data?.staff
             ? `${data.staff.designation} (${data.staff.employeeCode}) • Assigned: ${data.assignedClasses.map((c) => `${c.className}-${c.section}`).join(', ') || 'None'}`
@@ -275,7 +275,7 @@ export default function TeacherHomePage() {
 
             <Card className="p-5">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-semibold text-slate-900">Proxy Substitution Alerts</h2>
+                <h2 className="text-base font-semibold text-slate-900">Substitute Class Alerts</h2>
                 <Link href="/teacher/attendance" className="text-[13px] font-medium text-blue-700 hover:underline">
                   Mark Attendance
                 </Link>

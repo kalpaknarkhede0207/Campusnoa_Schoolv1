@@ -131,7 +131,7 @@ export default function NewStudentAdmissionPage() {
         )}
         <form onSubmit={handleAdmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-slate-700">Scholar No *</label>
+            <label className="text-xs font-medium text-slate-700">Roll No. *</label>
             <input
               required
               value={form.scholarNo}

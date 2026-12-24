@@ -19,7 +19,8 @@ interface ScopedStudent {
 type AttStatus = 'PRESENT' | 'ABSENT' | 'LEAVE' | 'HALF_DAY';
 
 export default function TeacherAttendancePage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, getLabel } = useAuth();
+  const idLabel = getLabel('scholarNoLabel', 'Roll No.');
   const [students, setStudents] = useState<ScopedStudent[]>([]);
   const [classes, setClasses] = useState<{ className: string; section: string }[]>([]);
   const [selectedKey, setSelectedKey] = useState('');
@@ -96,7 +97,7 @@ export default function TeacherAttendancePage() {
   return (
     <div>
       <PageHeader
-        title="30-Second Attendance & 10s Hygiene Logger"
+        title="Daily Attendance & Check-in"
         description="Strictly scoped to your assigned classes across Nursery to 10th."
         actions={
           <div className="flex items-center gap-2">
@@ -154,7 +155,7 @@ export default function TeacherAttendancePage() {
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
-              <th className="px-4 py-3">Scholar #</th>
+              <th className="px-4 py-3">{idLabel}</th>
               <th className="px-4 py-3">Student &amp; Alerts</th>
               <th className="px-4 py-3">Attendance Status</th>
               <th className="px-4 py-3">Daily Care Note</th>

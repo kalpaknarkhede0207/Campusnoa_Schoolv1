@@ -156,7 +156,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Email, Scholar No, or Employee Code
+                  Email, Roll No., or Staff ID
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -166,7 +166,7 @@ export default function LoginPage() {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 bg-slate-50/60 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0066CC]/25 focus:border-[#0066CC]"
-                    placeholder="name@campusnoa.edu.in or Scholar No"
+                    placeholder="name@campusnoa.edu.in or Roll No."
                   />
                 </div>
               </div>

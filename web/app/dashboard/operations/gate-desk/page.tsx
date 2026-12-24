@@ -111,7 +111,7 @@ export default function GateDeskPage() {
               </div>
               <p className="text-slate-700">
                 <span className="font-medium">Student:</span> {verifiedPass.student.firstName}{' '}
-                {verifiedPass.student.lastName} (Class {verifiedPass.student.className}-{verifiedPass.student.section}, Scholar #{verifiedPass.student.scholarNo})
+                {verifiedPass.student.lastName} (Class {verifiedPass.student.className}-{verifiedPass.student.section}, Roll No. {verifiedPass.student.scholarNo})
               </p>
               <p className="text-slate-700">
                 <span className="font-medium">Guardian:</span> {verifiedPass.accompaniedBy} ({verifiedPass.relationWithStudent})

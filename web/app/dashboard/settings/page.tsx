@@ -279,8 +279,8 @@ export default function SettingsHubPage() {
 
       <div className="flex flex-wrap gap-1.5 mb-5 border-b border-slate-200 pb-2">
         {[
-          { key: 'masters', label: 'Generic Masters & Templates' },
-          { key: 'import', label: 'Unified CSV Import Wizard' },
+          { key: 'masters', label: 'Dropdown Lists' },
+          { key: 'import', label: 'Bulk Excel / CSV Upload' },
           { key: 'users', label: 'Users & Roles' },
           { key: 'holidays', label: 'Holiday Calendar' },
           { key: 'backup', label: 'Audit Log & Backup Export' },
@@ -355,7 +355,7 @@ export default function SettingsHubPage() {
         <Card className="p-5 text-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-              <Upload className="w-4 h-4 text-blue-700" /> Unified CSV Bulk Import Wizard (Idempotent Upsert)
+              <Upload className="w-4 h-4 text-blue-700" /> Bulk Excel / CSV Upload
             </h2>
             <select
               value={importType}

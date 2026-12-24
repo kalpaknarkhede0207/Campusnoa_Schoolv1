@@ -133,7 +133,7 @@ export default function ParentHomePage() {
         title={data ? `${data.student.firstName} ${data.student.lastName}` : 'Parent Overview'}
         description={
           data
-            ? `Class ${data.student.className}-${data.student.section} (${getWingForClass(data.student.className).replace('_', ' ')}) • Scholar #${data.student.scholarNo}`
+            ? `Class ${data.student.className}-${data.student.section} (${getWingForClass(data.student.className).replace('_', ' ')}) • Roll No. ${data.student.scholarNo}`
             : 'Loading child dashboard...'
         }
         actions={
@@ -241,7 +241,7 @@ export default function ParentHomePage() {
               </div>
               <div>
                 <p className="text-sm text-blue-100 mt-0.5">
-                  Class {data.student.className}-{data.student.section} • Scholar #{data.student.scholarNo}
+                  Class {data.student.className}-{data.student.section} • Roll No. {data.student.scholarNo}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-[13px] tabular-nums">

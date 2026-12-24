@@ -114,7 +114,7 @@ export default function ComplianceHubPage() {
   return (
     <div>
       <PageHeader
-        title="Compliance & Regulatory Hub (UDISE+, APAAR, DPDP)"
+        title="Govt. Reports & Registers (UDISE+, APAAR)"
         description="India 2026–27 school compliance: 12-digit APAAR, PEN, RTE quota, CBSE 9th/10th registration, and DPDP consent."
         actions={
           <Button onClick={handleExportUdise}>
@@ -180,7 +180,7 @@ export default function ComplianceHubPage() {
         {[
           { key: 'apaar', label: 'APAAR / PEN / Quota Register' },
           { key: 'board', label: 'CBSE 9th & 10th Board List' },
-          { key: 'dpdp', label: 'DPDP Data Request Log' },
+          { key: 'dpdp', label: 'Parent Privacy Requests' },
         ].map((t) => (
           <button
             key={t.key}
@@ -200,7 +200,7 @@ export default function ComplianceHubPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, scholar #, APAAR ID, or PEN..."
+              placeholder="Search student, Roll No., APAAR ID, or PEN..."
               className="flex-1 min-w-[220px] px-3 py-1.5 rounded-md border border-slate-300 text-xs bg-white"
             />
             <select
@@ -216,7 +216,7 @@ export default function ComplianceHubPage() {
             <table className="w-full text-left border-collapse text-xs tabular-nums">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
-                  <th className="px-4 py-3">Scholar #</th>
+                  <th className="px-4 py-3">Roll No.</th>
                   <th className="px-4 py-3">Student &amp; Class</th>
                   <th className="px-4 py-3">APAAR ID (12-Digit)</th>
                   <th className="px-4 py-3">PEN</th>
@@ -274,7 +274,7 @@ export default function ComplianceHubPage() {
                     {b.firstName} {b.lastName} ({b.className}-{b.section})
                   </p>
                   <p className="text-slate-500 font-mono">
-                    Scholar #{b.scholarNo} • APAAR: {b.apaarId || 'Pending'} • PEN: {b.penNo || 'Pending'}
+                    Roll No. {b.scholarNo} • APAAR: {b.apaarId || 'Pending'} • PEN: {b.penNo || 'Pending'}
                   </p>
                 </div>
                 <Badge variant={b.apaarId && b.penNo ? 'success' : 'warning'}>
@@ -289,7 +289,7 @@ export default function ComplianceHubPage() {
       {tab === 'dpdp' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">Log DPDP Parental Data Request</h2>
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">Log Parent Privacy Request</h2>
             <form onSubmit={handleAddDpdpReq} className="space-y-3">
               <input
                 required
@@ -319,7 +319,7 @@ export default function ComplianceHubPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">DPDP Request Register</h2>
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">Parent Privacy Requests</h2>
             <div className="divide-y divide-slate-100">
               {dpdpReqs.map((r) => (
                 <div key={r.id} className="py-2.5 flex justify-between items-start">

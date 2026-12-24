@@ -87,7 +87,7 @@ export default function ProgressCardDetailPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-slate-50 border border-slate-200 p-3.5 rounded-md">
           <div><span className="text-slate-500">Student:</span> <strong>{card.student.firstName} {card.student.lastName}</strong></div>
           <div><span className="text-slate-500">Class:</span> <strong>{card.student.className} - {card.student.section}</strong></div>
-          <div><span className="text-slate-500">Scholar No:</span> <strong className="tabular-nums">#{card.student.scholarNo}</strong></div>
+          <div><span className="text-slate-500">Roll No.:</span> <strong className="tabular-nums">#{card.student.scholarNo}</strong></div>
           <div><span className="text-slate-500">Father:</span> <strong>{card.student.fatherName}</strong></div>
           <div><span className="text-slate-500">Mother:</span> <strong>{card.student.motherName}</strong></div>
           <div><span className="text-slate-500">DOB:</span> <strong className="tabular-nums">{card.student.dateOfBirth}</strong></div>

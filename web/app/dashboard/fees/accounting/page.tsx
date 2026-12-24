@@ -204,14 +204,14 @@ export default function AccountingHubPage() {
   return (
     <div>
       <PageHeader
-        title="School Accounting, Vouchers & Fund Requisitions"
+        title="Accounts & Expenses"
         description="Double-entry vouchers (Payment, Non-Fee Receipt, Contra, JV, Vendor Bills), Bank & Party Masters, Cash Verification & Approvals."
       />
       <SectionTabs tabs={FEE_TABS} />
 
       <div className="flex flex-wrap gap-2 mb-5">
         {[
-          { key: 'vouchers', label: 'Vouchers (Payment / Contra / JV)' },
+          { key: 'vouchers', label: 'Entries (Payment / Transfer / Adjustment)' },
           { key: 'masters', label: 'Account Masters (Banks / Heads / Vendors)' },
           { key: 'cash', label: 'Daily Cash Denomination Check' },
           { key: 'requisitions', label: `Fund Requisitions (${requisitions.filter((r) => r.status === 'PENDING').length})` },
@@ -232,7 +232,7 @@ export default function AccountingHubPage() {
         <div className="space-y-5">
           <Card className="p-5">
             <h2 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-blue-700" /> Record Accounting Voucher
+              <FileSpreadsheet className="w-4 h-4 text-blue-700" /> Add Account Entry
             </h2>
             <form onSubmit={handleCreateVoucher} className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
               <select value={vForm.voucherType} onChange={(e) => setVForm({ ...vForm, voucherType: e.target.value as typeof vForm.voucherType })} className="px-3 py-2 rounded border border-slate-300 bg-white">
@@ -240,7 +240,7 @@ export default function AccountingHubPage() {
                 <option value="RECEIPT">Non-Fee Receipt</option>
                 <option value="CONTRA">Contra (Deposit / Withdraw / Transfer)</option>
                 <option value="VENDOR_BILL">Vendor Credit Bill</option>
-                <option value="JOURNAL">Journal Voucher (JV)</option>
+                <option value="JOURNAL">Adjustment Entry</option>
               </select>
               <input type="date" value={vForm.date} onChange={(e) => setVForm({ ...vForm, date: e.target.value })} className="px-3 py-2 rounded border border-slate-300" />
               <input required placeholder="Account Head *" value={vForm.headName} onChange={(e) => setVForm({ ...vForm, headName: e.target.value })} list="acct-heads" className="px-3 py-2 rounded border border-slate-300" />

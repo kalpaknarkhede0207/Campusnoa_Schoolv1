@@ -261,7 +261,7 @@ export default function TeacherLeavesAndPtmPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">My Performance Audits</h2>
+          <h2 className="text-sm font-semibold text-slate-900 mb-3">My Classroom Reviews</h2>
           {myAudits.length === 0 ? (
             <p className="text-xs text-slate-500">No classroom inspection audits recorded yet.</p>
           ) : (

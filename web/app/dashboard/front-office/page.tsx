@@ -317,7 +317,7 @@ export default function FrontOfficePage() {
         <form onSubmit={handleMarkClaimed} className="space-y-3">
           <input
             required
-            placeholder="Claimed By (Student / Parent Name & Scholar #) *"
+            placeholder="Claimed By (Student / Parent Name & Roll No.) *"
             value={claimedByName}
             onChange={(e) => setClaimedByName(e.target.value)}
             className="w-full px-3 py-2 rounded-md border border-slate-300 text-xs"

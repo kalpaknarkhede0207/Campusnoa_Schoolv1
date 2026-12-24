@@ -187,7 +187,7 @@ export default function DashboardOverviewPage() {
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-blue-700" />
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-800">
-                    Morning 60s Brief • {brief.date}
+                    Today&apos;s Summary • {brief.date}
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -195,7 +195,7 @@ export default function DashboardOverviewPage() {
                     href="/dashboard/academics/substitutions"
                     className="text-[13px] font-medium text-blue-700 hover:underline"
                   >
-                    Auto-Proxy Desk
+                    Substitute Teachers
                   </Link>
                   <span className="text-slate-300">|</span>
                   <Link
@@ -238,7 +238,7 @@ export default function DashboardOverviewPage() {
               </div>
               {risks && (risks.unmarkedClasses?.length || risks.feeDefaulters?.length) ? (
                 <p className="mt-2.5 text-[13px] text-slate-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5 tabular-nums">
-                  <span className="font-semibold text-amber-900">Morning Risk Sweep:</span>{' '}
+                  <span className="font-semibold text-amber-900">Attention Needed Today:</span>{' '}
                   {risks.unmarkedClasses?.length ? `Unmarked classes: ${risks.unmarkedClasses.slice(0, 6).join(', ')}. ` : ''}
                   {risks.feeDefaulters?.length ? `${risks.feeDefaulters.length} students have pending fee balances.` : ''}
                 </p>

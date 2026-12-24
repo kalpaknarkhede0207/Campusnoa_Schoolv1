@@ -71,7 +71,7 @@ export default function ProgressCardsPage() {
                 <Badge variant="info">{card.student.className}-{card.student.section}</Badge>
               </div>
               <p className="text-xs text-slate-500 mt-1 tabular-nums">
-                {card.examName} ({card.session}) • Scholar #{card.student.scholarNo}
+                {card.examName} ({card.session}) • Roll No. {card.student.scholarNo}
               </p>
               <p className="text-xs font-semibold text-slate-800 mt-1.5 tabular-nums">
                 {card.obtainedMarks}/{card.totalMarks} ({card.percentage}%) • Grade {card.overallGrade}

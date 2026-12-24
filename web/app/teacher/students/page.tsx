@@ -85,7 +85,8 @@ const EMPTY_FORM = {
 };
 
 export default function TeacherStudentsPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, getLabel } = useAuth();
+  const idLabel = getLabel('scholarNoLabel', 'Roll No.');
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [assignedClasses, setAssignedClasses] = useState<AssignedClass[]>([]);
   const [search, setSearch] = useState('');
@@ -329,7 +330,7 @@ export default function TeacherStudentsPage() {
                     {st.firstName} {st.lastName}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Class {st.className}-{st.section} • Scholar #{st.scholarNo}
+                    Class {st.className}-{st.section} • {idLabel} {st.scholarNo}
                   </p>
                   {st.bloodGroup && (
                     <Badge variant="info">{st.bloodGroup}</Badge>
@@ -418,7 +419,7 @@ export default function TeacherStudentsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="space-y-1">
-              <span className="text-[11px] font-semibold text-slate-700">Scholar No *</span>
+              <span className="text-[11px] font-semibold text-slate-700">{idLabel} *</span>
               <input
                 required
                 value={form.scholarNo}

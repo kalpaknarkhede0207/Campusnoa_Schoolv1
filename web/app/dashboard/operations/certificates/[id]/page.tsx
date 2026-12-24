@@ -71,7 +71,7 @@ export default function CertificatePrintPage() {
 
         <p className="text-sm text-slate-800 leading-relaxed">
           This is to certify that <strong>{cert.student.firstName} {cert.student.lastName}</strong>,
-          son/daughter of <strong>{cert.student.fatherName}</strong>, bearing Scholar No.{' '}
+          son/daughter of <strong>{cert.student.fatherName}</strong>, bearing Roll No.{' '}
           <strong>#{cert.student.scholarNo}</strong> and Date of Birth{' '}
           <strong>{cert.student.dateOfBirth}</strong>, is a bonafide student of Class{' '}
           <strong>{cert.student.className} - {cert.student.section}</strong> during the academic

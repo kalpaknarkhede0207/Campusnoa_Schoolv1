@@ -101,7 +101,7 @@ export default function StudentDetailPage() {
 
       <PageHeader
         title={`${student.firstName} ${student.lastName}`}
-        description={`Scholar #${student.scholarNo} • Class ${student.className} - ${student.section} • Admission No. ${student.admissionNo}`}
+        description={`Roll No. ${student.scholarNo} • Class ${student.className} - ${student.section} • Admission No. ${student.admissionNo}`}
         actions={
           <Button variant="outline" onClick={() => window.print()}>
             <Printer className="w-3.5 h-3.5" /> Print Profile &amp; ID
@@ -129,7 +129,7 @@ export default function StudentDetailPage() {
                   Class {student.className}-{student.section} • Roll {student.rollNo || '-'}
                 </p>
                 <p className="text-[11px] font-mono text-slate-500 mt-0.5">
-                  Scholar #{student.scholarNo}
+                  Roll No. {student.scholarNo}
                 </p>
               </div>
             </div>

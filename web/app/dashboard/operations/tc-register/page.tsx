@@ -116,7 +116,7 @@ export default function TcRegisterAndAlumniPage() {
                     {t.student.firstName} {t.student.lastName} <span className="font-mono text-blue-700">({t.tcNumber})</span>
                   </p>
                   <p className="text-slate-500">
-                    Scholar #{t.student.scholarNo} • Class {t.lastClassAttended} • {t.reason}
+                    Roll No. {t.student.scholarNo} • Class {t.lastClassAttended} • {t.reason}
                   </p>
                 </div>
                 <Badge variant="info">{t.issueDate}</Badge>
@@ -135,7 +135,7 @@ export default function TcRegisterAndAlumniPage() {
                 <div>
                   <p className="font-semibold text-slate-900">{a.firstName} {a.lastName}</p>
                   <p className="text-slate-500">
-                    Scholar #{a.scholarNo} • Last Class {a.className}-{a.section} • {a.tcNumber || a.passedOutSession || 'Alumni'}
+                    Roll No. {a.scholarNo} • Last Class {a.className}-{a.section} • {a.tcNumber || a.passedOutSession || 'Alumni'}
                   </p>
                 </div>
                 <span className="text-slate-500">{a.fatherMobile}</span>

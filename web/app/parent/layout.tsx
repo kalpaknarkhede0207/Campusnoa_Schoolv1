@@ -15,7 +15,7 @@ import {
 import { RoleShell, RoleNavItem } from '@/components/layout/RoleShell';
 
 const PARENT_NAV: RoleNavItem[] = [
-  { href: '/parent', label: 'Child Desk', icon: Home, exact: true },
+  { href: '/parent', label: 'My Child', icon: Home, exact: true },
   { href: '/parent/attendance', label: 'Attendance & Care', icon: CalendarCheck, moduleKey: 'attendance' },
   { href: '/parent/academics', label: 'Homework & Marks', icon: BookOpen, moduleKey: 'academics' },
   { href: '/parent/fees', label: 'Fees & Receipts', icon: CreditCard, moduleKey: 'fees' },

@@ -65,7 +65,7 @@ export default function CertificatesPage() {
                 <Badge variant={c.status === 'GENERATED' ? 'success' : 'warning'}>{c.status}</Badge>
               </div>
               <p className="text-xs text-slate-700 mt-1">
-                {c.student.firstName} {c.student.lastName} • {c.student.className}-{c.student.section} (Scholar #{c.student.scholarNo})
+                {c.student.firstName} {c.student.lastName} • {c.student.className}-{c.student.section} (Roll No. {c.student.scholarNo})
               </p>
               <p className="text-[11px] text-slate-400 mt-1 tabular-nums">
                 Applied: {c.appliedDate} {c.certificateNo ? `• No: ${c.certificateNo}` : ''}

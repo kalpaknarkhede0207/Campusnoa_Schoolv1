@@ -120,7 +120,7 @@ export default function SubstitutionsPage() {
   return (
     <div>
       <PageHeader
-        title="Morning Auto-Proxy & Substitutions"
+        title="Substitute Teachers"
         description="Find clash-free substitute teachers using worker-thread timetable availability scoring."
       />
       <SectionTabs tabs={ACADEMICS_TABS} />

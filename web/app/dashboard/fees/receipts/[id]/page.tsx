@@ -74,7 +74,7 @@ export default function ReceiptDetailPage() {
         <div className="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 border border-slate-200 p-3.5 rounded-md tabular-nums">
           <p>Student: <strong>{payment.student.firstName} {payment.student.lastName}</strong></p>
           <p>Class: <strong>{payment.student.className}-{payment.student.section}</strong></p>
-          <p>Scholar No: <strong>#{payment.student.scholarNo}</strong></p>
+          <p>Roll No.: <strong>#{payment.student.scholarNo}</strong></p>
           <p>Father: <strong>{payment.student.fatherName}</strong></p>
           <p>Date: <strong>{payment.paymentDate}</strong></p>
           <p>Mode: <strong>{payment.paymentMode}</strong></p>

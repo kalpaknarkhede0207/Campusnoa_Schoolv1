@@ -23,7 +23,8 @@ interface ParentFeesData {
 }
 
 export default function ParentFeesPage() {
-  const { activeSchool, activeStudentId } = useAuth();
+  const { activeSchool, activeStudentId, getLabel } = useAuth();
+  const idLabel = getLabel('scholarNoLabel', 'Roll No.');
   const [data, setData] = useState<ParentFeesData | null>(null);
   const [installment, setInstallment] = useState('Term 2 Fee');
   const [amount, setAmount] = useState(5500);
@@ -68,7 +69,7 @@ export default function ParentFeesPage() {
   return (
     <div>
       <PageHeader
-        title="Fee Ledger & Online UPI Payment"
+        title="Fees & Online Payment"
         description="View pending fee balance, pay online, and print official fee receipts."
       />
 
@@ -160,7 +161,7 @@ export default function ParentFeesPage() {
             </div>
             <div className="space-y-1">
               <p><span className="font-medium">Student:</span> {data.student.firstName} {data.student.lastName} ({data.student.className}-{data.student.section})</p>
-              <p><span className="font-medium">Scholar No:</span> {data.student.scholarNo}</p>
+              <p><span className="font-medium">{idLabel}:</span> {data.student.scholarNo}</p>
               <p><span className="font-medium">Installment:</span> {selectedReceipt.installment}</p>
               <p><span className="font-medium">Mode / Date:</span> {selectedReceipt.paymentMode} • {selectedReceipt.paymentDate}</p>
               <p className="text-sm font-bold text-emerald-700 pt-1">
