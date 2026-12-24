@@ -26,7 +26,7 @@ export function RoleShell({
   navItems: RoleNavItem[];
   children: React.ReactNode;
 }) {
-  const { user, activeSchool, loading, logout, isModuleEnabled } = useAuth();
+  const { user, activeSchool, loading, logout, isModuleEnabled, getMenuLabel } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -99,9 +99,6 @@ export function RoleShell({
         {activeSchool && (
           <div className="px-4 py-2.5 border-b border-slate-800 text-xs text-slate-300">
             <p className="font-medium text-white truncate text-[13px]">{activeSchool.name}</p>
-            <p className="text-slate-400">
-              {activeSchool.code} • {activeSchool.session}
-            </p>
           </div>
         )}
 
@@ -124,7 +121,7 @@ export function RoleShell({
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{getMenuLabel(item.href, item.label)}</span>
               </Link>
             );
           })}

@@ -122,14 +122,38 @@ export default function DashboardOverviewPage() {
     return () => controller.abort();
   }, [activeSchool?.id]);
 
+  const welcomeBannerUrl = activeSchool?.templateConfig?.welcomeBannerUrl;
+  const welcomeSubtitle = activeSchool?.templateConfig?.welcomeSubtitle;
+
   return (
     <div>
+      {welcomeBannerUrl && (
+        <div className="mb-5 relative h-40 sm:h-48 w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={welcomeBannerUrl}
+            alt={activeSchool?.name || 'School Welcome Banner'}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent flex flex-col justify-end p-5">
+            <h2 className="text-lg sm:text-xl font-bold text-white drop-shadow-sm">
+              {activeSchool?.name}
+            </h2>
+            {welcomeSubtitle && (
+              <p className="text-xs sm:text-sm text-slate-100/95 mt-0.5 max-w-2xl drop-shadow-sm">
+                {welcomeSubtitle}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <PageHeader
         title="Campus Overview"
         description={
           activeSchool
-            ? `${activeSchool.name} (${activeSchool.code}) • Session ${activeSchool.session}`
-            : 'Loading branch summary...'
+            ? welcomeSubtitle || activeSchool.tagline || activeSchool.name
+            : 'Loading school summary...'
         }
         actions={
           <div className="flex gap-2">

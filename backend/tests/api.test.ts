@@ -1180,3 +1180,72 @@ test('Principal Attendance Policy: View-Only (403) when staff-managed, allowed (
     });
   }
 });
+
+test('Module Licensing Lock: SCHOOL_ADMIN cannot unlock unpaid modules or overwrite licensedModules', async () => {
+  const superAdmin = await login('superadmin@campusnoa.edu.in', 'admin123');
+  const admin = await login('admin.bhopal@campusnoa.edu.in', 'admin123');
+  const schoolId = admin.user.schoolId!;
+  const origSchool = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { enabledModules: true, templateConfig: true },
+  });
+
+  try {
+    // 1. Vendor (SUPER_ADMIN) locks transport & library
+    const lockRes = await fetch(`${baseUrl}/api/schools/${schoolId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${superAdmin.token}`,
+      },
+      body: JSON.stringify({
+        templateConfig: {
+          planName: 'Finance + Events Bundle',
+          licensedModules: { transport: false, library: false, fees: true },
+        },
+      }),
+    });
+    assert.equal(lockRes.status, 200);
+    const lockData = (await lockRes.json()) as {
+      school: { enabledModules: Record<string, boolean>; templateConfig: Record<string, unknown> };
+    };
+    assert.equal(lockData.school.enabledModules.transport, false);
+    assert.equal(lockData.school.enabledModules.library, false);
+
+    // 2. Principal (SCHOOL_ADMIN) tries to bypass lock via PATCH API
+    const hijackRes = await fetch(`${baseUrl}/api/schools/${schoolId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${admin.token}`,
+      },
+      body: JSON.stringify({
+        enabledModules: { transport: true, library: true, fees: true },
+        templateConfig: {
+          planName: 'Hacked Free Plan',
+          licensedModules: { transport: true, library: true, fees: true },
+        },
+      }),
+    });
+    assert.equal(hijackRes.status, 200);
+    const hijackData = (await hijackRes.json()) as {
+      school: {
+        enabledModules: Record<string, boolean>;
+        templateConfig: { planName?: string; licensedModules?: Record<string, boolean> };
+      };
+    };
+    assert.equal(hijackData.school.templateConfig.planName, 'Finance + Events Bundle');
+    assert.equal(hijackData.school.templateConfig.licensedModules?.transport, false);
+    assert.equal(hijackData.school.enabledModules.transport, false);
+    assert.equal(hijackData.school.enabledModules.library, false);
+    assert.equal(hijackData.school.enabledModules.fees, true);
+  } finally {
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: {
+        enabledModules: (origSchool?.enabledModules ?? null) as never,
+        templateConfig: (origSchool?.templateConfig ?? null) as never,
+      },
+    });
+  }
+});

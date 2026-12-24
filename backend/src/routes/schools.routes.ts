@@ -145,8 +145,25 @@ router.patch('/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Authe
     throw new HttpError(403, 'Cannot update another school');
   }
 
+  const existing = await prisma.school.findUnique({
+    where: { id },
+    select: { enabledModules: true, templateConfig: true },
+  });
+  if (!existing) {
+    throw new HttpError(404, 'School not found');
+  }
+
   const { enabledModules, templateConfig, logoUrl, stampUrl, principalSignatureUrl, ...rest } =
     updateSchoolSchema.parse(req.body);
+
+  const existingCfg =
+    existing.templateConfig && typeof existing.templateConfig === 'object'
+      ? (existing.templateConfig as Record<string, unknown>)
+      : {};
+  const existingEnabled =
+    existing.enabledModules && typeof existing.enabledModules === 'object'
+      ? (existing.enabledModules as Record<string, boolean>)
+      : {};
 
   const updateData: Prisma.SchoolUpdateInput = { ...rest };
   if (logoUrl !== undefined) updateData.logoUrl = logoUrl === '' ? null : logoUrl;
@@ -154,11 +171,75 @@ router.patch('/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Authe
   if (principalSignatureUrl !== undefined) {
     updateData.principalSignatureUrl = principalSignatureUrl === '' ? null : principalSignatureUrl;
   }
-  if (enabledModules !== undefined) {
-    updateData.enabledModules = enabledModules as Prisma.InputJsonValue;
+
+  let nextCfg: Record<string, unknown> | undefined = templateConfig
+    ? { ...existingCfg, ...templateConfig }
+    : undefined;
+  let nextEnabled: Record<string, boolean> | undefined = enabledModules
+    ? { ...existingEnabled, ...enabledModules }
+    : undefined;
+
+  if (req.user!.role === 'SCHOOL_ADMIN') {
+    // SCHOOL_ADMIN can never overwrite vendor-controlled licensing fields
+    const lockedLicensed = existingCfg.licensedModules as Record<string, boolean> | undefined;
+    const lockedPlanName = existingCfg.planName;
+
+    if (nextCfg) {
+      if (lockedLicensed !== undefined) {
+        nextCfg.licensedModules = lockedLicensed;
+      } else {
+        delete nextCfg.licensedModules;
+      }
+      if (lockedPlanName !== undefined) {
+        nextCfg.planName = lockedPlanName;
+      } else {
+        delete nextCfg.planName;
+      }
+    }
+
+    // Clamp enabledModules and roleModuleAccess to licensedModules
+    if (lockedLicensed && typeof lockedLicensed === 'object') {
+      if (nextEnabled) {
+        for (const [k, allowed] of Object.entries(lockedLicensed)) {
+          if (allowed === false) nextEnabled[k] = false;
+        }
+      }
+      if (nextCfg?.roleModuleAccess && typeof nextCfg.roleModuleAccess === 'object') {
+        const rma = nextCfg.roleModuleAccess as Record<string, Record<string, boolean>>;
+        for (const roleKey of Object.keys(rma)) {
+          if (rma[roleKey] && typeof rma[roleKey] === 'object') {
+            for (const [k, allowed] of Object.entries(lockedLicensed)) {
+              if (allowed === false) rma[roleKey][k] = false;
+            }
+          }
+        }
+      }
+    }
+  } else if (req.user!.role === 'SUPER_ADMIN') {
+    // When SUPER_ADMIN locks a module, immediately disable it in enabledModules too
+    const finalLicensed = (nextCfg?.licensedModules ?? existingCfg.licensedModules) as
+      | Record<string, boolean>
+      | undefined;
+    if (finalLicensed && typeof finalLicensed === 'object') {
+      const mergedEnabled = { ...(nextEnabled || existingEnabled) };
+      let changed = false;
+      for (const [k, allowed] of Object.entries(finalLicensed)) {
+        if (allowed === false && mergedEnabled[k] !== false) {
+          mergedEnabled[k] = false;
+          changed = true;
+        }
+      }
+      if (changed || nextEnabled !== undefined) {
+        nextEnabled = mergedEnabled;
+      }
+    }
   }
-  if (templateConfig !== undefined) {
-    updateData.templateConfig = templateConfig as Prisma.InputJsonValue;
+
+  if (nextEnabled !== undefined) {
+    updateData.enabledModules = nextEnabled as Prisma.InputJsonValue;
+  }
+  if (nextCfg !== undefined) {
+    updateData.templateConfig = nextCfg as Prisma.InputJsonValue;
   }
 
   const school = await prisma.school.update({

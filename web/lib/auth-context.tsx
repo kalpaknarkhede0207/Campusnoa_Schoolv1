@@ -3,12 +3,31 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { apiFetch } from './api';
 
+export interface SchoolDocumentSettings {
+  receiptShowLogo?: boolean;
+  receiptShowGst?: boolean;
+  receiptShowCashierSignature?: boolean;
+  idCardOrientation?: 'LANDSCAPE' | 'PORTRAIT';
+  idCardShowLogo?: boolean;
+  idCardShowBloodGroup?: boolean;
+  idCardShowFatherMobile?: boolean;
+  signatureLeft?: string;
+  signatureMiddle?: string;
+  signatureRight?: string;
+}
+
 export interface SchoolTemplateConfig {
   scholarNoLabel?: string;
   receiptPrefix?: string;
   footerNote?: string;
   showPoweredBy?: boolean;
   allowPrincipalAttendanceMarking?: boolean;
+  planName?: string;
+  licensedModules?: Record<string, boolean>;
+  welcomeBannerUrl?: string | null;
+  welcomeSubtitle?: string;
+  customMenuLabels?: Record<string, string>;
+  documentSettings?: SchoolDocumentSettings;
   enabledClasses?: string[];
   roleModuleAccess?: Record<string, Record<string, boolean>>;
   [key: string]: unknown;
@@ -24,6 +43,7 @@ export interface SchoolTenant {
   state: string;
   pincode: string;
   contactNumber: string;
+  whatsappNumber?: string | null;
   email: string;
   website?: string | null;
   logoUrl?: string | null;
@@ -81,7 +101,9 @@ interface AuthContextValue {
   selectStudent: (studentId: string) => void;
   refreshSchools: () => Promise<void>;
   isModuleEnabled: (moduleKey?: string, role?: string) => boolean;
+  isModuleLicensed: (moduleKey?: string) => boolean;
   getLabel: (key: string, fallback: string) => string;
+  getMenuLabel: (href: string, fallback: string) => string;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -205,9 +227,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty('--brand-sidebar', activeSchool?.sidebarColor || activeSchool?.primaryColor || '#06285B');
   }, [activeSchool]);
 
+  const isModuleLicensed = useCallback(
+    (moduleKey?: string) => {
+      if (!moduleKey) return true;
+      const licensed = activeSchool?.templateConfig?.licensedModules;
+      if (licensed && typeof licensed === 'object' && licensed[moduleKey] === false) {
+        return false;
+      }
+      return true;
+    },
+    [activeSchool]
+  );
+
   const isModuleEnabled = useCallback(
     (moduleKey?: string, role?: string) => {
       if (!moduleKey) return true;
+      if (!isModuleLicensed(moduleKey)) return false;
       const flags = activeSchool?.enabledModules;
       if (flags && typeof flags === 'object' && flags[moduleKey] === false) {
         return false;
@@ -220,13 +255,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     },
-    [activeSchool]
+    [activeSchool, isModuleLicensed]
   );
 
   const getLabel = useCallback(
     (key: string, fallback: string) => {
       const cfg = activeSchool?.templateConfig;
       const val = cfg && typeof cfg === 'object' ? cfg[key] : undefined;
+      return typeof val === 'string' && val.trim() ? val.trim() : fallback;
+    },
+    [activeSchool]
+  );
+
+  const getMenuLabel = useCallback(
+    (href: string, fallback: string) => {
+      const labels = activeSchool?.templateConfig?.customMenuLabels;
+      const val = labels && typeof labels === 'object' ? labels[href] : undefined;
       return typeof val === 'string' && val.trim() ? val.trim() : fallback;
     },
     [activeSchool]
@@ -246,7 +290,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         selectStudent,
         refreshSchools,
         isModuleEnabled,
+        isModuleLicensed,
         getLabel,
+        getMenuLabel,
       }}
     >
       {children}

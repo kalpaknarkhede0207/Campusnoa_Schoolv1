@@ -4,8 +4,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  Building2,
   Check,
+  FileText,
   Image as ImageIcon,
+  Lock,
+  Menu as MenuIcon,
   Palette,
   RotateCcw,
   Save,
@@ -58,6 +62,27 @@ interface PortalModuleItem {
   route: string;
 }
 
+type StudioTab = 'profile' | 'branding' | 'modules' | 'menus' | 'documents' | 'licensing';
+
+const CUSTOMIZABLE_MENUS: Array<{ href: string; defaultLabel: string; section: string }> = [
+  { href: '/dashboard', defaultLabel: 'Principal Brief', section: 'Admin Sidebar' },
+  { href: '/dashboard/admissions', defaultLabel: 'Admissions CRM', section: 'Admin Sidebar' },
+  { href: '/dashboard/students', defaultLabel: 'Student Directory', section: 'Admin Sidebar' },
+  { href: '/dashboard/staff', defaultLabel: 'Staff, Leaves & Payroll', section: 'Admin Sidebar' },
+  { href: '/dashboard/attendance', defaultLabel: 'Attendance & Hygiene', section: 'Admin Sidebar' },
+  { href: '/dashboard/academics', defaultLabel: 'Homework, Diary & Proxy', section: 'Admin Sidebar' },
+  { href: '/dashboard/exams', defaultLabel: 'Timetable, Exams & Cards', section: 'Admin Sidebar' },
+  { href: '/dashboard/fees', defaultLabel: 'Fees & Receipts', section: 'Admin Sidebar' },
+  { href: '/dashboard/communication', defaultLabel: 'Circulars & Inbox', section: 'Admin Sidebar' },
+  { href: '/dashboard/campus-life', defaultLabel: 'Events, Live & Food', section: 'Admin Sidebar' },
+  { href: '/dashboard/operations', defaultLabel: 'Gate Desk, Certs & Bus', section: 'Admin Sidebar' },
+  { href: '/dashboard/front-office', defaultLabel: 'Visitors & Lost-Found', section: 'Admin Sidebar' },
+  { href: '/dashboard/inventory', defaultLabel: 'Store & Indents', section: 'Admin Sidebar' },
+  { href: '/dashboard/library', defaultLabel: 'Library (Add-on)', section: 'Admin Sidebar' },
+  { href: '/dashboard/compliance', defaultLabel: 'Compliance & Registers', section: 'Admin Sidebar' },
+  { href: '/dashboard/settings', defaultLabel: 'Users, Import & Setup', section: 'Admin Sidebar' },
+];
+
 function compressImageToDataUrl(file: File, maxWidth = 520): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -74,7 +99,7 @@ function compressImageToDataUrl(file: File, maxWidth = 520): Promise<string> {
         if (!ctx) return reject(new Error('Canvas unavailable'));
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-        resolve(canvas.toDataURL(mime, 0.88));
+        resolve(canvas.toDataURL(mime, 0.86));
       };
       img.src = String(reader.result);
     };
@@ -85,32 +110,72 @@ function compressImageToDataUrl(file: File, maxWidth = 520): Promise<string> {
 export default function TemplateStudioPage() {
   const { user, activeSchool, refreshSchools } = useAuth();
 
+  const [tab, setTab] = useState<StudioTab>('profile');
   const [presets, setPresets] = useState<TemplatePreset[]>([]);
   const [colorPresets, setColorPresets] = useState<ColorPreset[]>([]);
   const [moduleCatalog, setModuleCatalog] = useState<ModuleCatalogItem[]>([]);
   const [portalModules, setPortalModules] = useState<Record<string, PortalModuleItem[]>>({});
   const [roleModuleAccess, setRoleModuleAccess] = useState<Record<string, Record<string, boolean>>>({});
 
-  const [templatePreset, setTemplatePreset] = useState('FULL_K10');
+  // Panel A: School Profile
+  const [schoolName, setSchoolName] = useState('');
   const [tagline, setTagline] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [stateName, setStateName] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [contactNumber, setContactNumber] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [schoolEmail, setSchoolEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [board, setBoard] = useState('CBSE');
+  const [affiliationNo, setAffiliationNo] = useState('');
+  const [session, setSession] = useState('2026-2027');
+
+  // Panel B: Branding, Colors & Welcome Banner
+  const [templatePreset, setTemplatePreset] = useState('FULL_K10');
   const [logoUrl, setLogoUrl] = useState<string>('');
   const [stampUrl, setStampUrl] = useState<string>('');
   const [principalSignatureUrl, setPrincipalSignatureUrl] = useState<string>('');
+  const [welcomeBannerUrl, setWelcomeBannerUrl] = useState<string>('');
+  const [welcomeSubtitle, setWelcomeSubtitle] = useState<string>('');
   const [primaryColor, setPrimaryColor] = useState('#06285B');
   const [secondaryColor, setSecondaryColor] = useState('#009B72');
   const [accentColor, setAccentColor] = useState('#0066CC');
   const [sidebarColor, setSidebarColor] = useState('#06285B');
+
+  // Panel C: Modules & Role Access
   const [enabledModules, setEnabledModules] = useState<Record<string, boolean>>({});
+  const [allowPrincipalAttendanceMarking, setAllowPrincipalAttendanceMarking] = useState(false);
+
+  // Panel F: Vendor Plan & Licensing (SUPER_ADMIN only)
+  const [planName, setPlanName] = useState('Full Campus ERP');
+  const [licensedModules, setLicensedModules] = useState<Record<string, boolean>>({});
+
+  // Panel D: Custom Menu Labels
+  const [customMenuLabels, setCustomMenuLabels] = useState<Record<string, string>>({});
+
+  // Panel E: Document & Print Studio
   const [scholarNoLabel, setScholarNoLabel] = useState('Scholar No.');
   const [receiptPrefix, setReceiptPrefix] = useState('REC/2026-27/');
   const [footerNote, setFooterNote] = useState('Thank you for trusting our institution.');
   const [showPoweredBy, setShowPoweredBy] = useState(true);
-  const [allowPrincipalAttendanceMarking, setAllowPrincipalAttendanceMarking] = useState(false);
+  const [receiptShowLogo, setReceiptShowLogo] = useState(true);
+  const [receiptShowGst, setReceiptShowGst] = useState(false);
+  const [receiptShowCashierSignature, setReceiptShowCashierSignature] = useState(true);
+  const [idCardOrientation, setIdCardOrientation] = useState<'LANDSCAPE' | 'PORTRAIT'>('LANDSCAPE');
+  const [idCardShowLogo, setIdCardShowLogo] = useState(true);
+  const [idCardShowBloodGroup, setIdCardShowBloodGroup] = useState(true);
+  const [idCardShowFatherMobile, setIdCardShowFatherMobile] = useState(true);
+  const [signatureLeft, setSignatureLeft] = useState('Class Teacher');
+  const [signatureMiddle, setSignatureMiddle] = useState('Parent / Guardian');
+  const [signatureRight, setSignatureRight] = useState('Principal');
 
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const canEdit = user?.role === 'SUPER_ADMIN' || user?.role === 'SCHOOL_ADMIN';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const canEdit = isSuperAdmin || user?.role === 'SCHOOL_ADMIN';
 
   useEffect(() => {
     apiFetch<{
@@ -118,7 +183,6 @@ export default function TemplateStudioPage() {
       colorPresets: ColorPreset[];
       moduleCatalog: ModuleCatalogItem[];
       portalModules?: Record<string, PortalModuleItem[]>;
-      defaultRoleModuleAccess?: Record<string, Record<string, boolean>>;
     }>('/schools/presets')
       .then((res) => {
         setPresets(res.presets);
@@ -131,8 +195,21 @@ export default function TemplateStudioPage() {
 
   useEffect(() => {
     if (!activeSchool) return;
-    setTemplatePreset(activeSchool.templatePreset || 'FULL_K10');
+    setSchoolName(activeSchool.name || '');
     setTagline(activeSchool.tagline || '');
+    setAddress(activeSchool.address || '');
+    setCity(activeSchool.city || '');
+    setStateName(activeSchool.state || '');
+    setPincode(activeSchool.pincode || '');
+    setContactNumber(activeSchool.contactNumber || '');
+    setWhatsappNumber(activeSchool.whatsappNumber || '');
+    setSchoolEmail(activeSchool.email || '');
+    setWebsite(activeSchool.website || '');
+    setBoard(activeSchool.board || 'CBSE');
+    setAffiliationNo(activeSchool.affiliationNo || '');
+    setSession(activeSchool.session || '2026-2027');
+
+    setTemplatePreset(activeSchool.templatePreset || 'FULL_K10');
     setLogoUrl(activeSchool.logoUrl || '');
     setStampUrl(activeSchool.stampUrl || '');
     setPrincipalSignatureUrl(activeSchool.principalSignatureUrl || '');
@@ -149,16 +226,42 @@ export default function TemplateStudioPage() {
     });
 
     const cfg = activeSchool.templateConfig || {};
+    setPlanName(typeof cfg.planName === 'string' && cfg.planName ? cfg.planName : 'Full Campus ERP');
+    const savedLicensed =
+      cfg.licensedModules && typeof cfg.licensedModules === 'object' ? cfg.licensedModules : {};
+    const mergedLicensed: Record<string, boolean> = {};
+    for (const m of moduleCatalog) {
+      mergedLicensed[m.key] = savedLicensed[m.key] !== false;
+    }
+    setLicensedModules(mergedLicensed);
+    setWelcomeBannerUrl(typeof cfg.welcomeBannerUrl === 'string' ? cfg.welcomeBannerUrl : '');
+    setWelcomeSubtitle(typeof cfg.welcomeSubtitle === 'string' ? cfg.welcomeSubtitle : '');
+    setCustomMenuLabels(
+      cfg.customMenuLabels && typeof cfg.customMenuLabels === 'object'
+        ? { ...cfg.customMenuLabels }
+        : {}
+    );
     setScholarNoLabel(typeof cfg.scholarNoLabel === 'string' && cfg.scholarNoLabel ? cfg.scholarNoLabel : 'Scholar No.');
     setReceiptPrefix(typeof cfg.receiptPrefix === 'string' && cfg.receiptPrefix ? cfg.receiptPrefix : 'REC/2026-27/');
     setFooterNote(typeof cfg.footerNote === 'string' && cfg.footerNote ? cfg.footerNote : 'Thank you for trusting our institution.');
     setShowPoweredBy(cfg.showPoweredBy !== false);
     setAllowPrincipalAttendanceMarking(cfg.allowPrincipalAttendanceMarking === true);
 
+    const ds = cfg.documentSettings || {};
+    setReceiptShowLogo(ds.receiptShowLogo !== false);
+    setReceiptShowGst(ds.receiptShowGst === true);
+    setReceiptShowCashierSignature(ds.receiptShowCashierSignature !== false);
+    setIdCardOrientation(ds.idCardOrientation === 'PORTRAIT' ? 'PORTRAIT' : 'LANDSCAPE');
+    setIdCardShowLogo(ds.idCardShowLogo !== false);
+    setIdCardShowBloodGroup(ds.idCardShowBloodGroup !== false);
+    setIdCardShowFatherMobile(ds.idCardShowFatherMobile !== false);
+    setSignatureLeft(typeof ds.signatureLeft === 'string' && ds.signatureLeft ? ds.signatureLeft : 'Class Teacher');
+    setSignatureMiddle(typeof ds.signatureMiddle === 'string' && ds.signatureMiddle ? ds.signatureMiddle : 'Parent / Guardian');
+    setSignatureRight(typeof ds.signatureRight === 'string' && ds.signatureRight ? ds.signatureRight : 'Principal');
+
     const mergedRoleAccess: Record<string, Record<string, boolean>> = {};
-    const savedRoleAccess = (cfg.roleModuleAccess && typeof cfg.roleModuleAccess === 'object')
-      ? cfg.roleModuleAccess
-      : {};
+    const savedRoleAccess =
+      cfg.roleModuleAccess && typeof cfg.roleModuleAccess === 'object' ? cfg.roleModuleAccess : {};
     for (const [role, items] of Object.entries(portalModules)) {
       mergedRoleAccess[role] = {};
       for (const item of items) {
@@ -179,12 +282,23 @@ export default function TemplateStudioPage() {
 
   const enabledCount = useMemo(() => {
     if (moduleCatalog.length === 0) return 0;
-    return moduleCatalog.filter((m) => enabledModules[m.key] !== false).length;
-  }, [moduleCatalog, enabledModules]);
+    return moduleCatalog.filter((m) => licensedModules[m.key] !== false && enabledModules[m.key] !== false).length;
+  }, [moduleCatalog, enabledModules, licensedModules]);
+
+  const licensedCount = useMemo(() => {
+    if (moduleCatalog.length === 0) return 0;
+    return moduleCatalog.filter((m) => licensedModules[m.key] !== false).length;
+  }, [moduleCatalog, licensedModules]);
 
   const applyPreset = (preset: TemplatePreset) => {
     setTemplatePreset(preset.id);
-    setEnabledModules({ ...preset.enabledModules });
+    setEnabledModules((prev) => {
+      const next = { ...prev };
+      for (const [k, v] of Object.entries(preset.enabledModules)) {
+        next[k] = licensedModules[k] === false ? false : v;
+      }
+      return next;
+    });
     setScholarNoLabel(preset.templateConfig.scholarNoLabel);
     setReceiptPrefix(preset.templateConfig.receiptPrefix);
     setFooterNote(preset.templateConfig.footerNote);
@@ -201,12 +315,13 @@ export default function TemplateStudioPage() {
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    setter: (val: string) => void
+    setter: (val: string) => void,
+    maxWidth = 520
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImageToDataUrl(file);
+      const dataUrl = await compressImageToDataUrl(file, maxWidth);
       setter(dataUrl);
       setStatusMsg(null);
     } catch (err) {
@@ -218,6 +333,8 @@ export default function TemplateStudioPage() {
     setLogoUrl('');
     setStampUrl('');
     setPrincipalSignatureUrl('');
+    setWelcomeBannerUrl('');
+    setWelcomeSubtitle('');
     setPrimaryColor('#06285B');
     setSecondaryColor('#009B72');
     setAccentColor('#0066CC');
@@ -232,23 +349,61 @@ export default function TemplateStudioPage() {
       for (const item of items) fullRoles[role][item.key] = true;
     }
     setRoleModuleAccess(fullRoles);
+    setCustomMenuLabels({});
     setScholarNoLabel('Scholar No.');
     setReceiptPrefix('REC/2026-27/');
     setFooterNote('Thank you for trusting our institution.');
     setShowPoweredBy(true);
     setAllowPrincipalAttendanceMarking(false);
-    setStatusMsg({ type: 'ok', text: 'Reset to CampusNoa default look — click Save Template to apply.' });
+    setReceiptShowLogo(true);
+    setReceiptShowGst(false);
+    setReceiptShowCashierSignature(true);
+    setIdCardOrientation('LANDSCAPE');
+    setIdCardShowLogo(true);
+    setIdCardShowBloodGroup(true);
+    setIdCardShowFatherMobile(true);
+    setSignatureLeft('Class Teacher');
+    setSignatureMiddle('Parent / Guardian');
+    setSignatureRight('Principal');
+    setStatusMsg({ type: 'ok', text: 'Reset to CampusNoa defaults — click Save Template to apply.' });
   };
 
   const handleSave = async () => {
     if (!activeSchool || !canEdit) return;
+    if (schoolName.trim().length < 2) {
+      setStatusMsg({ type: 'err', text: 'School name must be at least 2 characters.' });
+      return;
+    }
+    if (!schoolEmail.trim() || !schoolEmail.includes('@')) {
+      setStatusMsg({ type: 'err', text: 'Please enter a valid school email address.' });
+      return;
+    }
+
     setSaving(true);
     setStatusMsg(null);
+    const cleanedMenuLabels: Record<string, string> = {};
+    for (const [href, label] of Object.entries(customMenuLabels)) {
+      const trimmed = label.trim();
+      if (trimmed) cleanedMenuLabels[href] = trimmed;
+    }
+
     try {
       await apiFetch(`/schools/${activeSchool.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
+          name: schoolName.trim(),
           tagline: tagline.trim() || undefined,
+          address: address.trim() || activeSchool.address,
+          city: city.trim() || activeSchool.city,
+          state: stateName.trim() || activeSchool.state,
+          pincode: pincode.trim() || activeSchool.pincode,
+          contactNumber: contactNumber.trim() || activeSchool.contactNumber,
+          whatsappNumber: whatsappNumber.trim() || undefined,
+          email: schoolEmail.trim(),
+          website: website.trim() || undefined,
+          board: board.trim() || activeSchool.board,
+          affiliationNo: affiliationNo.trim() || undefined,
+          session: session.trim() || activeSchool.session,
           logoUrl: logoUrl || null,
           stampUrl: stampUrl || null,
           principalSignatureUrl: principalSignatureUrl || null,
@@ -260,23 +415,60 @@ export default function TemplateStudioPage() {
           enabledModules,
           templateConfig: {
             ...(activeSchool.templateConfig || {}),
+            ...(isSuperAdmin
+              ? {
+                  planName: planName.trim() || 'Custom Bundle',
+                  licensedModules,
+                }
+              : {}),
             scholarNoLabel: scholarNoLabel.trim() || 'Scholar No.',
             receiptPrefix: receiptPrefix.trim() || 'REC/2026-27/',
             footerNote: footerNote.trim(),
             showPoweredBy,
             allowPrincipalAttendanceMarking,
+            welcomeBannerUrl: welcomeBannerUrl || null,
+            welcomeSubtitle: welcomeSubtitle.trim(),
+            customMenuLabels: cleanedMenuLabels,
+            documentSettings: {
+              receiptShowLogo,
+              receiptShowGst,
+              receiptShowCashierSignature,
+              idCardOrientation,
+              idCardShowLogo,
+              idCardShowBloodGroup,
+              idCardShowFatherMobile,
+              signatureLeft: signatureLeft.trim() || 'Class Teacher',
+              signatureMiddle: signatureMiddle.trim() || 'Parent / Guardian',
+              signatureRight: signatureRight.trim() || 'Principal',
+            },
             roleModuleAccess,
           },
         }),
       });
       await refreshSchools();
-      setStatusMsg({ type: 'ok', text: 'Template saved! Sidebar theme, logo, and enabled modules updated live.' });
+      setStatusMsg({
+        type: 'ok',
+        text: 'Template saved! School profile, theme, welcome banner, menu labels, and print defaults updated live.',
+      });
     } catch (err) {
       setStatusMsg({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save template' });
     } finally {
       setSaving(false);
     }
   };
+
+  const tabs: Array<{ key: StudioTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { key: 'profile', label: 'School Profile', icon: Building2 },
+    { key: 'branding', label: 'Branding & Banner', icon: Palette },
+    { key: 'modules', label: 'Modules & Roles', icon: Sliders },
+    { key: 'menus', label: 'Menu Labels', icon: MenuIcon },
+    { key: 'documents', label: 'Print & Documents', icon: FileText },
+    ...(isSuperAdmin ? [{ key: 'licensing' as const, label: 'Plan & Licensing', icon: Lock }] : []),
+  ];
+
+  const previewFeesLabel = customMenuLabels['/dashboard/fees']?.trim() || 'Fees & Receipts';
+  const previewStudentsLabel = customMenuLabels['/dashboard/students']?.trim() || 'Student Directory';
+  const previewBriefLabel = customMenuLabels['/dashboard']?.trim() || 'Principal Brief';
 
   return (
     <div className="space-y-5">
@@ -287,11 +479,11 @@ export default function TemplateStudioPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Settings & Masters
+            Back to Users, Import &amp; Setup
           </Link>
           <PageHeader
-            title="Template Studio — White-Label Customizer"
-            description="Customize this school's logo, colors, active modules, and labels from one centralized platform — zero coding required."
+            title="Template Studio — Self-Serve School Builder"
+            description="Customize your school profile, welcome banner, colors, active modules, sidebar labels, and printed documents — zero coding required."
           />
         </div>
         <div className="flex items-center gap-2">
@@ -324,446 +516,969 @@ export default function TemplateStudioPage() {
         </div>
       )}
 
+      {/* Section Tabs */}
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
+        {tabs.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+                active
+                  ? 'text-white shadow-sm'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+              style={active ? { backgroundColor: accentColor } : undefined}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
         {/* Left Controls Column */}
         <div className="xl:col-span-2 space-y-5">
-          {/* 1. Starter Presets */}
-          <Card className="p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#009B72]" />
-              <h2 className="text-[15px] font-bold text-slate-900">1. Starter Template Preset</h2>
-            </div>
-            <p className="text-xs text-slate-500">
-              Pick a quick blueprint to configure modules and labels in one click, then fine-tune below.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {presets.map((preset) => {
-                const selected = templatePreset === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    disabled={!canEdit}
-                    onClick={() => applyPreset(preset)}
-                    className={`text-left p-3.5 rounded-xl border transition-all ${
-                      selected
-                        ? 'border-[#0066CC] bg-blue-50/60 ring-1 ring-[#0066CC]/30'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900">{preset.name}</span>
-                      {selected && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0066CC] text-white">
-                          <Check className="w-3 h-3" /> Active
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">{preset.description}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* 2. Brand Colors & Logo */}
-          <Card className="p-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <Palette className="w-4 h-4 text-[#0066CC]" />
-              <h2 className="text-[15px] font-bold text-slate-900">2. Brand Colors & Logo</h2>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold text-slate-600 mb-2">Quick Theme Palettes</p>
-              <div className="flex flex-wrap gap-2">
-                {colorPresets.map((cp) => {
-                  const active =
-                    sidebarColor.toLowerCase() === cp.sidebarColor.toLowerCase() &&
-                    secondaryColor.toLowerCase() === cp.secondaryColor.toLowerCase();
-                  return (
-                    <button
-                      key={cp.id}
-                      type="button"
-                      disabled={!canEdit}
-                      onClick={() => applyColorPreset(cp)}
-                      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${
-                        active
-                          ? 'border-[#0066CC] bg-blue-50 text-slate-900'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
-                      }`}
-                    >
-                      <span className="flex items-center -space-x-1">
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-white"
-                          style={{ backgroundColor: cp.sidebarColor }}
-                        />
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-white"
-                          style={{ backgroundColor: cp.secondaryColor }}
-                        />
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-white"
-                          style={{ backgroundColor: cp.accentColor }}
-                        />
-                      </span>
-                      {cp.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-              {[
-                { label: 'Sidebar', val: sidebarColor, set: setSidebarColor },
-                { label: 'Primary', val: primaryColor, set: setPrimaryColor },
-                { label: 'Secondary', val: secondaryColor, set: setSecondaryColor },
-                { label: 'Active Accent', val: accentColor, set: setAccentColor },
-              ].map((c) => (
-                <label key={c.label} className="space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-600 block">{c.label}</span>
-                  <div className="flex items-center gap-2 border border-slate-200 rounded-lg p-1.5 bg-white">
-                    <input
-                      type="color"
-                      value={c.val}
-                      disabled={!canEdit}
-                      onChange={(e) => c.set(e.target.value)}
-                      className="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent"
-                    />
-                    <input
-                      type="text"
-                      value={c.val}
-                      disabled={!canEdit}
-                      onChange={(e) => c.set(e.target.value)}
-                      className="w-full text-xs font-mono text-slate-700 focus:outline-none"
-                    />
-                  </div>
-                </label>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-              {[
-                { label: 'School Logo', value: logoUrl, setter: setLogoUrl, hint: 'Replaces sidebar logo' },
-                { label: 'Official Stamp', value: stampUrl, setter: setStampUrl, hint: 'Used on receipts/TC' },
-                { label: 'Principal Signature', value: principalSignatureUrl, setter: setPrincipalSignatureUrl, hint: 'Used on certificates' },
-              ].map((asset) => (
-                <div key={asset.label} className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800">{asset.label}</span>
-                    {asset.value && canEdit && (
-                      <button
-                        type="button"
-                        onClick={() => asset.setter('')}
-                        className="text-[10px] font-semibold text-rose-600 hover:underline"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                  <div className="h-14 rounded-md bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden px-2">
-                    {asset.value ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={asset.value} alt={asset.label} className="max-h-12 w-auto object-contain" />
-                    ) : (
-                      <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        {asset.hint}
-                      </div>
-                    )}
-                  </div>
-                  <label className="inline-flex w-full items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                    <Upload className="w-3 h-3" />
-                    Upload Image
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      disabled={!canEdit}
-                      onChange={(e) => handleImageUpload(e, asset.setter)}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* 3. Module Toggles */}
-          <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2">
+          {/* PANEL A: School Profile */}
+          {tab === 'profile' && (
+            <Card className="p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#009B72]" />
-                <h2 className="text-[15px] font-bold text-slate-900">3. Active Modules (Feature Flags)</h2>
+                <Building2 className="w-4 h-4 text-[#0066CC]" />
+                <h2 className="text-[15px] font-bold text-slate-900">School Identity &amp; Profile</h2>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                {enabledCount} / {moduleCatalog.length} Enabled
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Toggle any module ON or OFF to keep this school&apos;s sidebar clean and focused.
-            </p>
+              <p className="text-xs text-slate-500">
+                Update your institution&apos;s official details used across the dashboard, receipts, report cards, and ID cards.
+              </p>
 
-            <div className="space-y-4">
-              {Object.entries(groupedModules).map(([category, items]) => (
-                <div key={category} className="space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    {category}
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {items.map((mod) => {
-                      const on = enabledModules[mod.key] !== false;
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700 block">School Name *</span>
+                  <input
+                    type="text"
+                    value={schoolName}
+                    disabled={!canEdit}
+                    onChange={(e) => setSchoolName(e.target.value)}
+                    placeholder="Your School Name"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700 block">School Tagline / Motto</span>
+                  <input
+                    type="text"
+                    value={tagline}
+                    disabled={!canEdit}
+                    onChange={(e) => setTagline(e.target.value)}
+                    placeholder="Empowering Young Minds"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700 block">Street Address</span>
+                  <input
+                    type="text"
+                    value={address}
+                    disabled={!canEdit}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">City</span>
+                  <input
+                    type="text"
+                    value={city}
+                    disabled={!canEdit}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">State</span>
+                  <input
+                    type="text"
+                    value={stateName}
+                    disabled={!canEdit}
+                    onChange={(e) => setStateName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Pincode</span>
+                  <input
+                    type="text"
+                    value={pincode}
+                    disabled={!canEdit}
+                    onChange={(e) => setPincode(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Contact Phone</span>
+                  <input
+                    type="text"
+                    value={contactNumber}
+                    disabled={!canEdit}
+                    onChange={(e) => setContactNumber(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">WhatsApp Number</span>
+                  <input
+                    type="text"
+                    value={whatsappNumber}
+                    disabled={!canEdit}
+                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    placeholder="+91 98260 00000"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Official Email *</span>
+                  <input
+                    type="email"
+                    value={schoolEmail}
+                    disabled={!canEdit}
+                    onChange={(e) => setSchoolEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Website</span>
+                  <input
+                    type="text"
+                    value={website}
+                    disabled={!canEdit}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://yourschool.edu.in"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Education Board</span>
+                  <input
+                    type="text"
+                    value={board}
+                    disabled={!canEdit}
+                    onChange={(e) => setBoard(e.target.value)}
+                    placeholder="CBSE / ICSE / State Board"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Affiliation No.</span>
+                  <input
+                    type="text"
+                    value={affiliationNo}
+                    disabled={!canEdit}
+                    onChange={(e) => setAffiliationNo(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Academic Session</span>
+                  <input
+                    type="text"
+                    value={session}
+                    disabled={!canEdit}
+                    onChange={(e) => setSession(e.target.value)}
+                    placeholder="2026-2027"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+            </Card>
+          )}
+
+          {/* PANEL B: Branding, Colors & Welcome Banner */}
+          {tab === 'branding' && (
+            <>
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-[#0066CC]" />
+                  <h2 className="text-[15px] font-bold text-slate-900">Brand Colors &amp; Official Assets</h2>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold text-slate-600 mb-2">Quick Theme Palettes</p>
+                  <div className="flex flex-wrap gap-2">
+                    {colorPresets.map((cp) => {
+                      const active =
+                        sidebarColor.toLowerCase() === cp.sidebarColor.toLowerCase() &&
+                        secondaryColor.toLowerCase() === cp.secondaryColor.toLowerCase();
                       return (
                         <button
-                          key={mod.key}
+                          key={cp.id}
                           type="button"
                           disabled={!canEdit}
-                          onClick={() =>
-                            setEnabledModules((prev) => ({
-                              ...prev,
-                              [mod.key]: !on,
-                            }))
-                          }
-                          className={`flex items-start justify-between gap-3 p-3 rounded-lg border text-left transition-all ${
-                            on
-                              ? 'bg-emerald-50/40 border-emerald-200 hover:bg-emerald-50/70'
-                              : 'bg-slate-50 border-slate-200 opacity-75 hover:opacity-100'
+                          onClick={() => applyColorPreset(cp)}
+                          className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${
+                            active
+                              ? 'border-[#0066CC] bg-blue-50 text-slate-900'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
                           }`}
                         >
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-900">{mod.label}</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">{mod.description}</p>
-                          </div>
-                          {on ? (
-                            <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
-                          ) : (
-                            <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
-                          )}
+                          <span className="flex items-center -space-x-1">
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white"
+                              style={{ backgroundColor: cp.sidebarColor }}
+                            />
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white"
+                              style={{ backgroundColor: cp.secondaryColor }}
+                            />
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white"
+                              style={{ backgroundColor: cp.accentColor }}
+                            />
+                          </span>
+                          {cp.name}
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              ))}
-            </div>
-          </Card>
 
-          {/* 4. Portal Access by Role (Teacher / Parent) */}
-          <Card className="p-5 space-y-4">
-            <div>
-              <h2 className="text-[15px] font-bold text-slate-900">
-                4. Portal Access by Role (Teacher &amp; Parent)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Control exactly which modules each role portal can access. A module is enabled only when both its school-wide switch above and its role switch here are ON. Home desks always stay ON.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {(['TEACHER', 'PARENT'] as const).map((role) => {
-                const items = portalModules[role] || [];
-                const roleTitle = role === 'TEACHER' ? 'Teacher Portal' : 'Parent Portal';
-                return (
-                  <div
-                    key={role}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      {roleTitle}
-                    </p>
-                    <div className="space-y-1.5">
-                      {items.map((item) => {
-                        const schoolEnabled = enabledModules[item.key] !== false;
-                        const roleOn = roleModuleAccess[role]?.[item.key] !== false;
-                        const effectiveOn = schoolEnabled && roleOn;
-                        return (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  {[
+                    { label: 'Sidebar', val: sidebarColor, set: setSidebarColor },
+                    { label: 'Primary', val: primaryColor, set: setPrimaryColor },
+                    { label: 'Secondary', val: secondaryColor, set: setSecondaryColor },
+                    { label: 'Active Accent', val: accentColor, set: setAccentColor },
+                  ].map((c) => (
+                    <label key={c.label} className="space-y-1">
+                      <span className="text-[11px] font-semibold text-slate-600 block">{c.label}</span>
+                      <div className="flex items-center gap-2 border border-slate-200 rounded-lg p-1.5 bg-white">
+                        <input
+                          type="color"
+                          value={c.val}
+                          disabled={!canEdit}
+                          onChange={(e) => c.set(e.target.value)}
+                          className="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent"
+                        />
+                        <input
+                          type="text"
+                          value={c.val}
+                          disabled={!canEdit}
+                          onChange={(e) => c.set(e.target.value)}
+                          className="w-full text-xs font-mono text-slate-700 focus:outline-none"
+                        />
+                      </div>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                  {[
+                    { label: 'School Logo', value: logoUrl, setter: setLogoUrl, hint: 'Replaces sidebar logo' },
+                    { label: 'Official Stamp', value: stampUrl, setter: setStampUrl, hint: 'Used on receipts/TC' },
+                    { label: 'Principal Signature', value: principalSignatureUrl, setter: setPrincipalSignatureUrl, hint: 'Used on certificates' },
+                  ].map((asset) => (
+                    <div key={asset.label} className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-800">{asset.label}</span>
+                        {asset.value && canEdit && (
                           <button
-                            key={`${role}-${item.key}`}
                             type="button"
-                            disabled={!canEdit || !schoolEnabled}
-                            onClick={() =>
-                              setRoleModuleAccess((prev) => ({
-                                ...prev,
-                                [role]: {
-                                  ...(prev[role] || {}),
-                                  [item.key]: !roleOn,
-                                },
-                              }))
-                            }
-                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition-all ${
-                              !schoolEnabled
-                                ? 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
-                                : effectiveOn
-                                  ? 'bg-white border-emerald-200 hover:bg-emerald-50/40'
-                                  : 'bg-white border-slate-200 opacity-80 hover:opacity-100'
-                            }`}
+                            onClick={() => asset.setter('')}
+                            className="text-[10px] font-semibold text-rose-600 hover:underline"
                           >
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold text-slate-900 truncate">
-                                {item.label}
-                              </p>
-                              {!schoolEnabled && (
-                                <p className="text-[10px] font-medium text-amber-700">
-                                  School-wide OFF
-                                </p>
-                              )}
-                            </div>
-                            {effectiveOn ? (
-                              <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
-                            ) : (
-                              <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
-                            )}
+                            Clear
                           </button>
-                        );
-                      })}
+                        )}
+                      </div>
+                      <div className="h-14 rounded-md bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden px-2">
+                        {asset.value ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={asset.value} alt={asset.label} className="max-h-12 w-auto object-contain" />
+                        ) : (
+                          <div className="flex items-center gap-1 text-[11px] text-slate-400">
+                            <ImageIcon className="w-3.5 h-3.5" />
+                            {asset.hint}
+                          </div>
+                        )}
+                      </div>
+                      <label className="inline-flex w-full items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        <Upload className="w-3 h-3" />
+                        Upload Image
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={!canEdit}
+                          onChange={(e) => handleImageUpload(e, asset.setter)}
+                          className="hidden"
+                        />
+                      </label>
                     </div>
+                  ))}
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4 text-[#009B72]" />
+                    <h2 className="text-[15px] font-bold text-slate-900">Dashboard Welcome Banner</h2>
                   </div>
-                );
-              })}
-            </div>
-          </Card>
+                  {welcomeBannerUrl && canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setWelcomeBannerUrl('')}
+                      className="text-xs font-semibold text-rose-600 hover:underline"
+                    >
+                      Remove Banner
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500">
+                  Upload a wide campus photo or branded cover banner shown at the top of the Principal Dashboard.
+                </p>
 
-          {/* 5. Labels & Receipt Defaults */}
-          <Card className="p-5 space-y-4">
-            <h2 className="text-[15px] font-bold text-slate-900">5. Labels & Print Defaults</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1">
-                <span className="text-xs font-semibold text-slate-700 block">School Tagline</span>
-                <input
-                  type="text"
-                  value={tagline}
-                  disabled={!canEdit}
-                  onChange={(e) => setTagline(e.target.value)}
-                  placeholder="Excellence in Education"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="text-xs font-semibold text-slate-700 block">Student ID Label Alias</span>
-                <input
-                  type="text"
-                  value={scholarNoLabel}
-                  disabled={!canEdit}
-                  onChange={(e) => setScholarNoLabel(e.target.value)}
-                  placeholder="Scholar No. / GR No. / Admission No."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="text-xs font-semibold text-slate-700 block">Fee Receipt Prefix</span>
-                <input
-                  type="text"
-                  value={receiptPrefix}
-                  disabled={!canEdit}
-                  onChange={(e) => setReceiptPrefix(e.target.value)}
-                  placeholder="REC/2026-27/"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="text-xs font-semibold text-slate-700 block">Receipt Footer Note</span>
-                <input
-                  type="text"
-                  value={footerNote}
-                  disabled={!canEdit}
-                  onChange={(e) => setFooterNote(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </label>
-            </div>
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showPoweredBy}
-                disabled={!canEdit}
-                onChange={(e) => setShowPoweredBy(e.target.checked)}
-                className="rounded border-slate-300"
-              />
-              Show &ldquo;Powered by CampusNoa&rdquo; on printed documents &amp; footer
-            </label>
+                <div className="h-36 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
+                  {welcomeBannerUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={welcomeBannerUrl} alt="Welcome Banner" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent flex flex-col justify-end p-3">
+                        <p className="text-sm font-bold text-white">{schoolName || activeSchool?.name}</p>
+                        {welcomeSubtitle && <p className="text-[11px] text-slate-100">{welcomeSubtitle}</p>}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-400">Recommended wide image (e.g. 1200×360 px)</p>
+                  )}
+                </div>
 
-            <div className="pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={!canEdit}
-                onClick={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
-                className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-lg border text-left transition-all ${
-                  allowPrincipalAttendanceMarking
-                    ? 'bg-emerald-50/50 border-emerald-200'
-                    : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-900">
-                    Allow Principal to Mark Attendance (Owner-Principal Mode)
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Keep <strong>OFF</strong> when the school has teaching staff — Principals will see a view-only attendance tracker showing which teacher marked each class. Turn <strong>ON</strong> only when the Principal is the school owner and marks attendance directly.
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                  <label className="space-y-1">
+                    <span className="text-xs font-semibold text-slate-700 block">Welcome Banner Subtitle</span>
+                    <input
+                      type="text"
+                      value={welcomeSubtitle}
+                      disabled={!canEdit}
+                      onChange={(e) => setWelcomeSubtitle(e.target.value)}
+                      placeholder="Welcome to our digital campus workspace"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                  <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload Welcome Banner
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      disabled={!canEdit}
+                      onChange={(e) => handleImageUpload(e, setWelcomeBannerUrl, 1280)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </Card>
+            </>
+          )}
+
+          {/* PANEL C: Modules & Role Access */}
+          {tab === 'modules' && (
+            <>
+              <Card className="p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#009B72]" />
+                  <h2 className="text-[15px] font-bold text-slate-900">Starter Template Preset</h2>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Pick a quick blueprint to configure modules and labels in one click, then fine-tune below.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {presets.map((preset) => {
+                    const selected = templatePreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        disabled={!canEdit}
+                        onClick={() => applyPreset(preset)}
+                        className={`text-left p-3.5 rounded-xl border transition-all ${
+                          selected
+                            ? 'border-[#0066CC] bg-blue-50/60 ring-1 ring-[#0066CC]/30'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-slate-900">{preset.name}</span>
+                          {selected && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0066CC] text-white">
+                              <Check className="w-3 h-3" /> Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1">{preset.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sliders className="w-4 h-4 text-[#009B72]" />
+                    <h2 className="text-[15px] font-bold text-slate-900">Active Modules (Feature Flags)</h2>
+                  </div>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {enabledCount} / {moduleCatalog.length} Enabled
+                  </span>
+                </div>
+                <div className="space-y-4">
+                  {Object.entries(groupedModules).map(([category, items]) => (
+                    <div key={category} className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        {category}
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {items.map((mod) => {
+                          const isLicensed = licensedModules[mod.key] !== false;
+                          const on = isLicensed && enabledModules[mod.key] !== false;
+                          return (
+                            <button
+                              key={mod.key}
+                              type="button"
+                              disabled={!canEdit || !isLicensed}
+                              onClick={() =>
+                                setEnabledModules((prev) => ({
+                                  ...prev,
+                                  [mod.key]: !on,
+                                }))
+                              }
+                              className={`flex items-start justify-between gap-3 p-3 rounded-lg border text-left transition-all ${
+                                !isLicensed
+                                  ? 'bg-amber-50/40 border-amber-200 cursor-not-allowed'
+                                  : on
+                                    ? 'bg-emerald-50/40 border-emerald-200 hover:bg-emerald-50/70'
+                                    : 'bg-slate-50 border-slate-200 opacity-75 hover:opacity-100'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <p className="text-xs font-semibold text-slate-900">{mod.label}</p>
+                                  {!isLicensed && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                                      <Lock className="w-2.5 h-2.5" /> Locked • Upgrade
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                  {isLicensed
+                                    ? mod.description
+                                    : 'Not included in your current plan. Contact Kalvion Technologies to unlock.'}
+                                </p>
+                              </div>
+                              {!isLicensed ? (
+                                <Lock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                              ) : on ? (
+                                <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
+                              ) : (
+                                <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <div>
+                  <h2 className="text-[15px] font-bold text-slate-900">
+                    Portal Access by Role (Teacher &amp; Parent)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Control exactly which modules each role portal can access. A module is enabled only when both its school-wide switch above and its role switch here are ON.
                   </p>
                 </div>
-                {allowPrincipalAttendanceMarking ? (
-                  <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
-                ) : (
-                  <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {(['TEACHER', 'PARENT'] as const).map((role) => {
+                    const items = portalModules[role] || [];
+                    const roleTitle = role === 'TEACHER' ? 'Teacher Portal' : 'Parent Portal';
+                    return (
+                      <div
+                        key={role}
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5"
+                      >
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                          {roleTitle}
+                        </p>
+                        <div className="space-y-1.5">
+                          {items.map((item) => {
+                            const isLicensed = licensedModules[item.key] !== false;
+                            const schoolEnabled = isLicensed && enabledModules[item.key] !== false;
+                            const roleOn = roleModuleAccess[role]?.[item.key] !== false;
+                            const effectiveOn = schoolEnabled && roleOn;
+                            return (
+                              <button
+                                key={`${role}-${item.key}`}
+                                type="button"
+                                disabled={!canEdit || !schoolEnabled}
+                                onClick={() =>
+                                  setRoleModuleAccess((prev) => ({
+                                    ...prev,
+                                    [role]: {
+                                      ...(prev[role] || {}),
+                                      [item.key]: !roleOn,
+                                    },
+                                  }))
+                                }
+                                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition-all ${
+                                  !isLicensed
+                                    ? 'bg-amber-50/50 border-amber-200 opacity-85 cursor-not-allowed'
+                                    : !schoolEnabled
+                                      ? 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+                                      : effectiveOn
+                                        ? 'bg-white border-emerald-200 hover:bg-emerald-50/40'
+                                        : 'bg-white border-slate-200 opacity-80 hover:opacity-100'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-slate-900 truncate">
+                                    {item.label}
+                                  </p>
+                                  {!isLicensed ? (
+                                    <p className="text-[10px] font-medium text-amber-700">
+                                      Locked • Upgrade plan
+                                    </p>
+                                  ) : (
+                                    !schoolEnabled && (
+                                      <p className="text-[10px] font-medium text-slate-500">
+                                        School-wide OFF
+                                      </p>
+                                    )
+                                  )}
+                                </div>
+                                {!isLicensed ? (
+                                  <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                                ) : effectiveOn ? (
+                                  <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
+                                ) : (
+                                  <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    disabled={!canEdit}
+                    onClick={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
+                    className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-lg border text-left transition-all ${
+                      allowPrincipalAttendanceMarking
+                        ? 'bg-emerald-50/50 border-emerald-200'
+                        : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-900">
+                        Allow Principal to Mark Attendance (Owner-Principal Mode)
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Keep <strong>OFF</strong> when the school has teaching staff — Principals will see a view-only attendance tracker showing which teacher marked each class. Turn <strong>ON</strong> only when the Principal is the school owner and marks attendance directly.
+                      </p>
+                    </div>
+                    {allowPrincipalAttendanceMarking ? (
+                      <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
+                    ) : (
+                      <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              </Card>
+            </>
+          )}
+
+          {/* PANEL D: Custom Sidebar Menu Labels */}
+          {tab === 'menus' && (
+            <Card className="p-5 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <MenuIcon className="w-4 h-4 text-[#0066CC]" />
+                  <h2 className="text-[15px] font-bold text-slate-900">Custom Sidebar Menu Labels</h2>
+                </div>
+                {Object.keys(customMenuLabels).length > 0 && canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomMenuLabels({})}
+                    className="text-xs font-semibold text-rose-600 hover:underline"
+                  >
+                    Reset All Labels
+                  </button>
                 )}
-              </button>
+              </div>
+              <p className="text-xs text-slate-500">
+                Rename any sidebar item to match your school&apos;s terminology (e.g., &ldquo;Fees &amp; Receipts&rdquo; → &ldquo;Tuition &amp; Fees&rdquo;, &ldquo;Circulars &amp; Inbox&rdquo; → &ldquo;Notice Board&rdquo;). Leave blank to keep the default label.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {CUSTOMIZABLE_MENUS.map((m) => (
+                  <label key={m.href} className="space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-600 block">
+                      Default: <span className="text-slate-900">{m.defaultLabel}</span>
+                    </span>
+                    <input
+                      type="text"
+                      value={customMenuLabels[m.href] || ''}
+                      disabled={!canEdit}
+                      onChange={(e) =>
+                        setCustomMenuLabels((prev) => ({
+                          ...prev,
+                          [m.href]: e.target.value,
+                        }))
+                      }
+                      placeholder={m.defaultLabel}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* PANEL E: Dynamic Document & Print Studio */}
+          {tab === 'documents' && (
+            <div className="space-y-5">
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#0066CC]" />
+                  <h2 className="text-[15px] font-bold text-slate-900">Fee Receipt &amp; Label Settings</h2>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="space-y-1">
+                    <span className="text-xs font-semibold text-slate-700 block">Student ID Label Alias</span>
+                    <input
+                      type="text"
+                      value={scholarNoLabel}
+                      disabled={!canEdit}
+                      onChange={(e) => setScholarNoLabel(e.target.value)}
+                      placeholder="Scholar No. / GR No. / Admission No."
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-xs font-semibold text-slate-700 block">Fee Receipt Prefix</span>
+                    <input
+                      type="text"
+                      value={receiptPrefix}
+                      disabled={!canEdit}
+                      onChange={(e) => setReceiptPrefix(e.target.value)}
+                      placeholder="REC/2026-27/"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                  <label className="space-y-1 sm:col-span-2">
+                    <span className="text-xs font-semibold text-slate-700 block">Receipt Footer Note</span>
+                    <input
+                      type="text"
+                      value={footerNote}
+                      disabled={!canEdit}
+                      onChange={(e) => setFooterNote(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                  {[
+                    { label: 'Show School Logo on Receipt', val: receiptShowLogo, set: setReceiptShowLogo },
+                    { label: 'Show GST / Tax Line on Receipt', val: receiptShowGst, set: setReceiptShowGst },
+                    { label: 'Show Cashier Signature Line', val: receiptShowCashierSignature, set: setReceiptShowCashierSignature },
+                    { label: 'Show "Powered by CampusNoa"', val: showPoweredBy, set: setShowPoweredBy },
+                  ].map((opt) => (
+                    <label
+                      key={opt.label}
+                      className="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={opt.val}
+                        disabled={!canEdit}
+                        onChange={(e) => opt.set(e.target.checked)}
+                        className="rounded border-slate-300"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <h2 className="text-[15px] font-bold text-slate-900">Student ID Card Defaults</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                  <label className="space-y-1">
+                    <span className="text-xs font-semibold text-slate-700 block">Default Orientation</span>
+                    <select
+                      value={idCardOrientation}
+                      disabled={!canEdit}
+                      onChange={(e) => setIdCardOrientation(e.target.value as 'LANDSCAPE' | 'PORTRAIT')}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="LANDSCAPE">Landscape Card</option>
+                      <option value="PORTRAIT">Portrait Card</option>
+                    </select>
+                  </label>
+                  <div className="space-y-2">
+                    {[
+                      { label: 'Show School Logo on ID Card', val: idCardShowLogo, set: setIdCardShowLogo },
+                      { label: 'Show Blood Group', val: idCardShowBloodGroup, set: setIdCardShowBloodGroup },
+                      { label: 'Show Father Mobile Number', val: idCardShowFatherMobile, set: setIdCardShowFatherMobile },
+                    ].map((opt) => (
+                      <label key={opt.label} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={opt.val}
+                          disabled={!canEdit}
+                          onChange={(e) => opt.set(e.target.checked)}
+                          className="rounded border-slate-300"
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <h2 className="text-[15px] font-bold text-slate-900">Report Card &amp; TC Signature Labels</h2>
+                <p className="text-xs text-slate-500">
+                  Customize the 3 signature titles printed at the bottom of student report cards.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-600 block">Left Signature</span>
+                    <input
+                      type="text"
+                      value={signatureLeft}
+                      disabled={!canEdit}
+                      onChange={(e) => setSignatureLeft(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-600 block">Middle Signature</span>
+                    <input
+                      type="text"
+                      value={signatureMiddle}
+                      disabled={!canEdit}
+                      onChange={(e) => setSignatureMiddle(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-600 block">Right Signature</span>
+                    <input
+                      type="text"
+                      value={signatureRight}
+                      disabled={!canEdit}
+                      onChange={(e) => setSignatureRight(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </label>
+                </div>
+              </Card>
             </div>
-          </Card>
+          )}
+
+          {/* PANEL F: Vendor Plan & Licensing (SUPER_ADMIN ONLY) */}
+          {tab === 'licensing' && isSuperAdmin && (
+            <Card className="p-5 space-y-4 border-2 border-amber-300">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-amber-700" />
+                  <h2 className="text-[15px] font-bold text-slate-900">
+                    Plan &amp; Licensing (Vendor-Only Control)
+                  </h2>
+                </div>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  {licensedCount} / {moduleCatalog.length} Licensed
+                </span>
+              </div>
+              <p className="text-xs text-slate-600">
+                Only Kalvion Technologies (<strong>SUPER_ADMIN</strong>) can see this panel. Modules switched OFF here are completely hidden from the school&apos;s sidebars and show a <strong>Locked • Upgrade</strong> badge in the Principal&apos;s Template Studio.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">Plan / Package Name</span>
+                  <input
+                    type="text"
+                    value={planName}
+                    onChange={(e) => setPlanName(e.target.value)}
+                    placeholder="e.g. Finance + Events Bundle"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const allOn: Record<string, boolean> = {};
+                      for (const m of moduleCatalog) allOn[m.key] = true;
+                      setLicensedModules(allOn);
+                    }}
+                  >
+                    Unlock All
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const starterOnly: Record<string, boolean> = {};
+                      for (const m of moduleCatalog) {
+                        starterOnly[m.key] = m.key === 'fees' || m.key === 'campusLife' || m.key === 'students';
+                      }
+                      setLicensedModules(starterOnly);
+                      setPlanName('Finance + Events Bundle');
+                    }}
+                  >
+                    Finance + Events Only
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+                {moduleCatalog.map((mod) => {
+                  const licensed = licensedModules[mod.key] !== false;
+                  return (
+                    <button
+                      key={`lic-${mod.key}`}
+                      type="button"
+                      onClick={() => {
+                        const nextVal = !licensed;
+                        setLicensedModules((prev) => ({ ...prev, [mod.key]: nextVal }));
+                        if (!nextVal) {
+                          setEnabledModules((prev) => ({ ...prev, [mod.key]: false }));
+                        }
+                      }}
+                      className={`flex items-center justify-between gap-3 p-3 rounded-lg border text-left transition-all ${
+                        licensed
+                          ? 'bg-emerald-50/50 border-emerald-200 hover:bg-emerald-50'
+                          : 'bg-slate-50 border-slate-200 opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-900">{mod.label}</p>
+                        <p className="text-[11px] text-slate-500 truncate">{mod.category}</p>
+                      </div>
+                      {licensed ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 shrink-0">
+                          <Check className="w-3.5 h-3.5" /> Licensed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 shrink-0">
+                          <Lock className="w-3.5 h-3.5" /> Locked
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
         </div>
 
         {/* Right Sticky Live Preview */}
         <div className="xl:sticky xl:top-5 space-y-4">
           <Card className="p-4 border-2" style={{ borderColor: accentColor }}>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-3 gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: accentColor }}>
                 Live School Preview
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                {templatePreset}
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 truncate">
+                {planName}
               </span>
             </div>
 
-            {/* Simulated Sidebar + Header */}
             <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#f3f5f8]">
               <div className="p-3.5 text-white space-y-2.5" style={{ backgroundColor: sidebarColor }}>
                 <CampusNoaLogo
                   variant="dark"
                   compact
                   customLogoUrl={logoUrl || null}
-                  schoolName={activeSchool?.name}
+                  schoolName={schoolName || activeSchool?.name}
                 />
                 <div className="space-y-1">
                   <div
-                    className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-white"
+                    className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-white truncate"
                     style={{ backgroundColor: accentColor }}
                   >
-                    Principal Brief
+                    {previewBriefLabel}
                   </div>
-                  <div className="px-2.5 py-1 text-[11px] text-white/80">
-                    Students · Attendance · Fees
+                  <div className="px-2.5 py-1 text-[11px] text-white/80 truncate">
+                    {previewStudentsLabel} · {previewFeesLabel}
                   </div>
                 </div>
               </div>
 
+              {welcomeBannerUrl && (
+                <div className="relative h-20 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={welcomeBannerUrl} alt="Banner Preview" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent flex flex-col justify-end p-2.5">
+                    <p className="text-[11px] font-bold text-white truncate">{schoolName || activeSchool?.name}</p>
+                    {welcomeSubtitle && (
+                      <p className="text-[9px] text-slate-200 truncate">{welcomeSubtitle}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="p-3.5 space-y-3 bg-white">
                 <div>
-                  <p className="text-sm font-bold" style={{ color: primaryColor }}>
-                    {activeSchool?.name || 'Your School Name'}
+                  <p className="text-sm font-bold truncate" style={{ color: primaryColor }}>
+                    {schoolName || activeSchool?.name || 'Your School Name'}
                   </p>
-                  <p className="text-[11px] text-slate-500">
-                    {tagline || 'Nursery to 10th Standard · Session 2026-2027'}
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {tagline || 'Nursery to 10th Standard'}
                   </p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Sample Receipt Header
+                    Sample Receipt &amp; ID Preview
                   </p>
                   <p className="text-xs font-semibold text-slate-900">
                     {receiptPrefix}1042
                   </p>
                   <p className="text-[11px] text-slate-600">
-                    {scholarNoLabel}: 240 · Deepa Chaturvedi (9th-A)
+                    {scholarNoLabel}: 240 · ID: {idCardOrientation}
                   </p>
-                  <p className="text-[10px] text-slate-400 pt-1 border-t border-slate-200">
+                  <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
+                    {signatureLeft} · {signatureMiddle} · {signatureRight}
+                  </p>
+                  <p className="text-[10px] text-slate-400">
                     {footerNote}
                   </p>
                 </div>
@@ -777,7 +1492,7 @@ export default function TemplateStudioPage() {
                 </button>
 
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span>{enabledCount} active modules</span>
+                  <span>{licensedCount} licensed · {enabledCount} active</span>
                   {showPoweredBy && <span>Powered by CampusNoa</span>}
                 </div>
               </div>

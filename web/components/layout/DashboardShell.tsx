@@ -74,7 +74,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { href: '/dashboard/library', label: 'Library (Add-on)', icon: Library, moduleKey: 'library' },
       { href: '/dashboard/compliance', label: 'Compliance & Registers', icon: ShieldCheck, moduleKey: 'compliance' },
       { href: '/dashboard/settings/template', label: 'Template Studio', icon: Palette },
-      { href: '/dashboard/settings', label: 'Settings, Masters & Import', icon: Sliders, exact: true },
+      { href: '/dashboard/settings', label: 'Users, Import & Setup', icon: Sliders, exact: true },
     ],
   },
 ];
@@ -82,7 +82,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
 const ADMIN_ROLES = ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT'];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const { user, schools, activeSchool, loading, logout, selectSchool, isModuleEnabled } = useAuth();
+  const { user, activeSchool, loading, logout, isModuleEnabled, getMenuLabel } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -138,10 +138,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {activeSchool && (
           <div className="px-3.5 py-3 border-b border-white/10">
             <p className="text-[13px] font-semibold text-white truncate">{activeSchool.name}</p>
-            <div className="mt-1 flex items-center justify-between text-[11px] text-slate-300/80">
-              <span>{activeSchool.board} • {activeSchool.city}</span>
-              <span>{activeSchool.session}</span>
-            </div>
           </div>
         )}
 
@@ -173,7 +169,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate">{getMenuLabel(item.href, item.label)}</span>
                       </Link>
                     );
                   })}
@@ -215,19 +211,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 {activeSchool?.name || 'Campusnoa Public School'}
               </h2>
               <p className="text-[13px] text-slate-500">
-                Session {activeSchool?.session || '2026-2027'} • Classes: Nursery to 10th Standard
+                Classes: Nursery to 10th Standard
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <JobStatusBar />
-            <div className="hidden sm:flex items-center gap-2 text-[13px] text-slate-500">
-              <span>Code:</span>
-              <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                {activeSchool?.code || '-'}
-              </span>
-            </div>
           </div>
         </header>
 

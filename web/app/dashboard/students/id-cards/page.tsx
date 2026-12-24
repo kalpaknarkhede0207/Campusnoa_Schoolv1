@@ -26,10 +26,23 @@ interface StudentRow {
 
 export default function BulkIdCardsPage() {
   const { activeSchool } = useAuth();
+  const docSettings = activeSchool?.templateConfig?.documentSettings || {};
+  const showIdLogo = docSettings.idCardShowLogo !== false;
+  const showBloodGroup = docSettings.idCardShowBloodGroup !== false;
+  const showFatherMobile = docSettings.idCardShowFatherMobile !== false;
+
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [classFilter, setClassFilter] = useState('Nursery');
   const [sectionFilter, setSectionFilter] = useState('A');
-  const [orientation, setOrientation] = useState<'LANDSCAPE' | 'PORTRAIT'>('LANDSCAPE');
+  const [orientation, setOrientation] = useState<'LANDSCAPE' | 'PORTRAIT'>(
+    docSettings.idCardOrientation === 'PORTRAIT' ? 'PORTRAIT' : 'LANDSCAPE'
+  );
+
+  useEffect(() => {
+    if (docSettings.idCardOrientation === 'PORTRAIT' || docSettings.idCardOrientation === 'LANDSCAPE') {
+      setOrientation(docSettings.idCardOrientation);
+    }
+  }, [docSettings.idCardOrientation]);
 
   const loadData = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -104,12 +117,22 @@ export default function BulkIdCardsPage() {
           const initials = `${st.firstName[0] || ''}${st.lastName[0] || ''}`.toUpperCase();
           return (
             <Card key={st.id} className="overflow-hidden border-slate-300">
-              <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{activeSchool?.name}</p>
-                  <p className="text-[10px] text-blue-200">Session {activeSchool?.session}</p>
+              <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {showIdLogo && activeSchool?.logoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={activeSchool.logoUrl}
+                      alt={activeSchool.name}
+                      className="w-6 h-6 rounded bg-white object-contain p-0.5 shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold truncate">{activeSchool?.name}</p>
+                    <p className="text-[10px] text-blue-200">Session {activeSchool?.session}</p>
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono bg-white/15 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] font-mono bg-white/15 px-1.5 py-0.5 rounded shrink-0">
                   #{st.scholarNo}
                 </span>
               </div>
@@ -135,10 +158,12 @@ export default function BulkIdCardsPage() {
                     {st.firstName} {st.lastName}
                   </p>
                   <p className="text-slate-600 font-medium">
-                    Class {st.className}-{st.section} {st.bloodGroup ? `• ${st.bloodGroup}` : ''}
+                    Class {st.className}-{st.section} {showBloodGroup && st.bloodGroup ? `• ${st.bloodGroup}` : ''}
                   </p>
                   <p className="text-[11px] text-slate-500">Father: {st.fatherName}</p>
-                  <p className="text-[11px] text-slate-500 font-mono">{st.fatherMobile}</p>
+                  {showFatherMobile && (
+                    <p className="text-[11px] text-slate-500 font-mono">{st.fatherMobile}</p>
+                  )}
                 </div>
               </div>
             </Card>

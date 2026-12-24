@@ -68,6 +68,11 @@ export default function TeacherReportCardPrintPage() {
     return <p className="text-xs text-slate-500 p-6">Loading report card...</p>;
   }
 
+  const docSettings = activeSchool?.templateConfig?.documentSettings || {};
+  const sigLeft = docSettings.signatureLeft?.trim() || 'Class Teacher';
+  const sigMiddle = docSettings.signatureMiddle?.trim() || 'Parent / Guardian';
+  const sigRight = docSettings.signatureRight?.trim() || 'Principal';
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between print:hidden">
@@ -164,9 +169,9 @@ export default function TeacherReportCardPrintPage() {
         </div>
 
         <div className="grid grid-cols-3 gap-6 pt-10 text-center text-xs font-semibold text-slate-600">
-          <div className="border-t border-slate-400 pt-1">Class Teacher</div>
-          <div className="border-t border-slate-400 pt-1">Parent / Guardian</div>
-          <div className="border-t border-slate-400 pt-1">Principal</div>
+          <div className="border-t border-slate-400 pt-1">{sigLeft}</div>
+          <div className="border-t border-slate-400 pt-1">{sigMiddle}</div>
+          <div className="border-t border-slate-400 pt-1">{sigRight}</div>
         </div>
       </Card>
     </div>

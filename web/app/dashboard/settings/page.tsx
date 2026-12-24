@@ -266,8 +266,8 @@ export default function SettingsHubPage() {
   return (
     <div>
       <PageHeader
-        title="Settings, Generic Masters, Users & Bulk Import"
-        description="Consolidated setup hub replacing 20 master screens, 13 import scripts, User Master, and 25 setting pages."
+        title="Users, Import & Setup"
+        description="Manage staff/admin logins, bulk CSV imports, dropdown masters, school holidays, backups, and audit logs."
       />
 
       {errorMsg && (
