@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, MoreHorizontal, X } from 'lucide-react';
 import { getHomePathForRole, useAuth } from '@/lib/auth-context';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
 
@@ -30,6 +30,7 @@ export function RoleShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!loading) {
@@ -50,7 +51,8 @@ export function RoleShell({
   }
 
   const visibleNav = navItems.filter((item) => isModuleEnabled(item.moduleKey, user.role));
-  const bottomNav = visibleNav.slice(0, 5);
+  const bottomNav = visibleNav.slice(0, 4);
+  const moreNav = visibleNav.slice(4);
   const matchedNavItem = navItems.find((item) =>
     item.exact
       ? pathname === item.href
@@ -196,8 +198,11 @@ export function RoleShell({
         </main>
       </div>
 
-      {/* Clean Non-Overlapping Mobile Bottom Bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 lg:hidden">
+      {/* Frosted iOS 5-Tab Bottom Bar (Mobile Only) */}
+      <nav
+        className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 flex items-center justify-around lg:hidden"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
         {bottomNav.map((item) => {
           const Icon = item.icon;
           const active = item.exact
@@ -207,16 +212,90 @@ export function RoleShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center py-2 text-[10px] font-medium ${
-                active ? 'text-blue-700' : 'text-slate-500'
+              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold ${
+                active ? 'text-[#0066CC]' : 'text-slate-500'
               }`}
             >
-              <Icon className="w-4 h-4 mb-0.5" />
-              <span className="truncate max-w-[60px]">{item.label.split(' ')[0]}</span>
+              <Icon className="w-5 h-5 mb-0.5" />
+              <span className="truncate max-w-[64px]">
+                {getMenuLabel(item.href, item.label).split(' ')[0]}
+              </span>
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMoreSheetOpen(true)}
+          className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold ${
+            moreSheetOpen ? 'text-[#0066CC]' : 'text-slate-500'
+          }`}
+        >
+          <MoreHorizontal className="w-5 h-5 mb-0.5" />
+          <span>More</span>
+        </button>
       </nav>
+
+      {/* iOS Slide-Up "More" Sheet (Mobile Only) */}
+      {moreSheetOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-slate-900/40 backdrop-blur-[2px] flex items-end"
+          onClick={() => setMoreSheetOpen(false)}
+        >
+          <div
+            className="w-full max-h-[82vh] bg-[#F2F2F7] rounded-t-[26px] shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2.5 pb-2 px-5 bg-white border-b border-slate-200/80">
+              <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2.5" />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-base font-bold text-slate-900">{portalTitle}</p>
+                  <p className="text-xs text-slate-500 truncate">{user.fullName}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMoreSheetOpen(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-y-auto p-4 space-y-2">
+              {moreNav.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+                  {moreNav.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMoreSheetOpen(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-800 active:bg-slate-50"
+                      >
+                        <Icon className="w-4 h-4 text-[#0066CC] shrink-0" />
+                        <span className="truncate">{getMenuLabel(item.href, item.label)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreSheetOpen(false);
+                  logout();
+                  router.replace('/login');
+                }}
+                className="w-full py-3 rounded-2xl bg-white border border-rose-200 text-rose-600 text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

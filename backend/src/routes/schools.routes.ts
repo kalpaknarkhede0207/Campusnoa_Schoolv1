@@ -180,9 +180,10 @@ router.patch('/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Authe
     : undefined;
 
   if (req.user!.role === 'SCHOOL_ADMIN') {
-    // SCHOOL_ADMIN can never overwrite vendor-controlled licensing fields
+    // SCHOOL_ADMIN can never overwrite vendor-controlled licensing or app role fields
     const lockedLicensed = existingCfg.licensedModules as Record<string, boolean> | undefined;
     const lockedPlanName = existingCfg.planName;
+    const lockedAppRoles = existingCfg.enabledAppRoles as Record<string, boolean> | undefined;
 
     if (nextCfg) {
       if (lockedLicensed !== undefined) {
@@ -194,6 +195,11 @@ router.patch('/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Authe
         nextCfg.planName = lockedPlanName;
       } else {
         delete nextCfg.planName;
+      }
+      if (lockedAppRoles !== undefined) {
+        nextCfg.enabledAppRoles = lockedAppRoles;
+      } else {
+        delete nextCfg.enabledAppRoles;
       }
     }
 

@@ -127,16 +127,19 @@ export default function DashboardOverviewPage() {
 
   return (
     <div>
-      {welcomeBannerUrl && (
-        <div className="mb-5 relative h-40 sm:h-48 w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+      {welcomeBannerUrl ? (
+        <div className="mb-5 relative h-40 sm:h-48 w-full rounded-[20px] overflow-hidden border border-slate-200/80 shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={welcomeBannerUrl}
             alt={activeSchool?.name || 'School Welcome Banner'}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent flex flex-col justify-end p-5">
-            <h2 className="text-lg sm:text-xl font-bold text-white drop-shadow-sm">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent flex flex-col justify-end p-5 sm:p-6">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              Good Morning, Principal
+            </p>
+            <h2 className="text-xl sm:text-2xl font-bold text-white drop-shadow-sm">
               {activeSchool?.name}
             </h2>
             {welcomeSubtitle && (
@@ -146,104 +149,113 @@ export default function DashboardOverviewPage() {
             )}
           </div>
         </div>
-      )}
-
-      <PageHeader
-        title="Campus Overview"
-        description={
-          activeSchool
-            ? welcomeSubtitle || activeSchool.tagline || activeSchool.name
-            : 'Loading school summary...'
-        }
-        actions={
-          <div className="flex gap-2">
-            <Link
-              href="/dashboard/attendance"
-              className="px-3 py-1.5 rounded-md bg-white border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Attendance Register
-            </Link>
-            <Link
-              href="/dashboard/fees"
-              className="px-3 py-1.5 rounded-md bg-blue-700 text-sm font-medium text-white hover:bg-blue-800"
-            >
-              Fee Ledger
-            </Link>
+      ) : (
+        <div
+          className="mb-5 rounded-[20px] p-5 sm:p-6 text-white shadow-sm border border-white/10"
+          style={{
+            background: 'linear-gradient(120deg, var(--brand-primary, #06285B) 0%, var(--brand-secondary, #009B72) 100%)',
+          }}
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+            Good Morning, Principal
+          </p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                {activeSchool?.name || 'Today’s School Summary'}
+              </h2>
+              <p className="text-xs sm:text-sm text-sky-100/90 mt-1">
+                {welcomeSubtitle || activeSchool?.tagline || 'Nursery to 10th Standard • Live Campus Overview'}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/dashboard/attendance"
+                className="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-xs sm:text-sm font-semibold text-white transition-colors"
+              >
+                Attendance
+              </Link>
+              <Link
+                href="/dashboard/fees"
+                className="px-4 py-2 rounded-full bg-white text-[#06285B] hover:bg-slate-100 text-xs sm:text-sm font-bold shadow-sm transition-colors"
+              >
+                Fees &amp; Receipts
+              </Link>
+            </div>
           </div>
-        }
-      />
+        </div>
+      )}
 
       {loading || !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="p-5 h-28 bg-slate-100 animate-pulse" />
+            <Card key={i} className="p-5 h-28 rounded-[20px] bg-slate-100 animate-pulse" />
           ))}
         </div>
       ) : (
         <>
           {brief && (
-            <Card className="p-4 mb-5 border-l-4 border-l-blue-700">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <Card className="p-4 sm:p-5 mb-5 rounded-[20px] border-slate-200/80 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-blue-700" />
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-800">
+                  <Sparkles className="w-4 h-4 text-[#009B72]" />
+                  <h2 className="text-sm font-bold tracking-tight text-slate-900">
                     Today&apos;s Summary • {brief.date}
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/dashboard/academics/substitutions"
-                    className="text-[13px] font-medium text-blue-700 hover:underline"
+                    className="px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-[#0066CC] transition-colors"
                   >
                     Substitute Teachers
                   </Link>
-                  <span className="text-slate-300">|</span>
                   <Link
                     href="/dashboard/operations/gate-desk"
-                    className="text-[13px] font-medium text-blue-700 hover:underline"
+                    className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors"
                   >
                     Gate Pickup PIN
                   </Link>
                 </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-sm tabular-nums">
-                <div className="p-2 rounded bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Unmarked Classes</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.unmarkedClasses.length}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-sm tabular-nums">
+                <div className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70">
+                  <p className="text-[11px] font-medium text-slate-500">Unmarked Classes</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.unmarkedClasses.length}</p>
                 </div>
-                <div className="p-2 rounded bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Absent Today</p>
-                  <p className="font-semibold text-rose-700 mt-0.5 text-base">{brief.absentStudentsToday}</p>
+                <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200/70">
+                  <p className="text-[11px] font-medium text-rose-700">Absent Today</p>
+                  <p className="font-bold text-rose-700 mt-0.5 text-lg">{brief.absentStudentsToday}</p>
                 </div>
-                <Link href="/dashboard/staff/leaves" className="p-2 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100">
-                  <p className="text-xs text-slate-500 flex items-center gap-1"><UserCheck className="w-3.5 h-3.5" /> Staff Leaves</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.pendingStaffLeaves}</p>
+                <Link href="/dashboard/staff/leaves" className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70 hover:bg-slate-200/60 transition-colors">
+                  <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1"><UserCheck className="w-3.5 h-3.5" /> Staff Leaves</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.pendingStaffLeaves}</p>
                 </Link>
-                <Link href="/dashboard/operations" className="p-2 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100">
-                  <p className="text-xs text-slate-500">Student Leaves</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.pendingStudentLeaves}</p>
+                <Link href="/dashboard/operations" className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70 hover:bg-slate-200/60 transition-colors">
+                  <p className="text-[11px] font-medium text-slate-500">Student Leaves</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.pendingStudentLeaves}</p>
                 </Link>
-                <Link href="/dashboard/operations/gate-desk" className="p-2 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100">
-                  <p className="text-xs text-slate-500 flex items-center gap-1"><KeyRound className="w-3.5 h-3.5" /> Gate Passes</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.pendingGatePasses}</p>
+                <Link href="/dashboard/operations/gate-desk" className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70 hover:bg-slate-200/60 transition-colors">
+                  <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1"><KeyRound className="w-3.5 h-3.5" /> Gate Passes</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.pendingGatePasses}</p>
                 </Link>
-                <Link href="/dashboard/operations/transport" className="p-2 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100">
-                  <p className="text-xs text-slate-500 flex items-center gap-1"><Bus className="w-3.5 h-3.5" /> Active Buses</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.activeBuses}</p>
+                <Link href="/dashboard/operations/transport" className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70 hover:bg-slate-200/60 transition-colors">
+                  <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1"><Bus className="w-3.5 h-3.5" /> Active Buses</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.activeBuses}</p>
                 </Link>
-                <Link href="/dashboard/front-office" className="p-2 rounded bg-slate-50 border border-slate-200 hover:bg-slate-100">
-                  <p className="text-xs text-slate-500">Lost &amp; Found</p>
-                  <p className="font-semibold text-slate-900 mt-0.5 text-base">{brief.unclaimedLostItems}</p>
+                <Link href="/dashboard/front-office" className="p-3 rounded-2xl bg-[#F2F2F7]/80 border border-slate-200/70 hover:bg-slate-200/60 transition-colors">
+                  <p className="text-[11px] font-medium text-slate-500">Lost &amp; Found</p>
+                  <p className="font-bold text-slate-900 mt-0.5 text-lg">{brief.unclaimedLostItems}</p>
                 </Link>
               </div>
               {risks && (risks.unmarkedClasses?.length || risks.feeDefaulters?.length) ? (
-                <p className="mt-2.5 text-[13px] text-slate-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5 tabular-nums">
-                  <span className="font-semibold text-amber-900">Attention Needed Today:</span>{' '}
+                <div className="mt-3 text-[13px] text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 tabular-nums">
+                  <span className="font-bold">Attention Needed Today:</span>{' '}
                   {risks.unmarkedClasses?.length ? `Unmarked classes: ${risks.unmarkedClasses.slice(0, 6).join(', ')}. ` : ''}
                   {risks.feeDefaulters?.length ? `${risks.feeDefaulters.length} students have pending fee balances.` : ''}
-                </p>
+                </div>
               ) : null}
-              <p className="mt-2 text-[13px] text-slate-600">
+              <p className="mt-2.5 text-[13px] text-slate-600">
                 <span className="font-semibold text-slate-800">Today&apos;s Birthdays:</span>{' '}
                 {brief.todaysBirthdays && brief.todaysBirthdays.length > 0
                   ? brief.todaysBirthdays.map((b) => `${b.name} (${b.className})`).join(', ')

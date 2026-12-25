@@ -24,6 +24,7 @@ import {
   Library,
   LogOut,
   Menu,
+  MoreHorizontal,
   X,
   ChevronDown,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!loading) {
@@ -104,6 +106,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+
+  const allVisibleNavItems = NAV_GROUPS.flatMap((g) =>
+    g.items.filter((item) => isModuleEnabled(item.moduleKey))
+  );
+  const primaryMobileTabs: Array<NavItem & { shortLabel: string }> = [
+    { href: '/dashboard', label: 'Home', shortLabel: 'Home', icon: LayoutDashboard, exact: true },
+    { href: '/dashboard/students', label: 'Student Directory', shortLabel: 'Students', icon: GraduationCap, moduleKey: 'students' },
+    { href: '/dashboard/attendance', label: 'Attendance', shortLabel: 'Attendance', icon: CalendarCheck, moduleKey: 'attendance' },
+    { href: '/dashboard/fees', label: 'Fees & Receipts', shortLabel: 'Fees', icon: CreditCard, moduleKey: 'fees' },
+  ].filter((t) => isModuleEnabled(t.moduleKey));
+  const primaryHrefs = new Set(primaryMobileTabs.map((t) => t.href));
+  const moreNavItems = allVisibleNavItems.filter((item) => !primaryHrefs.has(item.href));
 
   return (
     <div className="min-h-screen flex bg-[#f3f5f8]">
@@ -221,10 +235,107 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-6 max-w-[1400px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* Frosted iOS 5-Tab Bottom Bar (Mobile Only) */}
+      <nav
+        className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/90 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 flex items-center justify-around"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
+        {primaryMobileTabs.map((item) => {
+          const Icon = item.icon;
+          const active = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold transition-colors ${
+                active ? 'text-[#0066CC]' : 'text-slate-500'
+              }`}
+            >
+              <Icon className="w-5 h-5 mb-0.5" />
+              <span className="truncate max-w-[68px]">
+                {getMenuLabel(item.href, item.shortLabel)}
+              </span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMoreSheetOpen(true)}
+          className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold transition-colors ${
+            moreSheetOpen ? 'text-[#0066CC]' : 'text-slate-500'
+          }`}
+        >
+          <MoreHorizontal className="w-5 h-5 mb-0.5" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* iOS Slide-Up "More" Sheet (Mobile Only) */}
+      {moreSheetOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-slate-900/40 backdrop-blur-[2px] flex items-end"
+          onClick={() => setMoreSheetOpen(false)}
+        >
+          <div
+            className="w-full max-h-[82vh] bg-[#F2F2F7] rounded-t-[26px] shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2.5 pb-2 px-5 bg-white border-b border-slate-200/80">
+              <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2.5" />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-base font-bold text-slate-900">More Modules</p>
+                  <p className="text-xs text-slate-500 truncate">{activeSchool?.name}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMoreSheetOpen(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-y-auto p-4 space-y-2">
+              <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+                {moreNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMoreSheetOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-800 active:bg-slate-50"
+                    >
+                      <Icon className="w-4 h-4 text-[#0066CC] shrink-0" />
+                      <span className="truncate">{getMenuLabel(item.href, item.label)}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreSheetOpen(false);
+                  logout();
+                  router.replace('/login');
+                }}
+                className="w-full py-3 rounded-2xl bg-white border border-rose-200 text-rose-600 text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

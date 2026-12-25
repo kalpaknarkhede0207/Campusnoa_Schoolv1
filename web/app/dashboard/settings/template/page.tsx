@@ -151,6 +151,11 @@ export default function TemplateStudioPage() {
   // Panel F: Vendor Plan & Licensing (SUPER_ADMIN only)
   const [planName, setPlanName] = useState('Full Campus ERP');
   const [licensedModules, setLicensedModules] = useState<Record<string, boolean>>({});
+  const [enabledAppRoles, setEnabledAppRoles] = useState<{
+    SCHOOL_ADMIN: boolean;
+    TEACHER: boolean;
+    PARENT: boolean;
+  }>({ SCHOOL_ADMIN: true, TEACHER: true, PARENT: true });
 
   // Panel D: Custom Menu Labels
   const [customMenuLabels, setCustomMenuLabels] = useState<Record<string, string>>({});
@@ -234,6 +239,13 @@ export default function TemplateStudioPage() {
       mergedLicensed[m.key] = savedLicensed[m.key] !== false;
     }
     setLicensedModules(mergedLicensed);
+    const savedAppRoles =
+      cfg.enabledAppRoles && typeof cfg.enabledAppRoles === 'object' ? cfg.enabledAppRoles : {};
+    setEnabledAppRoles({
+      SCHOOL_ADMIN: savedAppRoles.SCHOOL_ADMIN !== false,
+      TEACHER: savedAppRoles.TEACHER !== false,
+      PARENT: savedAppRoles.PARENT !== false,
+    });
     setWelcomeBannerUrl(typeof cfg.welcomeBannerUrl === 'string' ? cfg.welcomeBannerUrl : '');
     setWelcomeSubtitle(typeof cfg.welcomeSubtitle === 'string' ? cfg.welcomeSubtitle : '');
     setCustomMenuLabels(
@@ -419,6 +431,7 @@ export default function TemplateStudioPage() {
               ? {
                   planName: planName.trim() || 'Custom Bundle',
                   licensedModules,
+                  enabledAppRoles,
                 }
               : {}),
             scholarNoLabel: scholarNoLabel.trim() || 'Roll No.',
@@ -867,7 +880,7 @@ export default function TemplateStudioPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <label className="space-y-1">
                     <span className="text-xs font-semibold text-slate-700 block">Welcome Banner Subtitle</span>
                     <input
@@ -1328,6 +1341,48 @@ export default function TemplateStudioPage() {
                 Only Kalvion Technologies (<strong>SUPER_ADMIN</strong>) can see this panel. Modules switched OFF here are completely hidden from the school&apos;s sidebars and show a <strong>Locked • Upgrade</strong> badge in the Principal&apos;s Template Studio.
               </p>
 
+              <div className="pt-2 pb-2 border-b border-slate-200 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Allowed App Roles (Web + Android APK + iOS Web App)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {([
+                    { key: 'SCHOOL_ADMIN', label: 'Principal / Admin App', desc: 'Dashboard, fees, setup' },
+                    { key: 'TEACHER', label: 'Teacher App', desc: 'Attendance, marks, photos' },
+                    { key: 'PARENT', label: 'Parent App', desc: 'My Child, fees, private gallery' },
+                  ] as const).map((r) => {
+                    const active = enabledAppRoles[r.key];
+                    return (
+                      <button
+                        key={r.key}
+                        type="button"
+                        onClick={() =>
+                          setEnabledAppRoles((prev) => ({
+                            ...prev,
+                            [r.key]: !prev[r.key],
+                          }))
+                        }
+                        className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all ${
+                          active
+                            ? 'bg-emerald-50/60 border-emerald-200'
+                            : 'bg-rose-50/40 border-rose-200 opacity-85'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">{r.label}</p>
+                          <p className="text-[10px] text-slate-500 truncate">{r.desc}</p>
+                        </div>
+                        {active ? (
+                          <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
+                        ) : (
+                          <ToggleLeft className="w-5 h-5 text-rose-500 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <label className="space-y-1">
                   <span className="text-xs font-semibold text-slate-700 block">Plan / Package Name</span>
@@ -1492,7 +1547,9 @@ export default function TemplateStudioPage() {
                 </button>
 
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span>{licensedCount} licensed · {enabledCount} active</span>
+                  <span>
+                    {Object.values(enabledAppRoles).filter(Boolean).length}/3 roles · {licensedCount} licensed · {enabledCount} active
+                  </span>
                   {showPoweredBy && <span>Powered by CampusNoa</span>}
                 </div>
               </div>

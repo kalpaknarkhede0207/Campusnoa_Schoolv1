@@ -1249,3 +1249,66 @@ test('Module Licensing Lock: SCHOOL_ADMIN cannot unlock unpaid modules or overwr
     });
   }
 });
+
+test('App Role Control (enabledAppRoles): SUPER_ADMIN disables PARENT login (403) and SCHOOL_ADMIN cannot override', async () => {
+  const superAdmin = await login('superadmin@campusnoa.edu.in', 'admin123');
+  const admin = await login('admin.bhopal@campusnoa.edu.in', 'admin123');
+  const schoolId = admin.user.schoolId!;
+  const origSchool = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { templateConfig: true },
+  });
+
+  try {
+    // 1. Vendor disables PARENT role for this school
+    const disableRes = await fetch(`${baseUrl}/api/schools/${schoolId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${superAdmin.token}`,
+      },
+      body: JSON.stringify({
+        templateConfig: {
+          enabledAppRoles: { SCHOOL_ADMIN: true, TEACHER: true, PARENT: false },
+        },
+      }),
+    });
+    assert.equal(disableRes.status, 200);
+
+    // 2. SCHOOL_ADMIN tries to re-enable PARENT role via API -> blocked/preserved
+    const overrideRes = await fetch(`${baseUrl}/api/schools/${schoolId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${admin.token}`,
+      },
+      body: JSON.stringify({
+        templateConfig: {
+          enabledAppRoles: { SCHOOL_ADMIN: true, TEACHER: true, PARENT: true },
+        },
+      }),
+    });
+    assert.equal(overrideRes.status, 200);
+    const overrideData = (await overrideRes.json()) as {
+      school: { templateConfig: { enabledAppRoles?: { PARENT?: boolean } } };
+    };
+    assert.equal(overrideData.school.templateConfig.enabledAppRoles?.PARENT, false);
+
+    // 3. Parent login is blocked with 403
+    const parentLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: 'devendra.parent@campusnoa.edu.in', password: 'parent123' }),
+    });
+    assert.equal(parentLoginRes.status, 403);
+
+    // 4. Teacher login still succeeds with 200
+    const teacherLogin = await login('diksha.teacher@campusnoa.edu.in', 'teacher123');
+    assert.ok(teacherLogin.token);
+  } finally {
+    await prisma.school.update({
+      where: { id: schoolId },
+      data: { templateConfig: (origSchool?.templateConfig ?? null) as never },
+    });
+  }
+});

@@ -24,6 +24,11 @@ export interface SchoolTemplateConfig {
   allowPrincipalAttendanceMarking?: boolean;
   planName?: string;
   licensedModules?: Record<string, boolean>;
+  enabledAppRoles?: {
+    SCHOOL_ADMIN?: boolean;
+    TEACHER?: boolean;
+    PARENT?: boolean;
+  };
   welcomeBannerUrl?: string | null;
   welcomeSubtitle?: string;
   customMenuLabels?: Record<string, string>;
@@ -102,6 +107,7 @@ interface AuthContextValue {
   refreshSchools: () => Promise<void>;
   isModuleEnabled: (moduleKey?: string, role?: string) => boolean;
   isModuleLicensed: (moduleKey?: string) => boolean;
+  isRoleEnabledInApp: (role: string) => boolean;
   getLabel: (key: string, fallback: string) => string;
   getMenuLabel: (href: string, fallback: string) => string;
 }
@@ -239,6 +245,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [activeSchool]
   );
 
+  const isRoleEnabledInApp = useCallback(
+    (role: string) => {
+      if (role === 'SUPER_ADMIN') return true;
+      const appRoles = activeSchool?.templateConfig?.enabledAppRoles;
+      if (!appRoles || typeof appRoles !== 'object') return true;
+      const key =
+        role === 'ACCOUNTANT' || role === 'STAFF'
+          ? 'SCHOOL_ADMIN'
+          : (role as 'SCHOOL_ADMIN' | 'TEACHER' | 'PARENT');
+      return appRoles[key] !== false;
+    },
+    [activeSchool]
+  );
+
   const isModuleEnabled = useCallback(
     (moduleKey?: string, role?: string) => {
       if (!moduleKey) return true;
@@ -291,6 +311,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshSchools,
         isModuleEnabled,
         isModuleLicensed,
+        isRoleEnabledInApp,
         getLabel,
         getMenuLabel,
       }}

@@ -1,11 +1,22 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { AuthProvider } from '@/lib/auth-context';
 import './globals.css';
 
+export const viewport: Viewport = {
+  themeColor: '#06285B',
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
-  title: 'Campusnoa School ERP — Multi-School Institutional Platform',
+  title: 'CampusNoa School — Connected School App',
   description:
-    'Complete multi-tenant institutional ERP for Campusnoa Schools: students, attendance, fees, academics, exams, transport, and operations.',
+    'One connected school app for Principals, Teachers, and Parents: attendance, fees, report cards, ID cards, and private child photos.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    title: 'CampusNoa',
+    statusBarStyle: 'default',
+  },
 };
 
 export default function RootLayout({

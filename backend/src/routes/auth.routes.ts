@@ -65,6 +65,24 @@ router.post('/login', loginLimiter, async (req, res) => {
     throw new HttpError(401, 'Invalid credentials');
   }
 
+  // Enforce vendor-controlled allowed app roles (templateConfig.enabledAppRoles)
+  if (user.role !== 'SUPER_ADMIN' && user.school?.templateConfig && typeof user.school.templateConfig === 'object') {
+    const cfg = user.school.templateConfig as Record<string, unknown>;
+    const appRoles = cfg.enabledAppRoles as Record<string, boolean> | undefined;
+    if (appRoles && typeof appRoles === 'object') {
+      const roleKey =
+        user.role === 'ACCOUNTANT' || user.role === 'STAFF'
+          ? 'SCHOOL_ADMIN'
+          : user.role;
+      if (appRoles[roleKey] === false) {
+        throw new HttpError(
+          403,
+          'This role portal is not enabled for your school plan. Contact Kalvion Technologies to unlock.'
+        );
+      }
+    }
+  }
+
   await prisma.user.update({
     where: { id: user.id },
     data: { lastLoginAt: new Date() },

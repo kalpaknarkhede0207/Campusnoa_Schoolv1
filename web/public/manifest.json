@@ -1,0 +1,18 @@
+{
+  "name": "CampusNoa School",
+  "short_name": "CampusNoa",
+  "description": "One connected school app for Principals, Teachers, and Parents.",
+  "start_url": "/login",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#06285B",
+  "icons": [
+    {
+      "src": "/campusnoa-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
