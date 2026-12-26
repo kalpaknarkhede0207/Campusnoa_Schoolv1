@@ -19,7 +19,7 @@ const ROLE_TEST_ACCOUNTS = [
 
 const PORTAL_BADGES = [
   { label: 'Principal & Admin', bg: 'bg-slate-100 text-[#06285B]' },
-  { label: 'Teacher Portal', bg: 'bg-[#E6F6F1] text-[#065F46]' },
+  { label: 'Teacher Portal', bg: 'bg-slate-100 text-[#06285B]' },
   { label: 'Parent Portal', bg: 'bg-slate-100 text-[#06285B]' },
 ];
 

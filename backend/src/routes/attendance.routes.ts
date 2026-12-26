@@ -1,8 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/database';
+import { SCHOOL_CLASSES } from '../config/constants';
 import { authenticate, authorize, AuthenticatedRequest, resolveTenant } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
+
+const CLASS_ORDER = new Map<string, number>(SCHOOL_CLASSES.map((c, i) => [c, i]));
+const classRank = (name: string) => CLASS_ORDER.get(name) ?? 999;
 
 const router = Router();
 router.use(authenticate, resolveTenant);
@@ -112,15 +116,19 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
     }
   }
 
-  const classSubmissions = Array.from(classMap.values()).map((b) => ({
-    ...b,
-    status:
-      b.markedCount === 0
-        ? ('PENDING' as const)
-        : b.markedCount >= b.totalStudents
-          ? ('MARKED' as const)
-          : ('PARTIAL' as const),
-  }));
+  const classSubmissions = Array.from(classMap.values())
+    .sort((a, b) => classRank(a.className) - classRank(b.className) || a.section.localeCompare(b.section))
+    .map((b) => ({
+      ...b,
+      status:
+        b.markedCount === 0
+          ? ('PENDING' as const)
+          : b.markedCount >= b.totalStudents
+            ? ('MARKED' as const)
+            : ('PARTIAL' as const),
+    }));
+
+  roster.sort((a, b) => classRank(a.className) - classRank(b.className) || a.section.localeCompare(b.section));
 
   res.json({ date, roster, classSubmissions, allowPrincipalAttendanceMarking });
 });

@@ -60,6 +60,34 @@ export default function TeacherAttendancePage() {
   const [cls, sec] = selectedKey.split('|');
   const classStudents = students.filter((s) => s.className === cls && s.section === sec);
 
+  // Hydrate previously saved attendance statuses whenever class or date changes
+  useEffect(() => {
+    if (!activeSchool?.id || !cls || !sec || !date) return;
+    let cancelled = false;
+    apiFetch<{ statuses?: Record<string, AttStatus> }>(
+      `/teacher/attendance?className=${encodeURIComponent(cls)}&section=${encodeURIComponent(sec)}&date=${encodeURIComponent(date)}`,
+      { schoolId: activeSchool.id }
+    )
+      .then((res) => {
+        if (cancelled || !res.statuses) return;
+        setStatuses((prev) => {
+          const next = { ...prev };
+          for (const s of students) {
+            if (s.className === cls && s.section === sec) {
+              next[s.id] = res.statuses![s.id] || 'PRESENT';
+            }
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Keep current draft statuses if read fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSchool?.id, cls, sec, date, students]);
+
   const handleSaveAttendance = async () => {
     if (!cls || !sec || !activeSchool?.id) return;
     const res = await apiFetch<{ updatedCount: number }>('/teacher/attendance', {

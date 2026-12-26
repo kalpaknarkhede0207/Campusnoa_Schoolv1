@@ -161,19 +161,19 @@ export default function StudentsPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {s.firstName} {s.lastName}
-                      </p>
+                    <p className="text-sm font-semibold text-slate-900 leading-snug">
+                      {s.firstName} {s.lastName}
+                    </p>
+                    <div className="flex items-center flex-wrap gap-1.5 mt-1">
                       <Badge variant="info">
                         {s.className} - {s.section}
                       </Badge>
+                      <span className="text-[11px] text-slate-500 tabular-nums">
+                        Roll {s.scholarNo}
+                      </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 tabular-nums mt-0.5 truncate">
-                      Roll No. {s.scholarNo} • Adm {s.admissionNo}
-                    </p>
-                    <p className="text-[11px] text-slate-600 mt-0.5 truncate">
-                      Father: {s.fatherName}
+                    <p className="text-[11px] text-slate-600 mt-1 truncate">
+                      {s.fatherName}
                       {s.transportOpted && s.busRoute ? ` • Bus ${s.busRoute.routeNumber}` : ''}
                     </p>
                   </div>

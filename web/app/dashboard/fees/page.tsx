@@ -152,7 +152,9 @@ export default function FeesLedgerPage() {
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-500 uppercase font-medium">Balance</p>
-                    <p className="text-xs font-bold text-rose-700">₹{row.balance.toLocaleString('en-IN')}</p>
+                    <p className={`text-xs font-bold ${row.balance === 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      ₹{row.balance.toLocaleString('en-IN')}
+                    </p>
                   </div>
                 </div>
                 <Button
@@ -175,7 +177,13 @@ export default function FeesLedgerPage() {
                     });
                   }}
                 >
-                  <Plus className="w-3.5 h-3.5" /> {row.balance === 0 ? 'Fully Paid' : `Collect ₹${row.balance.toLocaleString('en-IN')}`}
+                  {row.balance === 0 ? (
+                    'Fully Paid'
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5" /> Collect ₹{row.balance.toLocaleString('en-IN')}
+                    </>
+                  )}
                 </Button>
               </div>
             ))
@@ -206,7 +214,9 @@ export default function FeesLedgerPage() {
                   <td className="px-4 py-3"><Badge variant="info">{row.className}-{row.section}</Badge></td>
                   <td className="px-4 py-3 text-right">₹{row.totalFee.toLocaleString('en-IN')}</td>
                   <td className="px-4 py-3 text-right font-medium text-emerald-700">₹{row.paidAmount.toLocaleString('en-IN')}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-rose-700">₹{row.balance.toLocaleString('en-IN')}</td>
+                  <td className={`px-4 py-3 text-right font-semibold ${row.balance === 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    ₹{row.balance.toLocaleString('en-IN')}
+                  </td>
                   <td className="px-4 py-3">
                     <Badge variant={row.status === 'PAID' ? 'success' : row.status === 'PARTIAL' ? 'warning' : 'danger'}>
                       {row.status}

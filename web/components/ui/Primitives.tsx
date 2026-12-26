@@ -118,7 +118,7 @@ export function StatCard({
         <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 leading-tight">
           {title}
         </p>
-        <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl leading-tight font-bold sm:font-semibold text-slate-900 tabular-nums truncate">
+        <p className="mt-1 sm:mt-1.5 text-lg sm:text-2xl leading-tight font-bold sm:font-semibold text-slate-900 tabular-nums break-words">
           {value}
         </p>
         {subtitle && (

@@ -287,14 +287,14 @@ export default function ParentHomePage() {
             <h2 className="text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
               Quick Services
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               <QuickTile href="/parent/profile" title="Profile & ID" subtitle="Authorized pickups" icon={<User className="w-5 h-5" />} tone="indigo" />
               <QuickTile href="/parent/fees" title="Pay Fees" subtitle="UPI & receipts" icon={<CreditCard className="w-5 h-5" />} tone="violet" />
               <QuickTile href="/parent/requests" title="Gate Pass PIN" subtitle="4-digit security PIN" icon={<KeyRound className="w-5 h-5" />} tone="amber" />
               <QuickTile href="/parent/transport" title="Bus GPS" subtitle="Route & driver" icon={<Bus className="w-5 h-5" />} tone="sky" />
               <QuickTile href="/parent/photos" title="Child Photos" subtitle="Event moments" icon={<Camera className="w-5 h-5" />} tone="emerald" />
               <QuickTile href="/parent/communication" title="PTM & Consent" subtitle={`${data.circulars.filter((c) => c.requiresAck && !c.isAcknowledged).length} pending`} icon={<Calendar className="w-5 h-5" />} tone="rose" />
-              <QuickTile href="/parent/academics" title="Homework" subtitle={`${data.homework.length} tasks`} icon={<BookOpen className="w-5 h-5" />} tone="indigo" />
+              <QuickTile href="/parent/academics" title="Homework" subtitle={`${data.homework.length} ${data.homework.length === 1 ? 'task' : 'tasks'}`} icon={<BookOpen className="w-5 h-5" />} tone="indigo" />
             </div>
           </div>
 
@@ -354,8 +354,8 @@ export default function ParentHomePage() {
             <Card className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-base font-semibold text-slate-900">Homework &amp; Notices</h2>
-                <Link href="/parent/fees" className="text-[13px] font-medium text-blue-700 hover:underline">
-                  Pay Fees
+                <Link href="/parent/academics" className="text-[13px] font-medium text-blue-700 hover:underline whitespace-nowrap shrink-0">
+                  View All
                 </Link>
               </div>
               <div className="divide-y divide-slate-100 text-sm">

@@ -127,6 +127,41 @@ router.post('/daily-care/bulk', requirePortalModule('attendance'), async (req: A
   res.status(201).json({ count: created.length });
 });
 
+// Class-scoped Student Attendance Read (hydrate saved records)
+router.get('/attendance', requirePortalModule('attendance'), async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const assigned = req.assignedClasses || [];
+  const className = String(req.query.className || '');
+  const section = String(req.query.section || '');
+  const date = String(req.query.date || new Date().toISOString().slice(0, 10));
+
+  if (!className || !section) {
+    res.json({ date, statuses: {}, savedCount: 0 });
+    return;
+  }
+
+  if (!isClassAssigned(assigned, className, section)) {
+    throw new HttpError(403, `You are not assigned to Class ${className}-${section}`);
+  }
+
+  const students = await prisma.student.findMany({
+    where: { schoolId, isActive: true, className, section },
+    select: { id: true },
+  });
+  const studentIds = students.map((s) => s.id);
+  const records = studentIds.length
+    ? await prisma.studentAttendance.findMany({
+        where: { schoolId, date, studentId: { in: studentIds } },
+      })
+    : [];
+
+  const statuses: Record<string, string> = {};
+  for (const r of records) {
+    statuses[r.studentId] = r.status;
+  }
+  res.json({ date, statuses, savedCount: records.length });
+});
+
 // Class-scoped Student Attendance Marking
 router.post('/attendance', requirePortalModule('attendance'), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;

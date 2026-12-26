@@ -314,7 +314,7 @@ export default function DashboardOverviewPage() {
             <h2 className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
               Quick Access Desks
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3">
               <QuickTile href="/dashboard/students/new" title="New Admission" subtitle="Enroll student" icon={<UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />} tone="indigo" />
               <QuickTile href="/dashboard/fees" title="Collect Fee" subtitle="Ledger & receipts" icon={<CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />} tone="violet" />
               <QuickTile href="/dashboard/attendance" title="Attendance" subtitle="Register & RFID" icon={<CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />} tone="emerald" />

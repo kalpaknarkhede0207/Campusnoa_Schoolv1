@@ -70,7 +70,11 @@ export default function ParentFeesPage() {
     <div>
       <PageHeader
         title="Fees & Online Payment"
-        description="View pending fee balance, pay online, and print official fee receipts."
+        description={
+          data
+            ? `${data.student.firstName} ${data.student.lastName} • Class ${data.student.className}-${data.student.section} (${idLabel} ${data.student.scholarNo})`
+            : 'View pending fee balance, pay online, and print official fee receipts.'
+        }
       />
 
       {data && (
