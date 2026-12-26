@@ -23,7 +23,6 @@ import {
   Palette,
   Library,
   LogOut,
-  Menu,
   MoreHorizontal,
   X,
   ChevronDown,
@@ -120,7 +119,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const moreNavItems = allVisibleNavItems.filter((item) => !primaryHrefs.has(item.href));
 
   return (
-    <div className="min-h-screen flex bg-[#f3f5f8]">
+    <div className="min-h-screen flex bg-[#F2F2F7] lg:bg-[#f3f5f8]">
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -212,37 +211,46 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              className="lg:hidden p-1.5 rounded-md border border-slate-300 text-slate-600"
-              onClick={() => setMobileOpen(true)}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-sm overflow-hidden"
+              style={{ backgroundColor: 'var(--brand-primary, #06285B)' }}
             >
-              <Menu className="w-4 h-4" />
-            </button>
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              {activeSchool?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeSchool.logoUrl}
+                  alt={activeSchool.name}
+                  className="w-full h-full object-cover bg-white"
+                />
+              ) : (
+                (activeSchool?.name || 'CN').slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[15px] sm:text-base font-bold sm:font-semibold text-slate-900 truncate leading-tight">
                 {activeSchool?.name || 'Campusnoa Public School'}
               </h2>
-              <p className="text-[13px] text-slate-500">
+              <p className="text-[11px] sm:text-[13px] text-slate-500 truncate">
                 Classes: Nursery to 10th Standard
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <JobStatusBar />
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-6 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 pb-24 lg:pb-6 max-w-[1400px] w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* Frosted iOS 5-Tab Bottom Bar (Mobile Only) */}
       <nav
-        className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/90 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 flex items-center justify-around"
+        className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/92 backdrop-blur-xl border-t border-slate-200/80 px-1.5 pt-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.05)]"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
         {primaryMobileTabs.map((item) => {
@@ -254,12 +262,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold transition-colors ${
-                active ? 'text-[#0066CC]' : 'text-slate-500'
+              className={`flex flex-col items-center justify-center flex-1 min-h-[52px] py-1 px-1 rounded-2xl text-[10px] font-semibold transition-colors whitespace-nowrap ${
+                active ? 'text-[#0066CC] bg-blue-50/80' : 'text-slate-500 active:bg-slate-100'
               }`}
             >
-              <Icon className="w-5 h-5 mb-0.5" />
-              <span className="truncate max-w-[68px]">
+              <Icon className="w-5 h-5 mb-0.5 shrink-0" />
+              <span className="truncate max-w-[72px]">
                 {getMenuLabel(item.href, item.shortLabel)}
               </span>
             </Link>
@@ -268,11 +276,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setMoreSheetOpen(true)}
-          className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold transition-colors ${
-            moreSheetOpen ? 'text-[#0066CC]' : 'text-slate-500'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[52px] py-1 px-1 rounded-2xl text-[10px] font-semibold transition-colors whitespace-nowrap ${
+            moreSheetOpen ? 'text-[#0066CC] bg-blue-50/80' : 'text-slate-500 active:bg-slate-100'
           }`}
         >
-          <MoreHorizontal className="w-5 h-5 mb-0.5" />
+          <MoreHorizontal className="w-5 h-5 mb-0.5 shrink-0" />
           <span>More</span>
         </button>
       </nav>

@@ -84,6 +84,21 @@ interface DailyRisks {
   feeDefaulters?: { studentId: string; name: string; className: string; section: string; balance: number }[];
 }
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatMonthShort(value: string) {
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const idx = Number(match[2]) - 1;
+  return MONTH_NAMES[idx] || value;
+}
+
+function formatINRCompact(value: number) {
+  if (value >= 100000) return `₹${(value / 100000).toFixed(value % 100000 === 0 ? 0 : 1)}L`;
+  if (value >= 1000) return `₹${Math.round(value / 1000)}k`;
+  return `₹${value}`;
+}
+
 export default function DashboardOverviewPage() {
   const { activeSchool } = useAuth();
   const [data, setData] = useState<OverviewResponse | null>(null);
@@ -264,7 +279,7 @@ export default function DashboardOverviewPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
             <StatCard
               title="Enrolled Students"
               value={data.kpis.totalStudents}
@@ -275,56 +290,66 @@ export default function DashboardOverviewPage() {
             <StatCard
               title="Today's Attendance"
               value={`${data.kpis.attendancePercentage}%`}
-              subtitle={`${data.kpis.presentToday} Present, ${data.kpis.absentToday} Absent`}
+              subtitle={`${data.kpis.presentToday} P • ${data.kpis.absentToday} A`}
               icon={<CalendarCheck className="w-4 h-4" />}
               accent="emerald"
             />
             <StatCard
               title="Fees Collected"
               value={`₹${data.kpis.totalFeeCollected.toLocaleString('en-IN')}`}
-              subtitle={`₹${data.kpis.totalFeePending.toLocaleString('en-IN')} Estimated Balance`}
+              subtitle={`₹${data.kpis.totalFeePending.toLocaleString('en-IN')} Pending`}
               icon={<CreditCard className="w-4 h-4" />}
               accent="violet"
             />
             <StatCard
               title="Pending Approvals"
               value={data.kpis.pendingRequestsCount}
-              subtitle={`${data.kpis.pendingLeaves} Leaves • ${data.kpis.pendingGatePasses} Gate Pass • ${data.kpis.pendingCertificates} Certs`}
+              subtitle={`${data.kpis.pendingLeaves} Leaves • ${data.kpis.pendingGatePasses} Gate • ${data.kpis.pendingCertificates} Certs`}
               icon={<AlertCircle className="w-4 h-4" />}
               accent="amber"
             />
           </div>
 
           <div className="mb-5">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
+            <h2 className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
               Quick Access Desks
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <QuickTile href="/dashboard/students/new" title="New Admission" subtitle="Enroll Nursery–10th" icon={<UserPlus className="w-5 h-5" />} tone="indigo" />
-              <QuickTile href="/dashboard/fees" title="Collect Fee" subtitle="Ledger & receipts" icon={<CreditCard className="w-5 h-5" />} tone="violet" />
-              <QuickTile href="/dashboard/attendance" title="Attendance" subtitle="Register & RFID" icon={<CalendarCheck className="w-5 h-5" />} tone="emerald" />
-              <QuickTile href="/dashboard/staff" title="Assign Faculty" subtitle="Standard matrix" icon={<Users className="w-5 h-5" />} tone="sky" />
-              <QuickTile href="/dashboard/compliance" title="UDISE+ & APAAR" subtitle="Compliance hub" icon={<ShieldCheck className="w-5 h-5" />} tone="amber" />
-              <QuickTile href="/dashboard/settings" title="Masters & CSV" subtitle="Import & users" icon={<Sliders className="w-5 h-5" />} tone="rose" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+              <QuickTile href="/dashboard/students/new" title="New Admission" subtitle="Enroll student" icon={<UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />} tone="indigo" />
+              <QuickTile href="/dashboard/fees" title="Collect Fee" subtitle="Ledger & receipts" icon={<CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />} tone="violet" />
+              <QuickTile href="/dashboard/attendance" title="Attendance" subtitle="Register & RFID" icon={<CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />} tone="emerald" />
+              <QuickTile href="/dashboard/staff" title="Staff" subtitle="Assign classes" icon={<Users className="w-4 h-4 sm:w-5 sm:h-5" />} tone="sky" />
+              <QuickTile href="/dashboard/compliance" title="Govt. Reports" subtitle="UDISE+ & APAAR" icon={<ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />} tone="amber" />
+              <QuickTile href="/dashboard/settings" title="Setup & Import" subtitle="CSV & users" icon={<Sliders className="w-4 h-4 sm:w-5 sm:h-5" />} tone="rose" />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-            <Card className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">Fee Collection by Month</h3>
-                  <p className="text-[13px] text-slate-500">Session {activeSchool?.session}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-5">
+            <Card className="p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] sm:text-base font-semibold text-slate-900">Fee Collection by Month</h3>
+                  <p className="text-xs sm:text-[13px] text-slate-500">Session {activeSchool?.session}</p>
                 </div>
                 <Badge variant="default">INR</Badge>
               </div>
-              <div className="h-60">
+              <div className="h-48 sm:h-60">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.charts.monthlyCollection}>
+                  <AreaChart data={data.charts.monthlyCollection} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <XAxis dataKey="month" tickFormatter={formatMonthShort} tick={{ fontSize: 11 }} />
+                    <YAxis tickFormatter={formatINRCompact} tick={{ fontSize: 11 }} width={52} />
+                    <Tooltip
+                      labelFormatter={(label) => formatMonthShort(String(label))}
+                      formatter={(value) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Collected']}
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '12px',
+                        padding: '6px 10px',
+                        boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+                      }}
+                    />
                     <Area
                       type="monotone"
                       dataKey="amount"
@@ -337,23 +362,31 @@ export default function DashboardOverviewPage() {
               </div>
             </Card>
 
-            <Card className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">
-                    Students by Class (Nursery - 10th)
+            <Card className="p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] sm:text-base font-semibold text-slate-900">
+                    Students by Class
                   </h3>
-                  <p className="text-[13px] text-slate-500">Active headcount</p>
+                  <p className="text-xs sm:text-[13px] text-slate-500">Nursery – 10th headcount</p>
                 </div>
-                <Badge variant="info">Avg Inspection: {data.kpis.avgAuditScore}%</Badge>
+                <Badge variant="info">Audit {data.kpis.avgAuditScore}%</Badge>
               </div>
-              <div className="h-60">
+              <div className="h-48 sm:h-60">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.charts.studentsByClass}>
+                  <BarChart data={data.charts.studentsByClass} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="className" tick={{ fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <XAxis dataKey="className" tick={{ fontSize: 10 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={40} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '12px',
+                        padding: '6px 10px',
+                        boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+                      }}
+                    />
                     <Bar dataKey="count" fill="#1e40af" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -361,16 +394,16 @@ export default function DashboardOverviewPage() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-slate-500" />
-                  Recent Fee Receipts
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <Card className="p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-[15px] sm:text-base font-semibold text-slate-900 flex items-center gap-2 min-w-0 truncate">
+                  <CreditCard className="w-4 h-4 text-slate-500 shrink-0" />
+                  <span className="truncate">Recent Fee Receipts</span>
                 </h3>
                 <Link
                   href="/dashboard/fees/receipts"
-                  className="text-[13px] font-medium text-blue-700 hover:underline inline-flex items-center gap-1"
+                  className="text-xs sm:text-[13px] font-semibold text-[#0066CC] hover:underline inline-flex items-center gap-0.5 whitespace-nowrap shrink-0"
                 >
                   All Receipts <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
@@ -383,18 +416,21 @@ export default function DashboardOverviewPage() {
                     <Link
                       key={p.id}
                       href={`/dashboard/fees/receipts/${p.id}`}
-                      className="py-2.5 flex items-center justify-between hover:bg-slate-50 px-1 rounded"
+                      className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 active:bg-slate-100/70 -mx-1 px-1 rounded-xl transition-colors"
                     >
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-900 truncate">
                           {p.student.firstName} {p.student.lastName}
                         </p>
-                        <p className="text-[13px] text-slate-500 tabular-nums">
-                          {p.receiptNo} • {p.student.className}-{p.student.section} • {p.paymentDate}
+                        <p className="text-[11px] sm:text-[12px] text-slate-500 tabular-nums truncate mt-0.5">
+                          {p.receiptNo} • {p.student.className}-{p.student.section}
+                        </p>
+                        <p className="text-[10px] text-slate-400 tabular-nums sm:hidden mt-0.5">
+                          {p.paymentDate}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm font-semibold text-emerald-700 tabular-nums">
+                      <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                        <p className="text-sm font-bold text-emerald-700 tabular-nums">
                           ₹{p.netPaidAmount.toLocaleString('en-IN')}
                         </p>
                         <Badge variant="default">{p.paymentMode}</Badge>
@@ -405,15 +441,15 @@ export default function DashboardOverviewPage() {
               </div>
             </Card>
 
-            <Card className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-slate-500" />
-                  Recent Circulars
+            <Card className="p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-[15px] sm:text-base font-semibold text-slate-900 flex items-center gap-2 min-w-0 truncate">
+                  <FileText className="w-4 h-4 text-slate-500 shrink-0" />
+                  <span className="truncate">Recent Circulars</span>
                 </h3>
                 <Link
                   href="/dashboard/communication"
-                  className="text-[13px] font-medium text-blue-700 hover:underline inline-flex items-center gap-1"
+                  className="text-xs sm:text-[13px] font-semibold text-[#0066CC] hover:underline inline-flex items-center gap-0.5 whitespace-nowrap shrink-0"
                 >
                   View All <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
@@ -423,10 +459,10 @@ export default function DashboardOverviewPage() {
                   <p className="text-sm text-slate-500 py-4">No circulars issued.</p>
                 ) : (
                   data.recentCirculars.map((c) => (
-                    <div key={c.id} className="py-2.5 flex items-center justify-between gap-4">
-                      <div className="min-w-0">
+                    <div key={c.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-slate-900 truncate">{c.title}</p>
-                        <p className="text-[13px] text-slate-500 tabular-nums">
+                        <p className="text-[11px] sm:text-[12px] text-slate-500 tabular-nums mt-0.5">
                           {c.date} • Class: {c.targetClass || 'All'}
                         </p>
                       </div>

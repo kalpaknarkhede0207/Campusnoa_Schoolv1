@@ -214,7 +214,65 @@ export default function TeacherMarksPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-slate-200 rounded-md">
+          {/* Mobile Marks Cards */}
+          <div className="md:hidden border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden tabular-nums">
+            {wingSubjects.map((sub) => {
+              const m = subjectMarks[sub] || { theory: 0, internal: 0, maxMarks: 100 };
+              return (
+                <div key={sub} className="p-3 space-y-2 bg-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-slate-900">{sub}</span>
+                    <Badge variant="info">
+                      {m.theory + m.internal} / {m.maxMarks}
+                    </Badge>
+                  </div>
+                  <div className={`grid ${wing === 'MIDDLE_SECONDARY' ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                    <div>
+                      <label className="block text-[10px] font-medium uppercase text-slate-500 mb-1">
+                        {wing === 'MIDDLE_SECONDARY' ? 'Theory (80)' : 'Marks Obtained'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={m.maxMarks}
+                        value={m.theory}
+                        onChange={(e) =>
+                          setSubjectMarks((prev) => ({
+                            ...prev,
+                            [sub]: { ...m, theory: Number(e.target.value) },
+                          }))
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                      />
+                    </div>
+                    {wing === 'MIDDLE_SECONDARY' && (
+                      <div>
+                        <label className="block text-[10px] font-medium uppercase text-slate-500 mb-1">
+                          Internal (20)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={20}
+                          value={m.internal}
+                          onChange={(e) =>
+                            setSubjectMarks((prev) => ({
+                              ...prev,
+                              [sub]: { ...m, internal: Number(e.target.value) },
+                            }))
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Marks Table */}
+          <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-md">
             <table className="w-full text-left border-collapse text-xs tabular-nums">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">

@@ -22,7 +22,7 @@ export function Card({
       : `${hasCustomBg ? '' : 'bg-white '}border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]`;
 
   return (
-    <div style={style} className={`rounded-lg ${surface} ${className}`}>
+    <div style={style} className={`rounded-2xl md:rounded-lg ${surface} ${className}`}>
       {children}
     </div>
   );
@@ -45,7 +45,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium ${styles[variant]}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full md:rounded text-xs font-medium whitespace-nowrap shrink-0 ${styles[variant]}`}
     >
       {children}
     </span>
@@ -113,15 +113,21 @@ export function StatCard({
 }) {
   const style = ACCENT_STYLES[accent];
   return (
-    <Card className={`p-4 flex items-start justify-between ${style.border}`}>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+    <Card className={`p-3.5 sm:p-4 flex items-start justify-between gap-2 ${style.border}`}>
+      <div className="min-w-0">
+        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 leading-tight">
           {title}
         </p>
-        <p className="mt-1.5 text-2xl leading-tight font-semibold text-slate-900 tabular-nums">{value}</p>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl leading-tight font-bold sm:font-semibold text-slate-900 tabular-nums truncate">
+          {value}
+        </p>
+        {subtitle && (
+          <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm text-slate-500 leading-snug line-clamp-2">
+            {subtitle}
+          </p>
+        )}
       </div>
-      <div className={`p-2 rounded-lg border ${style.iconBox}`}>{icon}</div>
+      <div className={`p-1.5 sm:p-2 rounded-xl md:rounded-lg border shrink-0 ${style.iconBox}`}>{icon}</div>
     </Card>
   );
 }
@@ -201,14 +207,20 @@ export function QuickTile({
   return (
     <Link
       href={href}
-      className={`group bg-white rounded-lg border border-slate-200/90 p-3.5 flex items-center gap-3 transition-all hover:shadow-sm ${style.hoverBorder}`}
+      className={`group bg-white rounded-2xl md:rounded-lg border border-slate-200/90 p-3 sm:p-3.5 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 transition-all active:scale-[0.98] hover:shadow-sm ${style.hoverBorder}`}
     >
-      <div className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${style.iconBg}`}>
+      <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl md:rounded-lg border flex items-center justify-center shrink-0 ${style.iconBg}`}>
         {icon}
       </div>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-800 truncate">{title}</p>
-        {subtitle && <p className="text-xs text-slate-500 truncate mt-0.5">{subtitle}</p>}
+      <div className="min-w-0 w-full">
+        <p className="text-[13px] sm:text-sm font-semibold text-slate-900 group-hover:text-blue-800 leading-tight">
+          {title}
+        </p>
+        {subtitle && (
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">
+            {subtitle}
+          </p>
+        )}
       </div>
     </Link>
   );
@@ -367,10 +379,12 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pb-3.5 mb-4 sm:pb-4 sm:mb-5 border-b border-slate-200/80">
+      <div className="min-w-0">
+        <h1 className="text-xl sm:text-2xl font-bold sm:font-semibold text-slate-900 tracking-tight leading-tight">
+          {title}
+        </h1>
+        {description && <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
     </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Menu, MoreHorizontal, X } from 'lucide-react';
+import { LogOut, MoreHorizontal, X } from 'lucide-react';
 import { getHomePathForRole, useAuth } from '@/lib/auth-context';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
 
@@ -63,7 +63,7 @@ export function RoleShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f3f5f8]">
+    <div className="min-h-screen flex bg-[#F2F2F7] lg:bg-[#f3f5f8]">
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -148,30 +148,39 @@ export function RoleShell({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              className="lg:hidden p-1.5 rounded-md border border-slate-300 text-slate-600"
-              onClick={() => setMobileOpen(true)}
+      <div className="flex-1 flex flex-col min-w-0 pb-24 lg:pb-0">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-sm overflow-hidden"
+              style={{ backgroundColor: 'var(--brand-primary, #06285B)' }}
             >
-              <Menu className="w-4 h-4" />
-            </button>
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              {activeSchool?.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeSchool.logoUrl}
+                  alt={activeSchool.name}
+                  className="w-full h-full object-cover bg-white"
+                />
+              ) : (
+                (activeSchool?.name || 'CN').slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[15px] sm:text-sm font-bold sm:font-semibold text-slate-900 truncate leading-tight">
                 {activeSchool?.name || 'Campusnoa School'}
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 truncate">
                 {portalTitle} • Nursery to 10th Standard
               </p>
             </div>
           </div>
-          <span className="text-xs font-medium text-slate-600 hidden sm:inline">
+          <span className="text-xs font-medium text-slate-600 hidden sm:inline shrink-0">
             {user.fullName}
           </span>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1280px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 max-w-[1280px] w-full mx-auto">
           {isCurrentRouteDisabled ? (
             <div className="max-w-lg mx-auto my-12 bg-white border border-slate-200 rounded-xl p-7 text-center shadow-sm space-y-3">
               <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-amber-50 text-amber-600 text-lg font-bold">
@@ -200,7 +209,7 @@ export function RoleShell({
 
       {/* Frosted iOS 5-Tab Bottom Bar (Mobile Only) */}
       <nav
-        className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 flex items-center justify-around lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 bg-white/92 backdrop-blur-xl border-t border-slate-200/80 px-1.5 pt-1.5 flex items-center justify-around lg:hidden shadow-[0_-4px_20px_rgba(15,23,42,0.05)]"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
         {bottomNav.map((item) => {
@@ -212,12 +221,12 @@ export function RoleShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold ${
-                active ? 'text-[#0066CC]' : 'text-slate-500'
+              className={`flex flex-col items-center justify-center flex-1 min-h-[52px] py-1 px-1 rounded-2xl text-[10px] font-semibold transition-colors whitespace-nowrap ${
+                active ? 'text-[#0066CC] bg-blue-50/80' : 'text-slate-500 active:bg-slate-100'
               }`}
             >
-              <Icon className="w-5 h-5 mb-0.5" />
-              <span className="truncate max-w-[64px]">
+              <Icon className="w-5 h-5 mb-0.5 shrink-0" />
+              <span className="truncate max-w-[68px]">
                 {getMenuLabel(item.href, item.label).split(' ')[0]}
               </span>
             </Link>
@@ -226,8 +235,8 @@ export function RoleShell({
         <button
           type="button"
           onClick={() => setMoreSheetOpen(true)}
-          className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[10px] font-semibold ${
-            moreSheetOpen ? 'text-[#0066CC]' : 'text-slate-500'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[52px] py-1 px-1 rounded-2xl text-[10px] font-semibold transition-colors whitespace-nowrap ${
+            moreSheetOpen ? 'text-[#0066CC] bg-blue-50/80' : 'text-slate-500 active:bg-slate-100'
           }`}
         >
           <MoreHorizontal className="w-5 h-5 mb-0.5" />

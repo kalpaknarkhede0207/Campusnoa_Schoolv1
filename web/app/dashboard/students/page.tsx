@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Phone, Eye, Bus } from 'lucide-react';
+import { Plus, Search, Phone, Eye, Bus, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
 import { PRIMARY_CLASSES, SECTIONS } from '@/lib/constants';
@@ -98,23 +98,23 @@ export default function StudentsPage() {
         }
       />
 
-      <Card className="p-3.5 mb-5">
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div className="sm:col-span-2 relative">
+      <Card className="p-3 sm:p-3.5 mb-4 sm:mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="col-span-2 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, scholar no, admission no, or mobile..."
-              className="w-full pl-9 pr-3 py-2 rounded-md border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-700"
+              placeholder="Search name, roll no, admission no, or mobile..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl md:rounded-md border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-700"
             />
           </div>
           <select
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border border-slate-300 text-xs bg-white"
+            className="px-2.5 sm:px-3 py-2 rounded-xl md:rounded-md border border-slate-300 text-xs bg-white"
           >
-            <option value="All">All Classes (Nursery - 10th)</option>
+            <option value="All">All Classes</option>
             {PRIMARY_CLASSES.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -122,7 +122,7 @@ export default function StudentsPage() {
           <select
             value={sectionFilter}
             onChange={(e) => setSectionFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border border-slate-300 text-xs bg-white"
+            className="px-2.5 sm:px-3 py-2 rounded-xl md:rounded-md border border-slate-300 text-xs bg-white"
           >
             <option value="All">All Sections</option>
             {SECTIONS.map((s) => (
@@ -133,7 +133,76 @@ export default function StudentsPage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Inset Card List */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {loading ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">Loading records...</p>
+          ) : students.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">
+              No students found for the selected criteria.
+            </p>
+          ) : (
+            students.map((s) => (
+              <div key={s.id} className="p-3.5 flex items-center gap-3 active:bg-slate-50">
+                <Link
+                  href={`/dashboard/students/${s.id}`}
+                  className="flex items-center gap-3 min-w-0 flex-1"
+                >
+                  <div className="w-11 h-11 rounded-2xl overflow-hidden bg-blue-50 border border-blue-200/80 text-blue-800 text-xs font-bold flex items-center justify-center shrink-0">
+                    {s.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={s.photoUrl}
+                        alt={`${s.firstName} ${s.lastName}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      `${s.firstName[0] || ''}${s.lastName[0] || ''}`.toUpperCase()
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
+                        {s.firstName} {s.lastName}
+                      </p>
+                      <Badge variant="info">
+                        {s.className} - {s.section}
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-slate-500 tabular-nums mt-0.5 truncate">
+                      Roll No. {s.scholarNo} • Adm {s.admissionNo}
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-0.5 truncate">
+                      Father: {s.fatherName}
+                      {s.transportOpted && s.busRoute ? ` • Bus ${s.busRoute.routeNumber}` : ''}
+                    </p>
+                  </div>
+                </Link>
+                <div className="flex items-center gap-1 shrink-0">
+                  {s.fatherMobile && (
+                    <a
+                      href={`tel:${s.fatherMobile}`}
+                      aria-label={`Call ${s.fatherName}`}
+                      className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center active:bg-emerald-100"
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  )}
+                  <Link
+                    href={`/dashboard/students/${s.id}`}
+                    aria-label="View profile"
+                    className="w-7 h-9 flex items-center justify-center text-slate-400"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">

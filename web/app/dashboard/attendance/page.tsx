@@ -274,7 +274,82 @@ export default function AttendancePage() {
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Thumb-Friendly Card List */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {roster.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">No students found.</p>
+          ) : (
+            roster.map((r) => {
+              const current = draftStatus[r.studentId] || 'PRESENT';
+              return (
+                <div key={r.studentId} className="p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{r.name}</p>
+                      <p className="text-[11px] text-slate-500 tabular-nums truncate mt-0.5">
+                        Roll No. {r.scholarNo} • {r.fatherName}
+                      </p>
+                      <p className="text-[10px] text-slate-500 mt-0.5 truncate">
+                        {r.markedByName
+                          ? `By ${r.markedByName}${r.markedAt ? ` • ${new Date(r.markedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
+                          : 'Not marked yet'}
+                      </p>
+                    </div>
+                    <Badge variant="info">{r.className}-{r.section}</Badge>
+                  </div>
+                  {canMark ? (
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['PRESENT', 'ABSENT', 'LEAVE'] as StatusType[]).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() =>
+                            setDraftStatus((prev) => ({ ...prev, [r.studentId]: st }))
+                          }
+                          className={`min-h-[40px] rounded-xl text-xs font-bold transition-colors border ${
+                            current === st
+                              ? st === 'PRESENT'
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : st === 'ABSENT'
+                                  ? 'bg-rose-600 text-white border-rose-600'
+                                  : 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-slate-50 text-slate-600 border-slate-200 active:bg-slate-100'
+                          }`}
+                        >
+                          {st === 'PRESENT' ? 'Present' : st === 'ABSENT' ? 'Absent' : 'Leave'}
+                        </button>
+                      ))}
+                    </div>
+                  ) : r.status ? (
+                    <Badge
+                      variant={
+                        r.status === 'PRESENT'
+                          ? 'success'
+                          : r.status === 'ABSENT'
+                            ? 'danger'
+                            : 'warning'
+                      }
+                    >
+                      {r.status}
+                    </Badge>
+                  ) : (
+                    <Badge variant="default">PENDING</Badge>
+                  )}
+                </div>
+              );
+            })
+          )}
+          {canMark && roster.length > 0 && (
+            <div className="p-3.5 bg-slate-50/70">
+              <Button className="w-full" onClick={handleSubmit} disabled={saving}>
+                <Send className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Submit Attendance'}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-white">

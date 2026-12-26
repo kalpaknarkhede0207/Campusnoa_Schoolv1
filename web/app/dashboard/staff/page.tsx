@@ -168,7 +168,57 @@ export default function StaffDirectoryPage() {
       <SectionTabs tabs={STAFF_TABS} />
 
       <Card className="overflow-hidden mb-5">
-        <div className="overflow-x-auto">
+        {/* Mobile Inset Card List */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {visibleStaff.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">No staff members found.</p>
+          ) : (
+            visibleStaff.map((m) => (
+              <div key={m.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{m.name}</p>
+                      <Badge variant={m.category === 'TEACHER' ? 'success' : 'default'}>
+                        {m.category}
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      {m.employeeCode} • {m.designation} • {m.qualification}
+                    </p>
+                  </div>
+                </div>
+                {m.assignedClasses && m.assignedClasses.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {m.assignedClasses.map((ac, idx) => (
+                      <Badge key={idx} variant="info">
+                        {ac.className}-{ac.section} • {ac.subject}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-400">No classes assigned</p>
+                )}
+                <div className="flex items-center gap-2 pt-0.5">
+                  {m.phone && (
+                    <a
+                      href={`tel:${m.phone}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold"
+                    >
+                      <Phone className="w-3.5 h-3.5" /> Call
+                    </a>
+                  )}
+                  <Button size="sm" variant="outline" className="flex-1" onClick={() => openAssignModal(m)}>
+                    <BookOpen className="w-3.5 h-3.5" /> Assign Classes
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">

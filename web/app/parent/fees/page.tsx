@@ -115,39 +115,71 @@ export default function ParentFeesPage() {
             </form>
           </Card>
 
-          <Card className="p-5 lg:col-span-2 overflow-hidden">
+          <Card className="p-4 sm:p-5 lg:col-span-2 overflow-hidden">
             <h2 className="text-sm font-semibold text-slate-900 mb-3">Payment Receipts</h2>
-            <table className="w-full text-left border-collapse text-xs tabular-nums">
-              <thead>
-                <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500">
-                  <th className="py-2">Receipt #</th>
-                  <th className="py-2">Installment</th>
-                  <th className="py-2">Date</th>
-                  <th className="py-2 text-right">Amount</th>
-                  <th className="py-2 text-right">Receipt</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.feePayments.map((p) => (
-                  <tr key={p.id}>
-                    <td className="py-2.5 font-mono font-medium">{p.receiptNo}</td>
-                    <td className="py-2.5">{p.installment}</td>
-                    <td className="py-2.5 text-slate-500">{p.paymentDate}</td>
-                    <td className="py-2.5 text-right font-semibold text-emerald-700">
-                      ₹{p.netPaidAmount.toLocaleString('en-IN')}
-                    </td>
-                    <td className="py-2.5 text-right">
+            {/* Mobile Receipts List */}
+            <div className="md:hidden divide-y divide-slate-100 tabular-nums -mx-1">
+              {data.feePayments.length === 0 ? (
+                <p className="py-6 text-center text-xs text-slate-500">No fee receipts yet.</p>
+              ) : (
+                data.feePayments.map((p) => (
+                  <div key={p.id} className="py-3 px-1 flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{p.installment}</p>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                        {p.receiptNo} • {p.paymentDate}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                      <p className="text-sm font-bold text-emerald-700">
+                        ₹{p.netPaidAmount.toLocaleString('en-IN')}
+                      </p>
                       <button
+                        type="button"
                         onClick={() => setSelectedReceipt(p)}
-                        className="text-blue-700 font-medium hover:underline inline-flex items-center gap-1"
+                        className="text-[11px] text-[#0066CC] font-semibold inline-flex items-center gap-1"
                       >
-                        <Printer className="w-3 h-3" /> Print
+                        <Printer className="w-3 h-3" /> Print Receipt
                       </button>
-                    </td>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+            {/* Desktop Receipts Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                    <th className="py-2">Receipt #</th>
+                    <th className="py-2">Installment</th>
+                    <th className="py-2">Date</th>
+                    <th className="py-2 text-right">Amount</th>
+                    <th className="py-2 text-right">Receipt</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.feePayments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-2.5 font-mono font-medium">{p.receiptNo}</td>
+                      <td className="py-2.5">{p.installment}</td>
+                      <td className="py-2.5 text-slate-500">{p.paymentDate}</td>
+                      <td className="py-2.5 text-right font-semibold text-emerald-700">
+                        ₹{p.netPaidAmount.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          onClick={() => setSelectedReceipt(p)}
+                          className="text-blue-700 font-medium hover:underline inline-flex items-center gap-1"
+                        >
+                          <Printer className="w-3 h-3" /> Print
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </div>
       )}

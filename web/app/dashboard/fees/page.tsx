@@ -101,18 +101,18 @@ export default function FeesLedgerPage() {
       />
       <SectionTabs tabs={FEE_TABS} />
 
-      <Card className="p-3.5 mb-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <Card className="p-3 sm:p-3.5 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search student name, scholar no., or mobile..."
-            className="sm:col-span-2 px-3 py-2 rounded-md border border-slate-300 text-xs bg-white"
+            placeholder="Search student name, roll no., or mobile..."
+            className="sm:col-span-2 px-3 py-2 rounded-xl md:rounded-md border border-slate-300 text-xs bg-white"
           />
           <select
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border border-slate-300 text-xs bg-white"
+            className="px-3 py-2 rounded-xl md:rounded-md border border-slate-300 text-xs bg-white"
           >
             <option value="All">All Classes</option>
             {SCHOOL_CLASSES.map((c) => (
@@ -123,7 +123,67 @@ export default function FeesLedgerPage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Inset Card List */}
+        <div className="md:hidden divide-y divide-slate-100 tabular-nums">
+          {ledger.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">No fee records found.</p>
+          ) : (
+            ledger.map((row) => (
+              <div key={row.studentId} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate">{row.name}</p>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      Roll No. {row.scholarNo} • {row.className}-{row.section} • {row.fatherName}
+                    </p>
+                  </div>
+                  <Badge variant={row.status === 'PAID' ? 'success' : row.status === 'PARTIAL' ? 'warning' : 'danger'}>
+                    {row.status}
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-3 gap-2 bg-[#F2F2F7]/80 rounded-xl p-2 text-center">
+                  <div>
+                    <p className="text-[10px] text-slate-500 uppercase font-medium">Annual</p>
+                    <p className="text-xs font-semibold text-slate-800">₹{row.totalFee.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-slate-500 uppercase font-medium">Paid</p>
+                    <p className="text-xs font-semibold text-emerald-700">₹{row.paidAmount.toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-slate-500 uppercase font-medium">Balance</p>
+                    <p className="text-xs font-bold text-rose-700">₹{row.balance.toLocaleString('en-IN')}</p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  className="w-full"
+                  disabled={row.balance === 0}
+                  onClick={() => {
+                    setCollectTarget(row);
+                    setPayForm({
+                      installment: 'Installment Payment',
+                      amount: row.balance,
+                      lateFee: 0,
+                      gstAmount: 0,
+                      isAdvance: false,
+                      paymentMode: 'UPI',
+                      transactionId: '',
+                      chequeNo: '',
+                      chequeDate: new Date().toISOString().slice(0, 10),
+                      bankName: '',
+                    });
+                  }}
+                >
+                  <Plus className="w-3.5 h-3.5" /> {row.balance === 0 ? 'Fully Paid' : `Collect ₹${row.balance.toLocaleString('en-IN')}`}
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">

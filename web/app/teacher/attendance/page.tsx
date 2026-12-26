@@ -152,69 +152,138 @@ export default function TeacherAttendancePage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
-              <th className="px-4 py-3">{idLabel}</th>
-              <th className="px-4 py-3">Student &amp; Alerts</th>
-              <th className="px-4 py-3">Attendance Status</th>
-              <th className="px-4 py-3">Daily Care Note</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 tabular-nums">
-            {classStudents.map((s) => (
-              <tr key={s.id}>
-                <td className="px-4 py-3 font-mono text-slate-600">{s.scholarNo}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-slate-900">
+        {/* Mobile Thumb-Friendly Card List */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {classStudents.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-500">
+              No students found for this class.
+            </p>
+          ) : (
+            classStudents.map((s) => (
+              <div key={s.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate">
                       {s.firstName} {s.lastName}
-                    </span>
-                    {s.medicalAlert && (
-                      <Badge variant="danger">
-                        <AlertCircle className="w-3 h-3 mr-1 inline" />
-                        {s.medicalAlert}
-                      </Badge>
-                    )}
+                    </p>
+                    <p className="text-[11px] text-slate-500 tabular-nums">
+                      {idLabel} {s.scholarNo}
+                    </p>
                   </div>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex gap-1">
-                    {(['PRESENT', 'ABSENT', 'LEAVE'] as AttStatus[]).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setStatuses((prev) => ({ ...prev, [s.id]: st }))}
-                        className={`px-2 py-1 rounded text-[11px] font-medium border ${
-                          statuses[s.id] === st
-                            ? st === 'PRESENT'
-                              ? 'bg-emerald-700 text-white border-emerald-700'
-                              : st === 'ABSENT'
-                                ? 'bg-rose-700 text-white border-rose-700'
-                                : 'bg-amber-600 text-white border-amber-600'
-                            : 'bg-white text-slate-600 border-slate-300'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <select
-                    value={carePoints[s.id] || 'Clean & Neat'}
-                    onChange={(e) => setCarePoints((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                    className="px-2 py-1 rounded border border-slate-300 bg-white text-xs"
-                  >
-                    <option value="Clean & Neat">Clean &amp; Neat</option>
-                    <option value="Finished Tiffin">Finished Tiffin</option>
-                    <option value="Needs Follow-up">Needs Follow-up</option>
-                  </select>
-                </td>
+                  {s.medicalAlert && (
+                    <Badge variant="danger">
+                      <AlertCircle className="w-3 h-3 mr-1 inline" />
+                      {s.medicalAlert}
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['PRESENT', 'ABSENT', 'LEAVE'] as AttStatus[]).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setStatuses((prev) => ({ ...prev, [s.id]: st }))}
+                      className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors ${
+                        statuses[s.id] === st
+                          ? st === 'PRESENT'
+                            ? 'bg-emerald-700 text-white border-emerald-700'
+                            : st === 'ABSENT'
+                              ? 'bg-rose-700 text-white border-rose-700'
+                              : 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 active:bg-slate-100'
+                      }`}
+                    >
+                      {st === 'PRESENT' ? 'Present' : st === 'ABSENT' ? 'Absent' : 'Leave'}
+                    </button>
+                  ))}
+                </div>
+                <select
+                  value={carePoints[s.id] || 'Clean & Neat'}
+                  onChange={(e) => setCarePoints((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                >
+                  <option value="Clean & Neat">Care: Clean &amp; Neat</option>
+                  <option value="Finished Tiffin">Care: Finished Tiffin</option>
+                  <option value="Needs Follow-up">Care: Needs Follow-up</option>
+                </select>
+              </div>
+            ))
+          )}
+          {classStudents.length > 0 && (
+            <div className="p-3.5 bg-slate-50/70">
+              <Button className="w-full" onClick={handleSaveAttendance}>
+                <Check className="w-4 h-4" /> Submit Class Attendance
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                <th className="px-4 py-3">{idLabel}</th>
+                <th className="px-4 py-3">Student &amp; Alerts</th>
+                <th className="px-4 py-3">Attendance Status</th>
+                <th className="px-4 py-3">Daily Care Note</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100 tabular-nums">
+              {classStudents.map((s) => (
+                <tr key={s.id}>
+                  <td className="px-4 py-3 font-mono text-slate-600">{s.scholarNo}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-slate-900">
+                        {s.firstName} {s.lastName}
+                      </span>
+                      {s.medicalAlert && (
+                        <Badge variant="danger">
+                          <AlertCircle className="w-3 h-3 mr-1 inline" />
+                          {s.medicalAlert}
+                        </Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-1">
+                      {(['PRESENT', 'ABSENT', 'LEAVE'] as AttStatus[]).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setStatuses((prev) => ({ ...prev, [s.id]: st }))}
+                          className={`px-2 py-1 rounded text-[11px] font-medium border ${
+                            statuses[s.id] === st
+                              ? st === 'PRESENT'
+                                ? 'bg-emerald-700 text-white border-emerald-700'
+                                : st === 'ABSENT'
+                                  ? 'bg-rose-700 text-white border-rose-700'
+                                  : 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-white text-slate-600 border-slate-300'
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <select
+                      value={carePoints[s.id] || 'Clean & Neat'}
+                      onChange={(e) => setCarePoints((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                      className="px-2 py-1 rounded border border-slate-300 bg-white text-xs"
+                    >
+                      <option value="Clean & Neat">Clean &amp; Neat</option>
+                      <option value="Finished Tiffin">Finished Tiffin</option>
+                      <option value="Needs Follow-up">Needs Follow-up</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
     </div>
   );
