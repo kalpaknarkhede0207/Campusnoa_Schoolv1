@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   description:
     'One connected school app for Principals, Teachers, and Parents: attendance, fees, report cards, ID cards, and private child photos.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/icon-192.png',
+    apple: '/icon-512.png',
+  },
   appleWebApp: {
     capable: true,
     title: 'CampusNoa',

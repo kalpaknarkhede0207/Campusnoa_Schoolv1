@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { getHomePathForRole, useAuth } from '@/lib/auth-context';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
+import { InstallAppBanner } from '@/components/ui/InstallAppBanner';
 
 const SHOW_DEMO =
   process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
@@ -138,12 +139,13 @@ export default function LoginPage() {
 
         <div className="flex-1 flex items-center justify-center">
           <div className="w-full max-w-[440px] bg-white border border-slate-200 rounded-2xl p-7 sm:p-8 shadow-sm border-t-4 border-t-[#009B72]">
+            <InstallAppBanner />
             <div className="space-y-1">
               <h2 className="text-2xl font-extrabold text-[#06285B] tracking-tight">
                 Welcome back
               </h2>
               <p className="text-xs text-slate-500">
-                Sign in with your school email, scholar number, or employee code.
+                Sign in with your school email, Roll No., or Staff ID.
               </p>
             </div>
 
@@ -239,16 +241,27 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <footer className="mt-6 text-center text-[11px] text-slate-500">
-          © 2026 Kalvion Technologies Pvt. Ltd. ·{' '}
-          <a
-            href="https://www.kalviontech.com"
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-[#06285B] hover:underline"
-          >
-            www.kalviontech.com
-          </a>
+        <footer className="mt-6 text-center text-[11px] text-slate-500 space-y-1">
+          <p>
+            © 2026 Kalvion Technologies Pvt. Ltd. ·{' '}
+            <a
+              href="https://www.kalviontech.com"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#06285B] hover:underline"
+            >
+              www.kalviontech.com
+            </a>
+          </p>
+          <p className="flex items-center justify-center gap-3">
+            <a href="/privacy" className="hover:text-[#06285B] hover:underline">
+              Privacy Policy
+            </a>
+            <span>·</span>
+            <a href="/delete-account" className="hover:text-[#06285B] hover:underline">
+              Account Deletion
+            </a>
+          </p>
         </footer>
       </section>
     </div>

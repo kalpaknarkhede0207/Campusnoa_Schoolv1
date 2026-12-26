@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "CampusNoa",
+    "slug": "campusnoa-school",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon-512.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/campusnoa-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F2F2F7"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kalviontech.campusnoa"
+    },
+    "android": {
+      "package": "com.kalviontech.campusnoa",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-512.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CampusNoa needs access to your photos to upload event and student pictures.",
+          "cameraPermission": "CampusNoa needs access to your camera to take student and event photos."
+        }
+      ]
+    ]
+  }
+}

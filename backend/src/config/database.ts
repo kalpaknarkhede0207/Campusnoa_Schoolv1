@@ -5,9 +5,18 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function buildPooledDatabaseUrl(): string | undefined {
   const raw = process.env.DATABASE_URL;
   if (!raw) return undefined;
-  if (raw.includes('connection_limit=')) return raw;
-  const separator = raw.includes('?') ? '&' : '?';
-  return `${raw}${separator}connection_limit=15&pool_timeout=10`;
+  let url = raw;
+  // Neon pooler endpoints use PgBouncer transaction mode; Prisma requires pgbouncer=true
+  // to avoid "prepared statement already exists" errors under concurrent requests.
+  if (url.includes('-pooler.') && !url.includes('pgbouncer=')) {
+    const sep = url.includes('?') ? '&' : '?';
+    url = `${url}${sep}pgbouncer=true`;
+  }
+  if (!url.includes('connection_limit=')) {
+    const sep = url.includes('?') ? '&' : '?';
+    url = `${url}${sep}connection_limit=15&pool_timeout=10`;
+  }
+  return url;
 }
 
 const pooledUrl = buildPooledDatabaseUrl();
