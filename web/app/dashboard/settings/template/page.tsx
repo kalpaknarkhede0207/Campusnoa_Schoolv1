@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import QRCode from 'qrcode';
 import {
   ArrowLeft,
   Building2,
@@ -11,6 +12,7 @@ import {
   Lock,
   Menu as MenuIcon,
   Palette,
+  QrCode,
   RotateCcw,
   Save,
   Sliders,
@@ -62,7 +64,7 @@ interface PortalModuleItem {
   route: string;
 }
 
-type StudioTab = 'profile' | 'branding' | 'modules' | 'menus' | 'documents' | 'licensing';
+type StudioTab = 'profile' | 'branding' | 'modules' | 'menus' | 'documents' | 'payments' | 'licensing';
 
 const CUSTOMIZABLE_MENUS: Array<{ href: string; defaultLabel: string; section: string }> = [
   { href: '/dashboard', defaultLabel: 'Home', section: 'Admin Sidebar' },
@@ -176,6 +178,11 @@ export default function TemplateStudioPage() {
   const [signatureMiddle, setSignatureMiddle] = useState('Parent / Guardian');
   const [signatureRight, setSignatureRight] = useState('Principal');
 
+  // Panel G: UPI & Payments
+  const [upiId, setUpiId] = useState('');
+  const [upiPayeeName, setUpiPayeeName] = useState('');
+  const [upiPreviewUrl, setUpiPreviewUrl] = useState('');
+
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -258,6 +265,8 @@ export default function TemplateStudioPage() {
     setFooterNote(typeof cfg.footerNote === 'string' && cfg.footerNote ? cfg.footerNote : 'Thank you for trusting our institution.');
     setShowPoweredBy(cfg.showPoweredBy !== false);
     setAllowPrincipalAttendanceMarking(cfg.allowPrincipalAttendanceMarking === true);
+    setUpiId(typeof cfg.upiId === 'string' ? cfg.upiId : '');
+    setUpiPayeeName(typeof cfg.upiPayeeName === 'string' ? cfg.upiPayeeName : '');
 
     const ds = cfg.documentSettings || {};
     setReceiptShowLogo(ds.receiptShowLogo !== false);
@@ -380,6 +389,29 @@ export default function TemplateStudioPage() {
     setStatusMsg({ type: 'ok', text: 'Reset to CampusNoa defaults — click Save Template to apply.' });
   };
 
+  const isValidUpiId = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim());
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isValidUpiId) {
+      setUpiPreviewUrl('');
+      return;
+    }
+    const pn = encodeURIComponent((upiPayeeName.trim() || schoolName.trim() || 'School Fee'));
+    const pa = encodeURIComponent(upiId.trim());
+    const uri = `upi://pay?pa=${pa}&pn=${pn}&am=100&cu=INR&tn=CampusNoa%20Test`;
+    QRCode.toDataURL(uri, { width: 220, margin: 2, color: { dark: '#06285B', light: '#FFFFFF' } })
+      .then((url) => {
+        if (!cancelled) setUpiPreviewUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setUpiPreviewUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [upiId, upiPayeeName, schoolName, isValidUpiId]);
+
   const handleSave = async () => {
     if (!activeSchool || !canEdit) return;
     if (schoolName.trim().length < 2) {
@@ -439,6 +471,8 @@ export default function TemplateStudioPage() {
             footerNote: footerNote.trim(),
             showPoweredBy,
             allowPrincipalAttendanceMarking,
+            upiId: upiId.trim(),
+            upiPayeeName: upiPayeeName.trim(),
             welcomeBannerUrl: welcomeBannerUrl || null,
             welcomeSubtitle: welcomeSubtitle.trim(),
             customMenuLabels: cleanedMenuLabels,
@@ -476,6 +510,7 @@ export default function TemplateStudioPage() {
     { key: 'modules', label: 'Modules & Roles', icon: Sliders },
     { key: 'menus', label: 'Menu Labels', icon: MenuIcon },
     { key: 'documents', label: 'Print & Documents', icon: FileText },
+    { key: 'payments', label: 'UPI & Payments', icon: QrCode },
     ...(isSuperAdmin ? [{ key: 'licensing' as const, label: 'Plan & Licensing', icon: Lock }] : []),
   ];
 
@@ -1321,6 +1356,84 @@ export default function TemplateStudioPage() {
                 </div>
               </Card>
             </div>
+          )}
+
+          {/* PANEL G: UPI & Payments */}
+          {tab === 'payments' && (
+            <Card className="p-5 space-y-5">
+              <div>
+                <h2 className="text-[15px] font-bold text-slate-900 flex items-center gap-2">
+                  <QrCode className="w-4 h-4 text-[#009B72]" />
+                  School UPI &amp; Dynamic Fee QR Settings
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  When parents select UPI in the Parent Portal (PhonePe, Google Pay, Paytm, or BHIM),
+                  CampusNoa generates a dynamic amount-locked QR code for this UPI ID with a 2-minute timer.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">
+                    UPI ID (Principal / School Account)
+                  </span>
+                  <input
+                    type="text"
+                    value={upiId}
+                    disabled={!canEdit}
+                    onChange={(e) => setUpiId(e.target.value)}
+                    placeholder="e.g. schoolname@okaxis or 9876543210@ybl"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                  {upiId.trim().length > 0 && !isValidUpiId && (
+                    <span className="text-[11px] text-rose-600 block">
+                      Enter a valid UPI ID containing &ldquo;@&rdquo; (for example: name@okaxis)
+                    </span>
+                  )}
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold text-slate-700 block">
+                    Payee Name (Shown in PhonePe / GPay)
+                  </span>
+                  <input
+                    type="text"
+                    value={upiPayeeName}
+                    disabled={!canEdit}
+                    onChange={(e) => setUpiPayeeName(e.target.value)}
+                    placeholder={schoolName || 'e.g. Campusnoa Public School'}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-200 bg-[#F4F7FA] flex flex-col sm:flex-row items-center gap-5">
+                <div className="w-40 h-40 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                  {upiPreviewUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={upiPreviewUrl} alt="Test UPI QR Code" className="w-36 h-36 object-contain" />
+                  ) : (
+                    <div className="text-center px-3">
+                      <QrCode className="w-8 h-8 text-slate-300 mx-auto mb-1" />
+                      <p className="text-[10px] text-slate-400">Enter a valid UPI ID to preview QR</p>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-1.5 text-xs text-slate-600">
+                  <p className="font-bold text-[#06285B] text-sm">Live Sample QR Preview (₹100 Test)</p>
+                  <p>
+                    Payee: <strong className="text-slate-900">{upiPayeeName.trim() || schoolName || 'School Name'}</strong>
+                  </p>
+                  <p className="font-mono text-[11px]">
+                    UPI ID: <strong className="text-slate-900">{upiId.trim() || 'Not set'}</strong>
+                  </p>
+                  <p className="text-[11px] text-slate-500 pt-1">
+                    Parents enter the 12-digit UTR / Reference Number after paying. Every UPI payment waits
+                    in your <strong>Fees &amp; Receipts → Pending UPI Verifications</strong> queue until you approve it.
+                  </p>
+                </div>
+              </div>
+            </Card>
           )}
 
           {/* PANEL F: Vendor Plan & Licensing (SUPER_ADMIN ONLY) */}

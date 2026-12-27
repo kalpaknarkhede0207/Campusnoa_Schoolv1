@@ -196,13 +196,16 @@ router.get('/ledger', async (req: AuthenticatedRequest, res) => {
 // FEE PAYMENTS & RECEIPTS
 router.get('/payments', async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
-  const { studentId, search } = req.query;
+  const { studentId, search, status } = req.query;
   const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || '25'), 10) || 25));
   const skip = (page - 1) * limit;
 
   const where: Record<string, unknown> = { schoolId };
   if (studentId) where.studentId = String(studentId);
+  if (status && ['SUCCESS', 'PENDING', 'FAILED', 'REFUNDED'].includes(String(status))) {
+    where.status = String(status);
+  }
   if (search && String(search).trim()) {
     const q = String(search).trim();
     where.OR = [
@@ -259,10 +262,28 @@ router.get('/payments/:id', async (req: AuthenticatedRequest, res) => {
           lastName: true,
           scholarNo: true,
           admissionNo: true,
+          rollNo: true,
           className: true,
           section: true,
           fatherName: true,
           fatherMobile: true,
+          photoUrl: true,
+        },
+      },
+      school: {
+        select: {
+          name: true,
+          address: true,
+          city: true,
+          state: true,
+          pincode: true,
+          contactNumber: true,
+          email: true,
+          board: true,
+          affiliationNo: true,
+          logoUrl: true,
+          stampUrl: true,
+          principalSignatureUrl: true,
         },
       },
     },
@@ -270,6 +291,49 @@ router.get('/payments/:id', async (req: AuthenticatedRequest, res) => {
   if (!payment) throw new HttpError(404, 'Receipt not found');
   res.json({ payment });
 });
+
+// Verify or Reject Parent-Submitted UPI Payment
+router.patch(
+  '/payments/:id/verify',
+  authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT'),
+  async (req: AuthenticatedRequest, res) => {
+    const schoolId = req.tenantSchoolId!;
+    const id = String(req.params.id);
+    const data = z
+      .object({
+        action: z.enum(['APPROVE', 'REJECT']),
+        remarks: z.string().optional(),
+      })
+      .parse(req.body);
+
+    const existing = await prisma.feePayment.findFirst({ where: { id, schoolId } });
+    if (!existing) throw new HttpError(404, 'Payment record not found');
+    if (existing.status !== 'PENDING') {
+      throw new HttpError(400, `Payment is already ${existing.status}`);
+    }
+
+    const notePrefix = existing.remarks ? `${existing.remarks} • ` : '';
+    const reviewer = req.user!.fullName;
+    const payment = await prisma.feePayment.update({
+      where: { id },
+      data:
+        data.action === 'APPROVE'
+          ? {
+              status: 'SUCCESS',
+              clearanceStatus: 'CLEARED',
+              collectedBy: reviewer,
+              remarks: `${notePrefix}Verified by ${reviewer}${data.remarks ? ` (${data.remarks})` : ''}`,
+            }
+          : {
+              status: 'FAILED',
+              clearanceStatus: 'BOUNCED',
+              collectedBy: reviewer,
+              remarks: `${notePrefix}Rejected by ${reviewer}${data.remarks ? `: ${data.remarks}` : ''}`,
+            },
+    });
+    res.json({ payment });
+  }
+);
 
 router.post('/payments', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT'), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;

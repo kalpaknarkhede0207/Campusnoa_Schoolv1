@@ -316,11 +316,11 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 print:static print:inset-auto print:bg-white print:p-0">
       <div
-        className={`bg-white rounded-lg shadow-lg border border-slate-200 w-full ${maxWidth} max-h-[90vh] flex flex-col`}
+        className={`bg-white rounded-lg shadow-lg border border-slate-200 w-full ${maxWidth} max-h-[90vh] flex flex-col print:shadow-none print:border-none print:max-h-none print:max-w-none`}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 print:hidden">
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           <button
             onClick={onClose}
@@ -329,7 +329,7 @@ export function Modal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto">{children}</div>
+        <div className="p-5 overflow-y-auto print:p-0 print:overflow-visible">{children}</div>
       </div>
     </div>
   );

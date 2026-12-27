@@ -35,6 +35,8 @@ export interface SchoolTemplateConfig {
   documentSettings?: SchoolDocumentSettings;
   enabledClasses?: string[];
   roleModuleAccess?: Record<string, Record<string, boolean>>;
+  upiId?: string;
+  upiPayeeName?: string;
   [key: string]: unknown;
 }
 
