@@ -229,6 +229,7 @@ router.get('/payments', async (req: AuthenticatedRequest, res) => {
             className: true,
             section: true,
             fatherName: true,
+            fatherMobile: true,
           },
         },
       },

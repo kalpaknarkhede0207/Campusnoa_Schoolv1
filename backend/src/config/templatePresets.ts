@@ -224,3 +224,52 @@ export function defaultRoleModuleAccess(): Record<string, Record<string, boolean
   }
   return result;
 }
+
+export interface SubFeatureItem {
+  key: string;
+  label: string;
+  description: string;
+  defaultEnabled: boolean;
+}
+
+export const SUB_FEATURE_CATALOG: Record<string, SubFeatureItem[]> = {
+  fees: [
+    { key: 'allowPrincipalFeeCollection', label: 'Allow Principal to Collect Fees', description: 'Turn ON only if Principal also acts as fee cashier (default: Accountant collects).', defaultEnabled: false },
+    { key: 'upiQrPayments', label: 'Dynamic UPI QR Payments', description: 'Show PhonePe / GPay / Paytm / BHIM 2-minute QR inside Parent Portal.', defaultEnabled: true },
+    { key: 'whatsappFeeReminders', label: 'WhatsApp Fee Reminders', description: 'Show one-tap WhatsApp reminder buttons on pending fees.', defaultEnabled: true },
+    { key: 'whatsappPaymentAck', label: 'WhatsApp Payment Acknowledgement', description: 'Show instant WhatsApp confirmation button after verifying a payment.', defaultEnabled: true },
+    { key: 'lateFeeCalculation', label: 'Late Fee Field', description: 'Include late fee input during manual fee collection.', defaultEnabled: true },
+    { key: 'gstReceipts', label: 'GST Field on Receipts', description: 'Include GST amount field during fee collection.', defaultEnabled: false },
+    { key: 'chequeTracking', label: 'Cheque Clearance Tracking', description: 'Allow cheque payments and Clear/Bounced status actions.', defaultEnabled: true },
+    { key: 'feeRefunds', label: 'Fee Refunds', description: 'Allow staff to mark paid receipts as refunded.', defaultEnabled: true },
+    { key: 'advanceFees', label: 'Advance Fee Credit', description: 'Allow recording advance payments for upcoming quarters.', defaultEnabled: true },
+  ],
+  attendance: [
+    { key: 'rfidGateLogs', label: 'RFID Gate Logs Tab', description: 'Show student gate swipe-in/out logs.', defaultEnabled: true },
+    { key: 'dailyCareHygiene', label: 'Daily Activity & Hygiene', description: 'Show tiffin, nails & uniform check logs.', defaultEnabled: true },
+    { key: 'smsAbsentAlerts', label: 'Send Parent Absent Alert', description: 'Show parent absent alert checkbox on register.', defaultEnabled: true },
+  ],
+  students: [
+    { key: 'bulkPromotion', label: 'Bulk Promotion & Archive', description: 'Promote students across classes at session end.', defaultEnabled: true },
+    { key: 'idCardPrinting', label: 'Bulk ID Cards', description: 'Generate printable student ID cards.', defaultEnabled: true },
+  ],
+  exams: [
+    { key: 'admitCards', label: 'Admit Cards Generator', description: 'Print hall tickets / admit cards for exams.', defaultEnabled: true },
+    { key: 'onlineExams', label: 'Online Exams', description: 'Enable browser-based MCQ/quiz exams.', defaultEnabled: true },
+    { key: 'classBroadsheet', label: 'Class Result Sheet (Broadsheet)', description: 'Show consolidated class-wise marks sheet.', defaultEnabled: true },
+  ],
+  staff: [
+    { key: 'staffPayroll', label: 'Staff Payroll & Payslips', description: 'Enable monthly salary processing and slips.', defaultEnabled: true },
+    { key: 'staffLeaves', label: 'Staff Leave Approvals', description: 'Enable leave request and approval desk.', defaultEnabled: true },
+    { key: 'classroomAudits', label: 'Classroom Reviews', description: 'Enable Principal teacher inspection reviews.', defaultEnabled: true },
+  ],
+  transport: [
+    { key: 'busGpsTracking', label: 'Bus Routes & GPS Status', description: 'Show bus route details and GPS status to parents.', defaultEnabled: true },
+    { key: 'gatePickupPin', label: '4-Digit Gate Pickup PIN', description: 'Verify early pickups with a security PIN.', defaultEnabled: true },
+    { key: 'certificatesGenerator', label: 'TC & Bonafide Certificates', description: 'Generate printable school certificates.', defaultEnabled: true },
+  ],
+  communication: [
+    { key: 'circularAcknowledgements', label: 'Parent Consent / Acknowledgements', description: 'Require parents to acknowledge important circulars.', defaultEnabled: true },
+    { key: 'parentHelpdeskQa', label: 'Parent Helpdesk Q&A', description: 'Show instant record-grounded Q&A on Parent Home.', defaultEnabled: true },
+  ],
+};

@@ -86,8 +86,9 @@ function formatTimer(secs: number) {
 }
 
 export default function ParentFeesPage() {
-  const { activeSchool, activeStudentId, getLabel } = useAuth();
+  const { activeSchool, activeStudentId, getLabel, isFeatureEnabled } = useAuth();
   const idLabel = getLabel('scholarNoLabel', 'Roll No.');
+  const upiEnabled = isFeatureEnabled('fees', 'upiQrPayments', true);
   const [data, setData] = useState<ParentFeesData | null>(null);
   const [installment, setInstallment] = useState('Term 2 Fee');
   const [amount, setAmount] = useState(5500);
@@ -270,6 +271,14 @@ export default function ParentFeesPage() {
                 </div>
               </div>
 
+              {!upiEnabled ? (
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                  <span>
+                    Online UPI payments are currently disabled by the school. Please pay your fees at the school fee counter and view your receipts on the right.
+                  </span>
+                </div>
+              ) : (
               <form onSubmit={handlePay} className="space-y-3.5 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -451,6 +460,7 @@ export default function ParentFeesPage() {
                     : `Submit UTR & Get Receipt (₹${Number(amount).toLocaleString('en-IN')})`}
                 </Button>
               </form>
+              )}
             </Card>
 
             {/* RIGHT: Payment Receipts */}

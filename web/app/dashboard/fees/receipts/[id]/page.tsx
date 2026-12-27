@@ -3,9 +3,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Printer, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, MessageCircle, Printer, XCircle } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
+import { buildWhatsAppUrl, renderPaymentAckMessage } from '@/lib/whatsapp';
 import { Button, PageHeader } from '@/components/ui/Primitives';
 import {
   OfficialFeeReceipt,
@@ -33,8 +34,9 @@ interface ReceiptDetail {
 
 export default function ReceiptDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { activeSchool, getLabel } = useAuth();
+  const { activeSchool, getLabel, isFeatureEnabled } = useAuth();
   const idLabel = getLabel('scholarNoLabel', 'Roll No.');
+  const showAck = isFeatureEnabled('fees', 'whatsappPaymentAck', true);
   const [payment, setPayment] = useState<ReceiptDetail | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -111,6 +113,28 @@ export default function ReceiptDetailPage() {
                     <XCircle className="w-3.5 h-3.5" /> Reject
                   </Button>
                 </>
+              )}
+              {payment.status === 'SUCCESS' && showAck && payment.student.fatherMobile && (
+                <a
+                  href={buildWhatsAppUrl(
+                    payment.student.fatherMobile,
+                    renderPaymentAckMessage(
+                      activeSchool?.templateConfig?.feeReminderConfig?.ackTemplate,
+                      {
+                        studentName: `${payment.student.firstName} ${payment.student.lastName}`.trim(),
+                        amount: payment.netPaidAmount,
+                        receiptNo: payment.receiptNo,
+                        date: payment.paymentDate,
+                        schoolName: schoolInfo.name,
+                      }
+                    )
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#009B72] hover:bg-[#007D5B] text-white text-xs font-semibold"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Ack
+                </a>
               )}
               <Button variant="outline" onClick={() => window.print()}>
                 <Printer className="w-3.5 h-3.5" /> Print / Save as PDF

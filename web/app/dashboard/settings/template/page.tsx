@@ -7,10 +7,12 @@ import {
   ArrowLeft,
   Building2,
   Check,
+  ChevronDown,
   FileText,
   Image as ImageIcon,
   Lock,
   Menu as MenuIcon,
+  MessageCircle,
   Palette,
   QrCode,
   RotateCcw,
@@ -25,6 +27,19 @@ import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
 import { Button, Card, PageHeader } from '@/components/ui/Primitives';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
+import {
+  DEFAULT_FEE_REMINDER_TEMPLATE,
+  DEFAULT_PAYMENT_ACK_TEMPLATE,
+  renderFeeReminderMessage,
+  renderPaymentAckMessage,
+} from '@/lib/whatsapp';
+
+interface SubFeatureItem {
+  key: string;
+  label: string;
+  description: string;
+  defaultEnabled: boolean;
+}
 
 interface ModuleCatalogItem {
   key: string;
@@ -183,6 +198,17 @@ export default function TemplateStudioPage() {
   const [upiPayeeName, setUpiPayeeName] = useState('');
   const [upiPreviewUrl, setUpiPreviewUrl] = useState('');
 
+  // Inner Sub-Features & Automated WhatsApp Fee Reminder Timeline
+  const [subFeatureCatalog, setSubFeatureCatalog] = useState<Record<string, SubFeatureItem[]>>({});
+  const [enabledSubFeatures, setEnabledSubFeatures] = useState<Record<string, boolean>>({});
+  const [expandedModuleKey, setExpandedModuleKey] = useState<string>('fees');
+  const [reminderEnabled, setReminderEnabled] = useState(true);
+  const [daysBeforeDue, setDaysBeforeDue] = useState(7);
+  const [remindOnDueDate, setRemindOnDueDate] = useState(true);
+  const [repeatEveryDays, setRepeatEveryDays] = useState(7);
+  const [reminderTemplate, setReminderTemplate] = useState(DEFAULT_FEE_REMINDER_TEMPLATE);
+  const [ackTemplate, setAckTemplate] = useState(DEFAULT_PAYMENT_ACK_TEMPLATE);
+
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -194,12 +220,14 @@ export default function TemplateStudioPage() {
       presets: TemplatePreset[];
       colorPresets: ColorPreset[];
       moduleCatalog: ModuleCatalogItem[];
+      subFeatureCatalog?: Record<string, SubFeatureItem[]>;
       portalModules?: Record<string, PortalModuleItem[]>;
     }>('/schools/presets')
       .then((res) => {
         setPresets(res.presets);
         setColorPresets(res.colorPresets);
         setModuleCatalog(res.moduleCatalog);
+        if (res.subFeatureCatalog) setSubFeatureCatalog(res.subFeatureCatalog);
         if (res.portalModules) setPortalModules(res.portalModules);
       })
       .catch(() => {});
@@ -267,6 +295,26 @@ export default function TemplateStudioPage() {
     setAllowPrincipalAttendanceMarking(cfg.allowPrincipalAttendanceMarking === true);
     setUpiId(typeof cfg.upiId === 'string' ? cfg.upiId : '');
     setUpiPayeeName(typeof cfg.upiPayeeName === 'string' ? cfg.upiPayeeName : '');
+    setEnabledSubFeatures(
+      cfg.enabledSubFeatures && typeof cfg.enabledSubFeatures === 'object'
+        ? { ...cfg.enabledSubFeatures }
+        : {}
+    );
+    const frc = cfg.feeReminderConfig || {};
+    setReminderEnabled(frc.enabled !== false);
+    setDaysBeforeDue(typeof frc.daysBeforeDue === 'number' ? frc.daysBeforeDue : 7);
+    setRemindOnDueDate(frc.remindOnDueDate !== false);
+    setRepeatEveryDays(typeof frc.repeatEveryDays === 'number' ? frc.repeatEveryDays : 7);
+    setReminderTemplate(
+      typeof frc.reminderTemplate === 'string' && frc.reminderTemplate
+        ? frc.reminderTemplate
+        : DEFAULT_FEE_REMINDER_TEMPLATE
+    );
+    setAckTemplate(
+      typeof frc.ackTemplate === 'string' && frc.ackTemplate
+        ? frc.ackTemplate
+        : DEFAULT_PAYMENT_ACK_TEMPLATE
+    );
 
     const ds = cfg.documentSettings || {};
     setReceiptShowLogo(ds.receiptShowLogo !== false);
@@ -473,6 +521,15 @@ export default function TemplateStudioPage() {
             allowPrincipalAttendanceMarking,
             upiId: upiId.trim(),
             upiPayeeName: upiPayeeName.trim(),
+            enabledSubFeatures,
+            feeReminderConfig: {
+              enabled: reminderEnabled,
+              daysBeforeDue: Number(daysBeforeDue) || 0,
+              remindOnDueDate,
+              repeatEveryDays: Number(repeatEveryDays) || 7,
+              reminderTemplate: reminderTemplate.trim() || DEFAULT_FEE_REMINDER_TEMPLATE,
+              ackTemplate: ackTemplate.trim() || DEFAULT_PAYMENT_ACK_TEMPLATE,
+            },
             welcomeBannerUrl: welcomeBannerUrl || null,
             welcomeSubtitle: welcomeSubtitle.trim(),
             customMenuLabels: cleanedMenuLabels,
@@ -1057,6 +1114,104 @@ export default function TemplateStudioPage() {
               <Card className="p-5 space-y-4">
                 <div>
                   <h2 className="text-[15px] font-bold text-slate-900">
+                    Customize Inner Features (Inside Each Module)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Fine-tune exactly which buttons, tabs, and policies are active inside every enabled module for this school.
+                  </p>
+                </div>
+                <div className="space-y-2.5">
+                  {Object.entries(subFeatureCatalog).map(([moduleKey, subItems]) => {
+                    const modMeta = moduleCatalog.find((m) => m.key === moduleKey);
+                    const modLicensed = licensedModules[moduleKey] !== false;
+                    const modEnabled = modLicensed && enabledModules[moduleKey] !== false;
+                    const isOpen = expandedModuleKey === moduleKey;
+                    const activeSubCount = subItems.filter((sf) =>
+                      typeof enabledSubFeatures[sf.key] === 'boolean'
+                        ? enabledSubFeatures[sf.key]
+                        : sf.defaultEnabled
+                    ).length;
+
+                    return (
+                      <div
+                        key={moduleKey}
+                        className={`rounded-xl border overflow-hidden ${
+                          modEnabled ? 'border-slate-200 bg-white' : 'border-slate-200/70 bg-slate-50 opacity-70'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setExpandedModuleKey(isOpen ? '' : moduleKey)}
+                          className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xs font-bold text-slate-900 truncate">
+                              {modMeta?.label || moduleKey}
+                            </span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">
+                              {activeSubCount} / {subItems.length} ON
+                            </span>
+                            {!modEnabled && (
+                              <span className="text-[10px] font-semibold text-amber-700 whitespace-nowrap">
+                                Parent Module OFF
+                              </span>
+                            )}
+                          </div>
+                          <ChevronDown
+                            className={`w-4 h-4 text-slate-400 transition-transform shrink-0 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="px-4 pb-3 pt-1 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {subItems.map((sf) => {
+                              const checked =
+                                typeof enabledSubFeatures[sf.key] === 'boolean'
+                                  ? enabledSubFeatures[sf.key]
+                                  : sf.defaultEnabled;
+                              return (
+                                <button
+                                  key={sf.key}
+                                  type="button"
+                                  disabled={!canEdit || !modEnabled}
+                                  onClick={() =>
+                                    setEnabledSubFeatures((prev) => ({
+                                      ...prev,
+                                      [sf.key]: !checked,
+                                    }))
+                                  }
+                                  className={`flex items-start justify-between gap-2.5 p-2.5 rounded-lg border text-left transition-all ${
+                                    checked
+                                      ? 'bg-emerald-50/40 border-emerald-200'
+                                      : 'bg-slate-50 border-slate-200 opacity-80'
+                                  } ${!modEnabled ? 'cursor-not-allowed' : ''}`}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-slate-900">{sf.label}</p>
+                                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                                      {sf.description}
+                                    </p>
+                                  </div>
+                                  {checked ? (
+                                    <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
+                                  ) : (
+                                    <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+
+              <Card className="p-5 space-y-4">
+                <div>
+                  <h2 className="text-[15px] font-bold text-slate-900">
                     Portal Access by Role (Teacher &amp; Parent)
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1431,6 +1586,129 @@ export default function TemplateStudioPage() {
                     Parents enter the 12-digit UTR / Reference Number after paying. Every UPI payment waits
                     in your <strong>Fees &amp; Receipts → Pending UPI Verifications</strong> queue until you approve it.
                   </p>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {tab === 'payments' && (
+            <Card className="p-5 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h2 className="text-[15px] font-bold text-slate-900 flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-[#009B72]" />
+                    WhatsApp Fee Reminder Timeline &amp; Messages
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Configure your school&apos;s reminder schedule and pre-filled WhatsApp messages for overdue fees and instant payment acknowledgements.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={reminderEnabled}
+                    disabled={!canEdit}
+                    onChange={(e) => setReminderEnabled(e.target.checked)}
+                    className="rounded border-slate-300"
+                  />
+                  Enable Reminders
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700 block">Days Before Due Date</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={60}
+                    disabled={!canEdit}
+                    value={daysBeforeDue}
+                    onChange={(e) => setDaysBeforeDue(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="font-semibold text-slate-700 block">Repeat Every (Overdue Days)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    disabled={!canEdit}
+                    value={repeatEveryDays}
+                    onChange={(e) => setRepeatEveryDays(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                  />
+                </label>
+                <label className="flex items-center gap-2 sm:pt-6 font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={remindOnDueDate}
+                    disabled={!canEdit}
+                    onChange={(e) => setRemindOnDueDate(e.target.checked)}
+                    className="rounded border-slate-300"
+                  />
+                  Remind on Due Date
+                </label>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <label className="font-semibold text-slate-700 block">
+                  Fee Reminder WhatsApp Message
+                </label>
+                <textarea
+                  rows={3}
+                  disabled={!canEdit}
+                  value={reminderTemplate}
+                  onChange={(e) => setReminderTemplate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+                <p className="text-[10px] text-slate-500">
+                  Variables: <code>{'{studentName}'}</code> <code>{'{className}'}</code>{' '}
+                  <code>{'{amount}'}</code> <code>{'{dueDate}'}</code> <code>{'{schoolName}'}</code>{' '}
+                  <code>{'{portalUrl}'}</code>
+                </p>
+                <div className="p-2.5 rounded-lg bg-[#E7F8ED] border border-emerald-200 text-[11px] text-emerald-950">
+                  <strong className="block text-[10px] uppercase tracking-wider text-emerald-700 mb-0.5">
+                    Live WhatsApp Preview
+                  </strong>
+                  {renderFeeReminderMessage(reminderTemplate, {
+                    studentName: 'Aastha Jain',
+                    className: '1st-A',
+                    amount: 4500,
+                    schoolName: schoolName || 'Campusnoa Public School',
+                    dueDate: '5th of month',
+                    portalUrl: 'https://campusnoa.in/parent/fees',
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs pt-2 border-t border-slate-200">
+                <label className="font-semibold text-slate-700 block">
+                  Payment Verified Acknowledgement Message
+                </label>
+                <textarea
+                  rows={3}
+                  disabled={!canEdit}
+                  value={ackTemplate}
+                  onChange={(e) => setAckTemplate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+                <p className="text-[10px] text-slate-500">
+                  Variables: <code>{'{studentName}'}</code> <code>{'{amount}'}</code>{' '}
+                  <code>{'{receiptNo}'}</code> <code>{'{date}'}</code> <code>{'{schoolName}'}</code>
+                </p>
+                <div className="p-2.5 rounded-lg bg-[#E7F8ED] border border-emerald-200 text-[11px] text-emerald-950">
+                  <strong className="block text-[10px] uppercase tracking-wider text-emerald-700 mb-0.5">
+                    Live Acknowledgement Preview
+                  </strong>
+                  {renderPaymentAckMessage(ackTemplate, {
+                    studentName: 'Aastha Jain',
+                    amount: 4500,
+                    receiptNo: 'RCPT-2026-0012',
+                    date: '2026-12-27',
+                    schoolName: schoolName || 'Campusnoa Public School',
+                  })}
                 </div>
               </div>
             </Card>

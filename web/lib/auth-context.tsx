@@ -16,6 +16,15 @@ export interface SchoolDocumentSettings {
   signatureRight?: string;
 }
 
+export interface FeeReminderConfig {
+  enabled?: boolean;
+  daysBeforeDue?: number;
+  remindOnDueDate?: boolean;
+  repeatEveryDays?: number;
+  reminderTemplate?: string;
+  ackTemplate?: string;
+}
+
 export interface SchoolTemplateConfig {
   scholarNoLabel?: string;
   receiptPrefix?: string;
@@ -24,6 +33,8 @@ export interface SchoolTemplateConfig {
   allowPrincipalAttendanceMarking?: boolean;
   planName?: string;
   licensedModules?: Record<string, boolean>;
+  enabledSubFeatures?: Record<string, boolean>;
+  feeReminderConfig?: FeeReminderConfig;
   enabledAppRoles?: {
     SCHOOL_ADMIN?: boolean;
     TEACHER?: boolean;
@@ -108,6 +119,7 @@ interface AuthContextValue {
   selectStudent: (studentId: string) => void;
   refreshSchools: () => Promise<void>;
   isModuleEnabled: (moduleKey?: string, role?: string) => boolean;
+  isFeatureEnabled: (moduleKey: string, featureKey: string, defaultValue?: boolean) => boolean;
   isModuleLicensed: (moduleKey?: string) => boolean;
   isRoleEnabledInApp: (role: string) => boolean;
   getLabel: (key: string, fallback: string) => string;
@@ -280,6 +292,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [activeSchool, isModuleLicensed]
   );
 
+  const isFeatureEnabled = useCallback(
+    (moduleKey: string, featureKey: string, defaultValue = true) => {
+      if (!isModuleEnabled(moduleKey)) return false;
+      const sub = activeSchool?.templateConfig?.enabledSubFeatures;
+      if (sub && typeof sub === 'object' && typeof sub[featureKey] === 'boolean') {
+        return sub[featureKey];
+      }
+      return defaultValue;
+    },
+    [activeSchool, isModuleEnabled]
+  );
+
   const getLabel = useCallback(
     (key: string, fallback: string) => {
       const cfg = activeSchool?.templateConfig;
@@ -312,6 +336,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         selectStudent,
         refreshSchools,
         isModuleEnabled,
+        isFeatureEnabled,
         isModuleLicensed,
         isRoleEnabledInApp,
         getLabel,

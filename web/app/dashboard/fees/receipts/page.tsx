@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Clock, Receipt, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, MessageCircle, Receipt, XCircle } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
+import { buildWhatsAppUrl, renderPaymentAckMessage } from '@/lib/whatsapp';
 import { SectionTabs } from '@/components/layout/SectionTabs';
 import { Badge, Button, Card, PageHeader, PaginationBar } from '@/components/ui/Primitives';
 import { FEE_TABS } from '../_tabs';
@@ -27,17 +28,35 @@ interface PaymentRecord {
     scholarNo: string;
     className: string;
     section: string;
+    fatherMobile?: string;
   };
 }
 
 export default function FeeReceiptsPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'SUCCESS' | 'REFUNDED'>('ALL');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [lastVerified, setLastVerified] = useState<PaymentRecord | null>(null);
   const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 1 });
+
+  const showAck = isFeatureEnabled('fees', 'whatsappPaymentAck', true);
+  const showRefunds = isFeatureEnabled('fees', 'feeRefunds', true);
+  const showCheque = isFeatureEnabled('fees', 'chequeTracking', true);
+
+  const getAckLink = (p: PaymentRecord) =>
+    buildWhatsAppUrl(
+      p.student.fatherMobile,
+      renderPaymentAckMessage(activeSchool?.templateConfig?.feeReminderConfig?.ackTemplate, {
+        studentName: `${p.student.firstName} ${p.student.lastName}`.trim(),
+        amount: p.netPaidAmount,
+        receiptNo: p.receiptNo,
+        date: p.paymentDate,
+        schoolName: activeSchool?.name || 'Campusnoa School',
+      })
+    );
 
   const loadData = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -62,14 +81,17 @@ export default function FeeReceiptsPage() {
     loadData();
   }, [loadData]);
 
-  const handleVerify = async (id: string, action: 'APPROVE' | 'REJECT') => {
-    setBusyId(id);
+  const handleVerify = async (p: PaymentRecord, action: 'APPROVE' | 'REJECT') => {
+    setBusyId(p.id);
     try {
-      await apiFetch(`/fees/payments/${id}/verify`, {
+      await apiFetch(`/fees/payments/${p.id}/verify`, {
         method: 'PATCH',
         schoolId: activeSchool?.id,
         body: JSON.stringify({ action }),
       });
+      if (action === 'APPROVE') {
+        setLastVerified({ ...p, status: 'SUCCESS' });
+      }
       await loadData();
     } finally {
       setBusyId(null);
@@ -123,6 +145,37 @@ export default function FeeReceiptsPage() {
         }
       />
       <SectionTabs tabs={FEE_TABS} />
+
+      {lastVerified && (
+        <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-900">
+          <div className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Verified <strong>{lastVerified.receiptNo}</strong> (₹{lastVerified.netPaidAmount.toLocaleString('en-IN')}) for{' '}
+              {lastVerified.student.firstName} {lastVerified.student.lastName}!
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {showAck && getAckLink(lastVerified) && (
+              <a
+                href={getAckLink(lastVerified)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#009B72] hover:bg-[#007D5B] text-white font-semibold"
+              >
+                <MessageCircle className="w-3.5 h-3.5" /> Send WhatsApp Acknowledgement
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => setLastVerified(null)}
+              className="text-emerald-700 hover:underline font-medium"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {pendingCount > 0 && statusFilter !== 'PENDING' && (
         <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
@@ -216,7 +269,7 @@ export default function FeeReceiptsPage() {
                             <Button
                               size="sm"
                               disabled={busyId === p.id}
-                              onClick={() => handleVerify(p.id, 'APPROVE')}
+                              onClick={() => handleVerify(p, 'APPROVE')}
                             >
                               <CheckCircle2 className="w-3 h-3" /> Verify
                             </Button>
@@ -224,13 +277,13 @@ export default function FeeReceiptsPage() {
                               size="sm"
                               variant="danger"
                               disabled={busyId === p.id}
-                              onClick={() => handleVerify(p.id, 'REJECT')}
+                              onClick={() => handleVerify(p, 'REJECT')}
                             >
                               <XCircle className="w-3 h-3" /> Reject
                             </Button>
                           </>
                         )}
-                        {p.paymentMode === 'CHEQUE' && p.clearanceStatus === 'PENDING_CLEARANCE' && (
+                        {showCheque && p.paymentMode === 'CHEQUE' && p.clearanceStatus === 'PENDING_CLEARANCE' && (
                           <>
                             <Button size="sm" variant="outline" onClick={() => handleChequeStatus(p.id, 'CLEARED')}>
                               Clear Chq
@@ -240,7 +293,17 @@ export default function FeeReceiptsPage() {
                             </Button>
                           </>
                         )}
-                        {p.status === 'SUCCESS' && (
+                        {p.status === 'SUCCESS' && showAck && getAckLink(p) && (
+                          <a
+                            href={getAckLink(p)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#009B72] hover:bg-[#007D5B] text-white font-medium"
+                          >
+                            <MessageCircle className="w-3 h-3" /> Ack
+                          </a>
+                        )}
+                        {p.status === 'SUCCESS' && showRefunds && (
                           <Button size="sm" variant="outline" onClick={() => handleRefund(p.id)}>
                             Refund
                           </Button>
