@@ -39,6 +39,8 @@ interface SubFeatureItem {
   label: string;
   description: string;
   defaultEnabled: boolean;
+  kind?: 'tab' | 'policy';
+  href?: string;
 }
 
 interface ModuleCatalogItem {
@@ -1163,46 +1165,70 @@ export default function TemplateStudioPage() {
                             }`}
                           />
                         </button>
-                        {isOpen && (
-                          <div className="px-4 pb-3 pt-1 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {subItems.map((sf) => {
-                              const checked =
-                                typeof enabledSubFeatures[sf.key] === 'boolean'
-                                  ? enabledSubFeatures[sf.key]
-                                  : sf.defaultEnabled;
-                              return (
-                                <button
-                                  key={sf.key}
-                                  type="button"
-                                  disabled={!canEdit || !modEnabled}
-                                  onClick={() =>
-                                    setEnabledSubFeatures((prev) => ({
-                                      ...prev,
-                                      [sf.key]: !checked,
-                                    }))
-                                  }
-                                  className={`flex items-start justify-between gap-2.5 p-2.5 rounded-lg border text-left transition-all ${
-                                    checked
-                                      ? 'bg-emerald-50/40 border-emerald-200'
-                                      : 'bg-slate-50 border-slate-200 opacity-80'
-                                  } ${!modEnabled ? 'cursor-not-allowed' : ''}`}
-                                >
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-slate-900">{sf.label}</p>
-                                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                                      {sf.description}
-                                    </p>
+                        {isOpen && (() => {
+                          const tabItems = subItems.filter((sf) => sf.kind === 'tab');
+                          const policyItems = subItems.filter((sf) => sf.kind !== 'tab');
+                          const renderToggle = (sf: SubFeatureItem) => {
+                            const checked =
+                              typeof enabledSubFeatures[sf.key] === 'boolean'
+                                ? enabledSubFeatures[sf.key]
+                                : sf.defaultEnabled;
+                            return (
+                              <button
+                                key={sf.key}
+                                type="button"
+                                disabled={!canEdit || !modEnabled}
+                                onClick={() =>
+                                  setEnabledSubFeatures((prev) => ({
+                                    ...prev,
+                                    [sf.key]: !checked,
+                                  }))
+                                }
+                                className={`flex items-start justify-between gap-2.5 p-2.5 rounded-lg border text-left transition-all ${
+                                  checked
+                                    ? 'bg-emerald-50/40 border-emerald-200'
+                                    : 'bg-slate-50 border-slate-200 opacity-80'
+                                } ${!modEnabled ? 'cursor-not-allowed' : ''}`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-slate-900">{sf.label}</p>
+                                  <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                                    {sf.description}
+                                  </p>
+                                </div>
+                                {checked ? (
+                                  <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
+                                ) : (
+                                  <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          };
+                          return (
+                            <div className="px-4 pb-3.5 pt-2 border-t border-slate-100 space-y-3">
+                              {tabItems.length > 0 && (
+                                <div className="space-y-1.5">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    Tabs &amp; Pages Inside Module ({tabItems.length})
+                                  </p>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    {tabItems.map(renderToggle)}
                                   </div>
-                                  {checked ? (
-                                    <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
-                                  ) : (
-                                    <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
+                                </div>
+                              )}
+                              {policyItems.length > 0 && (
+                                <div className="space-y-1.5">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    Policies &amp; Field Options ({policyItems.length})
+                                  </p>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    {policyItems.map(renderToggle)}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })}
