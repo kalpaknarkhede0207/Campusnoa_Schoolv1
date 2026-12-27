@@ -169,7 +169,7 @@ router.get('/overview', resolveStudentScope, async (req: AuthenticatedRequest, r
   });
 });
 
-// Self-service Fee Payment (atomic counter + UPI UTR verification queue)
+// Self-service Fee Payment (atomic counter + mandatory UPI UTR verification queue)
 router.post('/fees/pay', resolveStudentScope, requirePortalModule('fees'), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
   const studentId = req.targetStudentId!;
@@ -177,18 +177,15 @@ router.post('/fees/pay', resolveStudentScope, requirePortalModule('fees'), async
     .object({
       installment: z.string().min(2),
       amount: z.number().positive(),
-      paymentMode: z.enum(['ONLINE', 'UPI']).default('UPI'),
-      upiApp: z.enum(['PHONEPE', 'GPAY', 'PAYTM', 'BHIM']).optional(),
-      transactionId: z.string().trim().optional(),
+      paymentMode: z.literal('UPI').default('UPI'),
+      upiApp: z.enum(['PHONEPE', 'GPAY', 'PAYTM', 'BHIM']),
+      transactionId: z
+        .string()
+        .trim()
+        .min(6, 'Please enter a valid 12-digit UTR / Reference Number from your UPI app.')
+        .max(36, 'UTR / Reference Number is too long.'),
     })
     .parse(req.body);
-
-  if (input.paymentMode === 'UPI') {
-    const utr = (input.transactionId || '').trim();
-    if (utr.length < 6 || utr.length > 36) {
-      throw new HttpError(400, 'Please enter a valid 12-digit UTR / Reference Number from your UPI app.');
-    }
-  }
 
   const upiLabelMap: Record<string, string> = {
     PHONEPE: 'PhonePe',
@@ -196,7 +193,6 @@ router.post('/fees/pay', resolveStudentScope, requirePortalModule('fees'), async
     PAYTM: 'Paytm',
     BHIM: 'BHIM / UPI',
   };
-  const isUpi = input.paymentMode === 'UPI';
 
   const payment = await prisma.$transaction(async (tx) => {
     const receiptNo = await nextCounter(schoolId, 'FEE_RECEIPT', 'RCPT', tx);
@@ -210,11 +206,11 @@ router.post('/fees/pay', resolveStudentScope, requirePortalModule('fees'), async
         lateFee: 0,
         gstAmount: 0,
         netPaidAmount: input.amount,
-        paymentMode: input.paymentMode,
-        transactionId: input.transactionId?.trim() || `TXN_${Date.now().toString().slice(-8)}`,
-        clearanceStatus: isUpi ? 'PENDING_CLEARANCE' : 'CLEARED',
-        status: isUpi ? 'PENDING' : 'SUCCESS',
-        remarks: isUpi && input.upiApp ? `UPI App: ${upiLabelMap[input.upiApp] || input.upiApp}` : undefined,
+        paymentMode: 'UPI',
+        transactionId: input.transactionId,
+        clearanceStatus: 'PENDING_CLEARANCE',
+        status: 'PENDING',
+        remarks: `UPI App: ${upiLabelMap[input.upiApp] || input.upiApp}`,
         paymentDate: new Date().toISOString().slice(0, 10),
       },
     });

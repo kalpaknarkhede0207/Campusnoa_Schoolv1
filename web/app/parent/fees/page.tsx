@@ -91,7 +91,6 @@ export default function ParentFeesPage() {
   const [data, setData] = useState<ParentFeesData | null>(null);
   const [installment, setInstallment] = useState('Term 2 Fee');
   const [amount, setAmount] = useState(5500);
-  const [paymentMode, setPaymentMode] = useState<'UPI' | 'ONLINE'>('UPI');
   const [selectedUpiApp, setSelectedUpiApp] = useState<UpiAppKey | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [upiDeepLink, setUpiDeepLink] = useState('');
@@ -127,7 +126,7 @@ export default function ParentFeesPage() {
   // Generate dynamic amount-locked UPI QR when an app is selected
   useEffect(() => {
     let cancelled = false;
-    if (paymentMode !== 'UPI' || !selectedUpiApp || !schoolUpiId || !data || Number(amount) <= 0) {
+    if (!selectedUpiApp || !schoolUpiId || !data || Number(amount) <= 0) {
       setQrDataUrl('');
       setUpiDeepLink('');
       return;
@@ -154,7 +153,7 @@ export default function ParentFeesPage() {
     return () => {
       cancelled = true;
     };
-  }, [paymentMode, selectedUpiApp, schoolUpiId, schoolPayeeName, amount, installment, data, qrNonce]);
+  }, [selectedUpiApp, schoolUpiId, schoolPayeeName, amount, installment, data, qrNonce]);
 
   // 2-minute countdown timer
   useEffect(() => {
@@ -188,18 +187,16 @@ export default function ParentFeesPage() {
     if (!activeSchool?.id || Number(amount) <= 0) return;
     setFormError('');
 
-    if (paymentMode === 'UPI') {
-      if (!selectedUpiApp) {
-        setFormError('Please choose PhonePe, Google Pay, Paytm, or BHIM to generate the QR code.');
-        return;
-      }
-      if (isQrExpired) {
-        setFormError('This QR code has expired. Tap "Generate New QR" or submit the UTR if you already paid.');
-      }
-      if (utr.trim().length < 6) {
-        setFormError('Please enter the 12-digit UTR / Reference Number from your UPI app.');
-        return;
-      }
+    if (!selectedUpiApp) {
+      setFormError('Please choose PhonePe, Google Pay, Paytm, or BHIM to generate the QR code.');
+      return;
+    }
+    if (isQrExpired) {
+      setFormError('This QR code has expired. Tap "Generate New QR" or submit the UTR if you already paid.');
+    }
+    if (utr.trim().length < 6) {
+      setFormError('Please enter the 12-digit UTR / Reference Number from your UPI app.');
+      return;
     }
 
     setPaying(true);
@@ -211,10 +208,9 @@ export default function ParentFeesPage() {
         body: JSON.stringify({
           installment,
           amount: Number(amount),
-          paymentMode,
-          ...(paymentMode === 'UPI'
-            ? { upiApp: selectedUpiApp, transactionId: utr.trim() }
-            : {}),
+          paymentMode: 'UPI',
+          upiApp: selectedUpiApp,
+          transactionId: utr.trim(),
         }),
       });
       setUtr('');
@@ -287,11 +283,11 @@ export default function ParentFeesPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Amount (₹)
-                    </label>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Amount (₹)
+                  </label>
+                  <div className="flex items-center gap-2">
                     <input
                       type="number"
                       required
@@ -304,35 +300,16 @@ export default function ParentFeesPage() {
                           setQrNonce((n) => n + 1);
                         }
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 tabular-nums text-xs font-semibold"
+                      className="flex-1 px-3 py-2 rounded-lg border border-slate-300 tabular-nums text-xs font-semibold"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Payment Mode
-                    </label>
-                    <select
-                      value={paymentMode}
-                      onChange={(e) => {
-                        const mode = e.target.value as 'UPI' | 'ONLINE';
-                        setPaymentMode(mode);
-                        setFormError('');
-                        if (mode !== 'UPI') {
-                          setSelectedUpiApp(null);
-                          setSecondsLeft(0);
-                        }
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
-                    >
-                      <option value="UPI">UPI (QR Code)</option>
-                      <option value="ONLINE">Online Demo</option>
-                    </select>
+                    <span className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[11px] whitespace-nowrap">
+                      UPI QR
+                    </span>
                   </div>
                 </div>
 
                 {/* UPI App Selector + Dynamic 2-min QR */}
-                {paymentMode === 'UPI' && (
-                  <div className="space-y-3 pt-1">
+                <div className="space-y-3 pt-1">
                     {!schoolUpiId ? (
                       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2 text-[11px]">
                         <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -456,8 +433,7 @@ export default function ParentFeesPage() {
                         )}
                       </>
                     )}
-                  </div>
-                )}
+                </div>
 
                 {formError && (
                   <p className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
@@ -467,14 +443,12 @@ export default function ParentFeesPage() {
 
                 <Button
                   type="submit"
-                  disabled={paying || (paymentMode === 'UPI' && (!schoolUpiId || !selectedUpiApp))}
+                  disabled={paying || !schoolUpiId || !selectedUpiApp}
                   className="w-full"
                 >
                   {paying
                     ? 'Submitting...'
-                    : paymentMode === 'UPI'
-                      ? `Submit UTR & Get Receipt (₹${Number(amount).toLocaleString('en-IN')})`
-                      : `Pay ₹${Number(amount).toLocaleString('en-IN')} Now`}
+                    : `Submit UTR & Get Receipt (₹${Number(amount).toLocaleString('en-IN')})`}
                 </Button>
               </form>
             </Card>
