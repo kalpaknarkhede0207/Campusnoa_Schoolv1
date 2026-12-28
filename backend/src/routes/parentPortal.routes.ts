@@ -11,6 +11,7 @@ import {
 } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
 import { requirePortalModule } from '../middleware/moduleAccess';
+import { resolveReadUrl } from '../services/storage.service';
 
 const router = Router();
 router.use(authenticate, resolveTenant, authorize('PARENT'));
@@ -380,6 +381,7 @@ router.get('/photos', resolveStudentScope, requirePortalModule('eventPhotos'), a
       eventDate: true,
       caption: true,
       imageData: true,
+      storageKey: true,
       uploadedByName: true,
       createdAt: true,
     },
@@ -387,7 +389,31 @@ router.get('/photos', resolveStudentScope, requirePortalModule('eventPhotos'), a
     take: 60,
   });
 
-  res.json({ photos });
+  const resolvedPhotos = await Promise.all(
+    photos.map(async (p) => ({
+      id: p.id,
+      eventTitle: p.eventTitle,
+      eventDate: p.eventDate,
+      caption: p.caption,
+      imageData: await resolveReadUrl(p.storageKey, p.imageData),
+      uploadedByName: p.uploadedByName,
+      createdAt: p.createdAt,
+    }))
+  );
+
+  res.json({ photos: resolvedPhotos });
+});
+
+router.get('/discipline', resolveStudentScope, async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const studentId = req.targetStudentId!;
+  const records = await prisma.disciplineRecord.findMany({
+    where: { schoolId, studentId },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  });
+  const netPoints = records.reduce((sum, r) => sum + (r.points || 0), 0);
+  res.json({ records, netPoints });
 });
 
 export default router;

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../config/database';
 import { nextCounter } from '../utils/counters';
@@ -293,6 +294,9 @@ router.post('/tc-register', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req
       conduct: z.string().default('Good'),
       promotedToClass: z.string().optional(),
       remarks: z.string().optional(),
+      currentInstitution: z.string().optional(),
+      alumniPhone: z.string().optional(),
+      alumniEmail: z.string().optional(),
     })
     .parse(req.body);
 
@@ -314,6 +318,9 @@ router.post('/tc-register', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req
         udisePen: student.penNo,
         apaarId: student.apaarId,
         remarks: data.remarks,
+        currentInstitution: data.currentInstitution,
+        alumniPhone: data.alumniPhone,
+        alumniEmail: data.alumniEmail,
       },
       include: {
         student: {
@@ -342,6 +349,84 @@ router.post('/tc-register', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req
   });
 
   res.status(201).json({ transferCertificate: tc });
+});
+
+router.patch('/tc-register/:id/alumni', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const id = String(req.params.id);
+  const data = z
+    .object({
+      currentInstitution: z.string().nullable().optional(),
+      alumniPhone: z.string().nullable().optional(),
+      alumniEmail: z.string().nullable().optional(),
+    })
+    .parse(req.body);
+
+  const existing = await prisma.transferCertificate.findFirst({ where: { id, schoolId } });
+  if (!existing) throw new HttpError(404, 'TC record not found');
+
+  const transferCertificate = await prisma.transferCertificate.update({
+    where: { id },
+    data: {
+      currentInstitution: data.currentInstitution || null,
+      alumniPhone: data.alumniPhone || null,
+      alumniEmail: data.alumniEmail || null,
+    },
+  });
+  res.json({ transferCertificate });
+});
+
+router.post('/transport/:id/driver', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const routeId = String(req.params.id);
+  const data = z
+    .object({
+      fullName: z.string().min(2),
+      phone: z.string().min(6),
+      password: z.string().min(6),
+    })
+    .parse(req.body);
+
+  const route = await prisma.busRoute.findFirst({ where: { id: routeId, schoolId } });
+  if (!route) throw new HttpError(404, 'Bus route not found');
+
+  const cleanPhone = data.phone.trim();
+  const email = `driver.${cleanPhone.replace(/[^0-9]/g, '')}@${schoolId.slice(0, 6)}.campusnoa.local`;
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ phone: cleanPhone }, { email }] },
+  });
+
+  const driver = existing
+    ? await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          fullName: data.fullName,
+          phone: cleanPhone,
+          passwordHash,
+          role: 'DRIVER',
+          schoolId,
+          assignedBusRouteId: routeId,
+          isActive: true,
+        },
+        select: { id: true, fullName: true, phone: true, role: true, assignedBusRouteId: true },
+      })
+    : await prisma.user.create({
+        data: {
+          fullName: data.fullName,
+          email,
+          phone: cleanPhone,
+          passwordHash,
+          role: 'DRIVER',
+          schoolId,
+          assignedBusRouteId: routeId,
+          isActive: true,
+        },
+        select: { id: true, fullName: true, phone: true, role: true, assignedBusRouteId: true },
+      });
+
+  res.status(201).json({ driver });
 });
 
 export default router;

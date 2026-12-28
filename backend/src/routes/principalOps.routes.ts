@@ -383,25 +383,102 @@ router.post('/front-office-logs', async (req: AuthenticatedRequest, res) => {
   res.status(201).json({ log });
 });
 
+router.get('/discipline', async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const [records, students] = await Promise.all([
+    prisma.disciplineRecord.findMany({ where: { schoolId }, orderBy: { createdAt: 'desc' }, take: 200 }),
+    prisma.student.findMany({
+      where: { schoolId, isActive: true },
+      select: { id: true, firstName: true, lastName: true, className: true, section: true, house: true, scholarNo: true },
+    }),
+  ]);
+
+  const studentMap = new Map(students.map((s) => [s.id, s]));
+  const houseTotals: Record<string, { house: string; merits: number; incidents: number; netPoints: number }> = {};
+  const incidentCounts: Record<string, number> = {};
+
+  const enriched = records.map((r) => {
+    const st = studentMap.get(r.studentId);
+    const house = st?.house || 'Unassigned';
+    if (!houseTotals[house]) houseTotals[house] = { house, merits: 0, incidents: 0, netPoints: 0 };
+    if (r.entryType === 'MERIT') houseTotals[house].merits += 1;
+    else {
+      houseTotals[house].incidents += 1;
+      incidentCounts[r.studentId] = (incidentCounts[r.studentId] || 0) + 1;
+    }
+    houseTotals[house].netPoints += r.points || 0;
+    return {
+      ...r,
+      studentName: st ? `${st.firstName} ${st.lastName}` : 'Unknown Student',
+      classLabel: st ? `${st.className}-${st.section}` : '',
+      house,
+    };
+  });
+
+  const houseLeaderboard = Object.values(houseTotals).sort((a, b) => b.netPoints - a.netPoints);
+  const escalatedStudents = Object.entries(incidentCounts)
+    .filter(([, count]) => count >= 3)
+    .map(([studentId, incidentCount]) => {
+      const st = studentMap.get(studentId);
+      return {
+        studentId,
+        studentName: st ? `${st.firstName} ${st.lastName}` : 'Unknown',
+        classLabel: st ? `${st.className}-${st.section}` : '',
+        incidentCount,
+      };
+    });
+
+  res.json({ records: enriched, houseLeaderboard, escalatedStudents });
+});
+
 router.post('/discipline', async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
   const data = z
     .object({
       studentId: z.string().min(1),
+      entryType: z.enum(['MERIT', 'INCIDENT']).default('INCIDENT'),
+      points: z.number().int().optional(),
       category: z.string().min(2),
       severity: z.enum(['LOW', 'MEDIUM', 'HIGH']).default('LOW'),
       description: z.string().min(2),
       actionTaken: z.string().optional(),
     })
     .parse(req.body);
+
+  const normalizedPoints =
+    data.points !== undefined
+      ? data.points
+      : data.entryType === 'MERIT'
+      ? 5
+      : data.severity === 'HIGH'
+      ? -10
+      : data.severity === 'MEDIUM'
+      ? -5
+      : -2;
+
+  const priorIncidents =
+    data.entryType === 'INCIDENT'
+      ? await prisma.disciplineRecord.count({
+          where: { schoolId, studentId: data.studentId, entryType: 'INCIDENT' },
+        })
+      : 0;
+
   const record = await prisma.disciplineRecord.create({
     data: {
-      ...data,
-      schoolId: req.tenantSchoolId!,
+      schoolId,
+      studentId: data.studentId,
+      entryType: data.entryType,
+      points: normalizedPoints,
+      category: data.category,
+      severity: data.severity,
+      description: data.description,
+      actionTaken: data.actionTaken,
+      escalated: data.entryType === 'INCIDENT' && priorIncidents + 1 >= 3,
       date: new Date().toISOString().slice(0, 10),
       recordedBy: req.user!.fullName,
     },
   });
-  res.status(201).json({ record });
+  res.status(201).json({ record, escalated: record.escalated });
 });
 
 // Optional Add-on: Library Books & Issue/Return

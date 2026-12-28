@@ -36,19 +36,27 @@ router.post('/login', loginLimiter, async (req, res) => {
   });
 
   if (!user) {
-    // Fallback: match Scholar No or Employee Code
-    const student = await prisma.student.findFirst({
-      where: { OR: [{ scholarNo: rawIdentifier }, { admissionNo: rawIdentifier }] },
-      include: { user: { include: { school: true, studentProfile: true, staffProfile: true } } },
+    // Fallback: match Phone (drivers/staff), Scholar No, or Employee Code
+    const byPhone = await prisma.user.findFirst({
+      where: { phone: rawIdentifier },
+      include: { school: true, studentProfile: true, staffProfile: true },
     });
-    if (student?.user) {
-      user = student.user;
+    if (byPhone) {
+      user = byPhone;
     } else {
-      const staff = await prisma.staff.findFirst({
-        where: { employeeCode: rawIdentifier },
+      const student = await prisma.student.findFirst({
+        where: { OR: [{ scholarNo: rawIdentifier }, { admissionNo: rawIdentifier }] },
         include: { user: { include: { school: true, studentProfile: true, staffProfile: true } } },
       });
-      if (staff?.user) user = staff.user;
+      if (student?.user) {
+        user = student.user;
+      } else {
+        const staff = await prisma.staff.findFirst({
+          where: { employeeCode: rawIdentifier },
+          include: { user: { include: { school: true, studentProfile: true, staffProfile: true } } },
+        });
+        if (staff?.user) user = staff.user;
+      }
     }
   }
 
@@ -102,6 +110,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     staffId: user.staffId,
     studentId: user.studentId,
     siblingGroupCode: user.studentProfile?.siblingGroupCode ?? null,
+    assignedBusRouteId: user.assignedBusRouteId ?? null,
   });
 
   res.json({
@@ -115,6 +124,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       staffId: user.staffId,
       studentId: user.studentId,
       siblingGroupCode: user.studentProfile?.siblingGroupCode ?? null,
+      assignedBusRouteId: user.assignedBusRouteId ?? null,
       school: defaultSchool,
     },
   });

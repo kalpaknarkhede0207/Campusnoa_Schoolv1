@@ -19,6 +19,9 @@ interface TcRow {
   promotedToClass?: string;
   udisePen?: string;
   apaarId?: string;
+  currentInstitution?: string | null;
+  alumniPhone?: string | null;
+  alumniEmail?: string | null;
   student: { scholarNo: string; firstName: string; lastName: string; fatherName: string };
 }
 
@@ -36,12 +39,27 @@ interface AlumniRow {
 }
 
 export default function TcRegisterAndAlumniPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
+  const showAlumniFields = isFeatureEnabled('transport', 'alumniContactFields', true);
   const [tcs, setTcs] = useState<TcRow[]>([]);
   const [alumni, setAlumni] = useState<AlumniRow[]>([]);
   const [alPage, setAlPage] = useState(1);
   const [alPagination, setAlPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 1 });
-  const [form, setForm] = useState({ studentId: '', reason: 'Parent Transfer / Relocation', conduct: 'Good', promotedToClass: '' });
+  const [form, setForm] = useState({ studentId: '', reason: 'Parent Transfer / Relocation', conduct: 'Good', promotedToClass: '', currentInstitution: '', alumniPhone: '', alumniEmail: '' });
+  const [editingTc, setEditingTc] = useState<TcRow | null>(null);
+  const [alumniForm, setAlumniForm] = useState({ currentInstitution: '', alumniPhone: '', alumniEmail: '' });
+
+  const handleSaveAlumni = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTc || !activeSchool?.id) return;
+    await apiFetch(`/operations/tc-register/${editingTc.id}/alumni`, {
+      method: 'PATCH',
+      schoolId: activeSchool.id,
+      body: JSON.stringify(alumniForm),
+    });
+    setEditingTc(null);
+    loadData();
+  };
 
   const loadData = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -66,7 +84,7 @@ export default function TcRegisterAndAlumniPage() {
       schoolId: activeSchool?.id,
       body: JSON.stringify(form),
     });
-    setForm({ studentId: '', reason: 'Parent Transfer / Relocation', conduct: 'Good', promotedToClass: '' });
+    setForm({ studentId: '', reason: 'Parent Transfer / Relocation', conduct: 'Good', promotedToClass: '', currentInstitution: '', alumniPhone: '', alumniEmail: '' });
     loadData();
   };
 
@@ -118,12 +136,70 @@ export default function TcRegisterAndAlumniPage() {
                   <p className="text-slate-500">
                     Roll No. {t.student.scholarNo} • Class {t.lastClassAttended} • {t.reason}
                   </p>
+                  {showAlumniFields && (t.currentInstitution || t.alumniPhone || t.alumniEmail) && (
+                    <p className="text-[11px] text-emerald-700 mt-0.5">
+                      {t.currentInstitution ? `Now at: ${t.currentInstitution}` : ''}
+                      {t.alumniPhone ? ` • ${t.alumniPhone}` : ''}
+                      {t.alumniEmail ? ` • ${t.alumniEmail}` : ''}
+                    </p>
+                  )}
                 </div>
-                <Badge variant="info">{t.issueDate}</Badge>
+                <div className="flex flex-col items-end gap-1">
+                  <Badge variant="info">{t.issueDate}</Badge>
+                  {showAlumniFields && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTc(t);
+                        setAlumniForm({
+                          currentInstitution: t.currentInstitution || '',
+                          alumniPhone: t.alumniPhone || '',
+                          alumniEmail: t.alumniEmail || '',
+                        });
+                      }}
+                      className="text-[11px] font-semibold text-blue-700 hover:underline print:hidden"
+                    >
+                      Edit Alumni Info
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         </Card>
+
+        {editingTc && (
+          <Card className="p-5 lg:col-span-2 border-blue-200 bg-blue-50/40 print:hidden">
+            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+              Update Alumni Details — {editingTc.student.firstName} {editingTc.student.lastName} ({editingTc.tcNumber})
+            </h3>
+            <form onSubmit={handleSaveAlumni} className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+              <input
+                placeholder="Current College / Company"
+                value={alumniForm.currentInstitution}
+                onChange={(e) => setAlumniForm({ ...alumniForm, currentInstitution: e.target.value })}
+                className="px-3 py-2 rounded border border-slate-300 bg-white"
+              />
+              <input
+                placeholder="Alumni Phone / WhatsApp"
+                value={alumniForm.alumniPhone}
+                onChange={(e) => setAlumniForm({ ...alumniForm, alumniPhone: e.target.value })}
+                className="px-3 py-2 rounded border border-slate-300 bg-white"
+              />
+              <input
+                type="email"
+                placeholder="Alumni Email"
+                value={alumniForm.alumniEmail}
+                onChange={(e) => setAlumniForm({ ...alumniForm, alumniEmail: e.target.value })}
+                className="px-3 py-2 rounded border border-slate-300 bg-white"
+              />
+              <div className="flex gap-2">
+                <Button type="submit" size="sm">Save</Button>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setEditingTc(null)}>Cancel</Button>
+              </div>
+            </form>
+          </Card>
+        )}
 
         <Card className="overflow-hidden">
           <div className="p-4 border-b border-slate-200">

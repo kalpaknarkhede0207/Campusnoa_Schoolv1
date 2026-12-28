@@ -21,6 +21,7 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { key: 'liveClasses', label: 'Live Classes', description: 'Online class links and live schedule management.', category: 'Campus', defaultEnabled: true },
   { key: 'transport', label: 'Gate Desk, Certs & Bus', description: 'Bus routes, diesel/service logs, gate passes & certificates.', category: 'Campus', defaultEnabled: true },
   { key: 'frontOffice', label: 'Visitors & Lost-Found', description: 'Reception visitor register and lost/found logs.', category: 'Campus', defaultEnabled: true },
+  { key: 'discipline', label: 'Behavior, Merits & House Points', description: 'Merits (+), incidents (−), House Points leaderboard & 3-strike escalation.', category: 'Core', defaultEnabled: true },
   { key: 'inventory', label: 'Store & Indents', description: 'Stock items, purchase indents & consumption logs.', category: 'Campus', defaultEnabled: true },
   { key: 'library', label: 'Library Management', description: 'Book catalog, issue/return desk & overdue tracking.', category: 'Campus', defaultEnabled: true },
   { key: 'compliance', label: 'Compliance & Registers', description: 'APAAR, UDISE+ export, board lists & DPDP logs.', category: 'Core', defaultEnabled: true },
@@ -297,6 +298,9 @@ export const SUB_FEATURE_CATALOG: Record<string, SubFeatureItem[]> = {
     { key: 'tab_ops_tc_register', label: 'TC Register & Alumni', description: 'Transfer Certificates & alumni records.', defaultEnabled: true, kind: 'tab', href: '/dashboard/operations/tc-register' },
     { key: 'tab_ops_transport', label: 'Bus Transport GPS', description: 'Bus routes, drivers & GPS status.', defaultEnabled: true, kind: 'tab', href: '/dashboard/operations/transport' },
     { key: 'tab_ops_downloads', label: 'Downloads', description: 'School forms & downloadable documents.', defaultEnabled: true, kind: 'tab', href: '/dashboard/operations/downloads' },
+    { key: 'driverLiveGps', label: 'Driver Live GPS Console', description: 'Allow Driver login & live 10s trip GPS pings.', defaultEnabled: true, kind: 'policy' },
+    { key: 'parentLiveBusMap', label: 'Parent Live Bus Map', description: 'Show live OpenStreetMap inside Parent Transport.', defaultEnabled: true, kind: 'policy' },
+    { key: 'alumniContactFields', label: 'Alumni Details on TC Register', description: 'Track current college/company, phone & email on TC records.', defaultEnabled: true, kind: 'policy' },
   ],
   campusLife: [
     { key: 'tab_cl_events', label: 'Events & PTM', description: 'School events & PTM slot bookings.', defaultEnabled: true, kind: 'tab', href: '/dashboard/campus-life' },
@@ -304,11 +308,20 @@ export const SUB_FEATURE_CATALOG: Record<string, SubFeatureItem[]> = {
     { key: 'tab_cl_food_menu', label: 'Mid-Day Food Menu', description: 'Weekly school meal plan.', defaultEnabled: true, kind: 'tab', href: '/dashboard/campus-life/food-menu' },
     { key: 'tab_cl_gallery', label: 'Photo Gallery', description: 'Public school campus photo gallery.', defaultEnabled: true, kind: 'tab', href: '/dashboard/campus-life/gallery' },
     { key: 'tab_cl_calendar', label: 'Academic Calendar', description: 'Holidays, exams & annual schedule.', defaultEnabled: true, kind: 'tab', href: '/dashboard/campus-life/calendar' },
+    { key: 'ptmWhatsappReminder', label: 'PTM WhatsApp Reminder', description: 'Show 1-tap WhatsApp reminder on booked PTM slots.', defaultEnabled: true, kind: 'policy' },
+    { key: 'ptmPostMeetingRemarks', label: 'PTM Post-Meeting Remarks', description: 'Allow teachers to save post-meeting PTM remarks.', defaultEnabled: true, kind: 'policy' },
   ],
   communication: [
     { key: 'tab_comm_circulars', label: 'Circulars', description: 'Official school notices & acknowledgements.', defaultEnabled: true, kind: 'tab', href: '/dashboard/communication' },
     { key: 'tab_comm_newsletters', label: 'Newsletters', description: 'Periodic school newsletters.', defaultEnabled: true, kind: 'tab', href: '/dashboard/communication/newsletters' },
     { key: 'tab_comm_feedback', label: 'Parent Feedback', description: 'Suggestions & complaint inbox.', defaultEnabled: true, kind: 'tab', href: '/dashboard/communication/feedback' },
     { key: 'tab_comm_inbox', label: 'Broadcast Inbox', description: 'Direct messages & announcements.', defaultEnabled: true, kind: 'tab', href: '/dashboard/communication/inbox' },
+    { key: 'feedbackCategoryFilters', label: 'Feedback Category Filters', description: 'Show department filter chips on Parent Feedback.', defaultEnabled: true, kind: 'policy' },
+    { key: 'feedbackWhatsappReply', label: 'Feedback WhatsApp Reply', description: 'Show 1-tap WhatsApp Reply button on Feedback cards.', defaultEnabled: true, kind: 'policy' },
+  ],
+  discipline: [
+    { key: 'housePointsLeaderboard', label: 'House Points Leaderboard', description: 'Show House standings card on Behavior page.', defaultEnabled: true, kind: 'policy' },
+    { key: 'threeStrikeEscalation', label: '3-Strike Auto-Escalation', description: 'Auto-flag Principal when a student reaches 3+ incidents.', defaultEnabled: true, kind: 'policy' },
+    { key: 'parentDisciplineView', label: 'Parent Behavior View', description: 'Allow parents to view merits & incidents.', defaultEnabled: true, kind: 'policy' },
   ],
 };

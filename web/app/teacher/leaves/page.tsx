@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { MessageCircle, Plus } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { Badge, Button, Card, PageHeader } from '@/components/ui/Primitives';
 
 interface StudentLeave {
@@ -32,6 +33,9 @@ interface PtmSlot {
   endTime: string;
   isBooked: boolean;
   parentName?: string;
+  parentPhone?: string;
+  postMeetingRemarks?: string;
+  completedAt?: string;
 }
 
 interface MyAudit {
@@ -52,10 +56,13 @@ interface MyBalance {
 }
 
 export default function TeacherLeavesAndPtmPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
+  const showPtmWa = isFeatureEnabled('campusLife', 'ptmWhatsappReminder', true);
+  const showPtmRemarks = isFeatureEnabled('campusLife', 'ptmPostMeetingRemarks', true);
   const [studentLeaves, setStudentLeaves] = useState<StudentLeave[]>([]);
   const [myLeaves, setMyLeaves] = useState<StaffLeave[]>([]);
   const [slots, setSlots] = useState<PtmSlot[]>([]);
+  const [remarkDrafts, setRemarkDrafts] = useState<Record<string, string>>({});
   const [myAudits, setMyAudits] = useState<MyAudit[]>([]);
   const [myBalances, setMyBalances] = useState<MyBalance[]>([]);
   const [leaveForm, setLeaveForm] = useState({
@@ -118,6 +125,18 @@ export default function TeacherLeavesAndPtmPage() {
       schoolId: activeSchool?.id,
       body: JSON.stringify(slotForm),
     });
+    loadData();
+  };
+
+  const handleSaveRemarks = async (slotId: string) => {
+    const text = remarkDrafts[slotId]?.trim();
+    if (!text) return;
+    await apiFetch(`/teacher/ptm-slots/${slotId}/remarks`, {
+      method: 'PATCH',
+      schoolId: activeSchool?.id,
+      body: JSON.stringify({ postMeetingRemarks: text }),
+    });
+    setRemarkDrafts((prev) => ({ ...prev, [slotId]: '' }));
     loadData();
   };
 
@@ -230,16 +249,56 @@ export default function TeacherLeavesAndPtmPage() {
           </form>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
-          {slots.map((s) => (
-            <div key={s.id} className="p-3 rounded border border-slate-200 flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-slate-900">{s.date}</p>
-                <p className="text-slate-500">{s.startTime} – {s.endTime}</p>
-                {s.parentName && <p className="text-[11px] text-blue-700 mt-0.5">Booked: {s.parentName}</p>}
+          {slots.map((s) => {
+            const reminderText = `Namaste ${s.parentName || 'Parent'}, reminder for your Parent-Teacher Meeting at ${activeSchool?.name || 'school'} on ${s.date} (${s.startTime} – ${s.endTime}). Please arrive 5 minutes early.`;
+            const waUrl = buildWhatsAppUrl(s.parentPhone || activeSchool?.contactNumber, reminderText);
+            return (
+              <div key={s.id} className="p-3 rounded border border-slate-200 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-slate-900">{s.date}</p>
+                    <p className="text-slate-500">{s.startTime} – {s.endTime}</p>
+                    {s.parentName && <p className="text-[11px] text-blue-700 mt-0.5">Booked: {s.parentName}</p>}
+                  </div>
+                  <Badge variant={s.completedAt ? 'success' : s.isBooked ? 'info' : 'default'}>
+                    {s.completedAt ? 'DONE' : s.isBooked ? 'BOOKED' : 'OPEN'}
+                  </Badge>
+                </div>
+
+                {s.isBooked && (showPtmWa || showPtmRemarks) && (
+                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    {showPtmWa && (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-100"
+                      >
+                        <MessageCircle className="w-3 h-3" /> Send WhatsApp Reminder
+                      </a>
+                    )}
+                    {showPtmRemarks && (
+                      s.postMeetingRemarks ? (
+                        <p className="text-[11px] text-slate-700 bg-slate-50 p-2 rounded border border-slate-200">
+                          <strong>Remarks:</strong> {s.postMeetingRemarks}
+                        </p>
+                      ) : (
+                        <div className="flex gap-1.5">
+                          <input
+                            value={remarkDrafts[s.id] || ''}
+                            onChange={(e) => setRemarkDrafts({ ...remarkDrafts, [s.id]: e.target.value })}
+                            placeholder="Post-meeting remark..."
+                            className="flex-1 min-w-0 px-2 py-1 rounded border border-slate-300 text-[11px]"
+                          />
+                          <Button size="sm" onClick={() => handleSaveRemarks(s.id)}>Save</Button>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
               </div>
-              <Badge variant={s.isBooked ? 'info' : 'success'}>{s.isBooked ? 'BOOKED' : 'OPEN'}</Badge>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Card>
 

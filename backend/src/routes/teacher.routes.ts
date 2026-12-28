@@ -11,6 +11,12 @@ import {
 } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
 import { requirePortalModule } from '../middleware/moduleAccess';
+import {
+  deleteObject,
+  isValidSchoolKey,
+  MAX_UPLOAD_BYTES,
+  resolveReadUrl,
+} from '../services/storage.service';
 
 const router = Router();
 router.use(authenticate, resolveTenant, authorize('TEACHER'), resolveTeacherScope);
@@ -345,6 +351,82 @@ router.post('/ptm-slots', async (req: AuthenticatedRequest, res) => {
   res.status(201).json({ slot });
 });
 
+router.patch('/ptm-slots/:id/remarks', async (req: AuthenticatedRequest, res) => {
+  const id = String(req.params.id);
+  const { postMeetingRemarks } = z
+    .object({ postMeetingRemarks: z.string().min(1) })
+    .parse(req.body);
+
+  const existing = await prisma.ptmSlot.findFirst({
+    where: { id, schoolId: req.tenantSchoolId!, teacherId: req.teacherStaffId! },
+  });
+  if (!existing) throw new HttpError(404, 'PTM slot not found');
+
+  const slot = await prisma.ptmSlot.update({
+    where: { id },
+    data: { postMeetingRemarks, completedAt: new Date() },
+  });
+  res.json({ slot });
+});
+
+router.post('/discipline', async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const assigned = req.assignedClasses || [];
+  const data = z
+    .object({
+      studentId: z.string().min(1),
+      entryType: z.enum(['MERIT', 'INCIDENT']).default('MERIT'),
+      points: z.number().int().optional(),
+      category: z.string().min(2),
+      severity: z.enum(['LOW', 'MEDIUM', 'HIGH']).default('LOW'),
+      description: z.string().min(2),
+      actionTaken: z.string().optional(),
+    })
+    .parse(req.body);
+
+  const student = await prisma.student.findFirst({ where: { id: data.studentId, schoolId } });
+  if (!student) throw new HttpError(404, 'Student not found');
+  if (!isClassAssigned(assigned, student.className, student.section)) {
+    throw new HttpError(403, `You are not assigned to Class ${student.className}-${student.section}`);
+  }
+
+  const normalizedPoints =
+    data.points !== undefined
+      ? data.points
+      : data.entryType === 'MERIT'
+      ? 5
+      : data.severity === 'HIGH'
+      ? -10
+      : data.severity === 'MEDIUM'
+      ? -5
+      : -2;
+
+  const priorIncidents =
+    data.entryType === 'INCIDENT'
+      ? await prisma.disciplineRecord.count({
+          where: { schoolId, studentId: student.id, entryType: 'INCIDENT' },
+        })
+      : 0;
+
+  const record = await prisma.disciplineRecord.create({
+    data: {
+      schoolId,
+      studentId: student.id,
+      entryType: data.entryType,
+      points: normalizedPoints,
+      category: data.category,
+      severity: data.severity,
+      description: data.description,
+      actionTaken: data.actionTaken,
+      escalated: data.entryType === 'INCIDENT' && priorIncidents + 1 >= 3,
+      date: new Date().toISOString().slice(0, 10),
+      recordedBy: req.user!.fullName,
+    },
+  });
+
+  res.status(201).json({ record, escalated: record.escalated });
+});
+
 // Teacher My Performance Audits & Leave Balances
 router.get('/my-audits', async (req: AuthenticatedRequest, res) => {
   const audits = await prisma.staffAudit.findMany({
@@ -380,7 +462,14 @@ router.get('/event-photos', requirePortalModule('eventPhotos'), async (req: Auth
     orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
     take: 50,
   });
-  res.json({ photos });
+
+  const resolvedPhotos = await Promise.all(
+    photos.map(async (p) => ({
+      ...p,
+      imageData: await resolveReadUrl(p.storageKey, p.imageData),
+    }))
+  );
+  res.json({ photos: resolvedPhotos });
 });
 
 router.post('/event-photos', requirePortalModule('eventPhotos'), async (req: AuthenticatedRequest, res) => {
@@ -393,12 +482,18 @@ router.post('/event-photos', requirePortalModule('eventPhotos'), async (req: Aut
       eventTitle: z.string().min(2),
       eventDate: z.string().default(() => new Date().toISOString().slice(0, 10)),
       caption: z.string().optional(),
-      imageData: z.string().min(20),
+      imageData: z.string().min(20).optional(),
+      storageKey: z.string().min(5).optional(),
+      sizeBytes: z.number().int().positive().max(MAX_UPLOAD_BYTES).optional(),
       studentIds: z.array(z.string().min(1)).min(1),
     })
     .parse(req.body);
 
-  if (!input.imageData.startsWith('data:image/')) {
+  if (input.storageKey) {
+    if (!isValidSchoolKey(input.storageKey, schoolId, 'events')) {
+      throw new HttpError(403, 'Invalid storage key for this school');
+    }
+  } else if (!input.imageData || !input.imageData.startsWith('data:image/')) {
     throw new HttpError(400, 'Valid image upload (JPEG/PNG/WebP) is required');
   }
 
@@ -422,7 +517,9 @@ router.post('/event-photos', requirePortalModule('eventPhotos'), async (req: Aut
       eventTitle: input.eventTitle,
       eventDate: input.eventDate,
       caption: input.caption,
-      imageData: input.imageData,
+      imageData: input.storageKey ? null : input.imageData,
+      storageKey: input.storageKey || null,
+      sizeBytes: input.sizeBytes ?? null,
       uploadedByStaffId: staffId,
       uploadedByName: req.user!.fullName,
       tags: {
@@ -443,7 +540,12 @@ router.post('/event-photos', requirePortalModule('eventPhotos'), async (req: Aut
     },
   });
 
-  res.status(201).json({ photo });
+  res.status(201).json({
+    photo: {
+      ...photo,
+      imageData: await resolveReadUrl(photo.storageKey, photo.imageData),
+    },
+  });
 });
 
 router.delete('/event-photos/:id', requirePortalModule('eventPhotos'), async (req: AuthenticatedRequest, res) => {
@@ -456,6 +558,7 @@ router.delete('/event-photos/:id', requirePortalModule('eventPhotos'), async (re
   });
   if (!existing) throw new HttpError(404, 'Event photo not found');
 
+  await deleteObject(existing.storageKey);
   await prisma.eventPhoto.delete({ where: { id } });
   res.json({ ok: true });
 });

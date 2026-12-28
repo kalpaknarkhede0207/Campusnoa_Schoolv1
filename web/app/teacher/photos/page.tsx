@@ -27,7 +27,12 @@ interface UploadedPhoto {
   }[];
 }
 
-function compressImage(file: File): Promise<string> {
+interface CompressedImage {
+  blob: Blob;
+  previewUrl: string;
+}
+
+function compressImage(file: File): Promise<CompressedImage> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -41,7 +46,15 @@ function compressImage(file: File): Promise<string> {
         const ctx = canvas.getContext('2d');
         if (!ctx) return reject(new Error('Canvas unavailable'));
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        const previewUrl = canvas.toDataURL('image/jpeg', 0.78);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return reject(new Error('Image compression failed'));
+            resolve({ blob, previewUrl });
+          },
+          'image/jpeg',
+          0.78
+        );
       };
       img.onerror = () => reject(new Error('Invalid image file'));
       img.src = String(reader.result);
@@ -61,6 +74,7 @@ export default function TeacherEventPhotosPage() {
   const [eventDate, setEventDate] = useState(new Date().toISOString().slice(0, 10));
   const [caption, setCaption] = useState('');
   const [imageData, setImageData] = useState('');
+  const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -82,7 +96,8 @@ export default function TeacherEventPhotosPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     const compressed = await compressImage(file);
-    setImageData(compressed);
+    setImageData(compressed.previewUrl);
+    setImageBlob(compressed.blob);
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -91,6 +106,36 @@ export default function TeacherEventPhotosPage() {
     setSaving(true);
     setMsg('');
     try {
+      let storageKey: string | undefined;
+      let sizeBytes: number | undefined;
+
+      if (imageBlob) {
+        const presign = await apiFetch<
+          { mode: 'r2'; uploadUrl: string; storageKey: string; expiresIn: number } | { mode: 'inline' }
+        >('/storage/presign-upload', {
+          method: 'POST',
+          schoolId: activeSchool?.id,
+          body: JSON.stringify({
+            folder: 'events',
+            contentType: 'image/jpeg',
+            sizeBytes: imageBlob.size,
+          }),
+        });
+
+        if (presign.mode === 'r2') {
+          const putRes = await fetch(presign.uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'image/jpeg' },
+            body: imageBlob,
+          });
+          if (!putRes.ok) {
+            throw new Error(`Cloud storage upload failed (${putRes.status})`);
+          }
+          storageKey = presign.storageKey;
+          sizeBytes = imageBlob.size;
+        }
+      }
+
       await apiFetch('/teacher/event-photos', {
         method: 'POST',
         schoolId: activeSchool?.id,
@@ -98,11 +143,14 @@ export default function TeacherEventPhotosPage() {
           eventTitle,
           eventDate,
           caption: caption || undefined,
-          imageData,
+          ...(storageKey
+            ? { storageKey, sizeBytes }
+            : { imageData }),
           studentIds: selectedIds,
         }),
       });
       setImageData('');
+      setImageBlob(null);
       setCaption('');
       setSelectedIds([]);
       setMsg('Photo uploaded privately. Only the tagged student(s) parents can view this photograph.');

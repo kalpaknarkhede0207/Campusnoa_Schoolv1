@@ -96,6 +96,7 @@ const CUSTOMIZABLE_MENUS: Array<{ href: string; defaultLabel: string; section: s
   { href: '/dashboard/campus-life', defaultLabel: 'Events, Live Classes & Menu', section: 'Admin Sidebar' },
   { href: '/dashboard/operations', defaultLabel: 'Gate Pass, Certificates & Bus', section: 'Admin Sidebar' },
   { href: '/dashboard/front-office', defaultLabel: 'Visitors & Lost-Found', section: 'Admin Sidebar' },
+  { href: '/dashboard/discipline', defaultLabel: 'Behavior & House Points', section: 'Admin Sidebar' },
   { href: '/dashboard/inventory', defaultLabel: 'Store & Supplies', section: 'Admin Sidebar' },
   { href: '/dashboard/library', defaultLabel: 'Library', section: 'Admin Sidebar' },
   { href: '/dashboard/compliance', defaultLabel: 'Govt. Reports & Registers', section: 'Admin Sidebar' },
@@ -174,7 +175,8 @@ export default function TemplateStudioPage() {
     SCHOOL_ADMIN: boolean;
     TEACHER: boolean;
     PARENT: boolean;
-  }>({ SCHOOL_ADMIN: true, TEACHER: true, PARENT: true });
+    DRIVER: boolean;
+  }>({ SCHOOL_ADMIN: true, TEACHER: true, PARENT: true, DRIVER: true });
 
   // Panel D: Custom Menu Labels
   const [customMenuLabels, setCustomMenuLabels] = useState<Record<string, string>>({});
@@ -282,6 +284,7 @@ export default function TemplateStudioPage() {
       SCHOOL_ADMIN: savedAppRoles.SCHOOL_ADMIN !== false,
       TEACHER: savedAppRoles.TEACHER !== false,
       PARENT: savedAppRoles.PARENT !== false,
+      DRIVER: savedAppRoles.DRIVER !== false,
     });
     setWelcomeBannerUrl(typeof cfg.welcomeBannerUrl === 'string' ? cfg.welcomeBannerUrl : '');
     setWelcomeSubtitle(typeof cfg.welcomeSubtitle === 'string' ? cfg.welcomeSubtitle : '');
@@ -1762,11 +1765,12 @@ export default function TemplateStudioPage() {
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   Allowed App Roles (Web + Android APK + iOS Web App)
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   {([
                     { key: 'SCHOOL_ADMIN', label: 'Principal / Admin App', desc: 'Dashboard, fees, setup' },
                     { key: 'TEACHER', label: 'Teacher App', desc: 'Attendance, marks, photos' },
                     { key: 'PARENT', label: 'Parent App', desc: 'My Child, fees, private gallery' },
+                    { key: 'DRIVER', label: 'Driver GPS App', desc: 'Live bus trip & boarding' },
                   ] as const).map((r) => {
                     const active = enabledAppRoles[r.key];
                     return (
@@ -1965,7 +1969,7 @@ export default function TemplateStudioPage() {
 
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
                   <span>
-                    {Object.values(enabledAppRoles).filter(Boolean).length}/3 roles · {licensedCount} licensed · {enabledCount} active
+                    {Object.values(enabledAppRoles).filter(Boolean).length}/4 roles · {licensedCount} licensed · {enabledCount} active
                   </span>
                   {showPoweredBy && <span>Powered by CampusNoa</span>}
                 </div>

@@ -211,8 +211,9 @@ model User {
 
   staffProfile   Staff?   @relation(fields: [staffId], references: [id])
   staffId        String?  @unique
-  studentProfile Student? @relation(fields: [studentId], references: [id])
-  studentId      String?  @unique
+  studentProfile     Student? @relation(fields: [studentId], references: [id])
+  studentId          String?  @unique
+  assignedBusRouteId String?
 
   @@index([schoolId, role])
 }
@@ -1012,11 +1013,14 @@ model PtmSlot {
   date       String
   startTime  String
   endTime    String
-  studentId  String?
-  parentName String?
-  isBooked   Boolean  @default(false)
-  notes      String?
-  createdAt  DateTime @default(now())
+  studentId          String?
+  parentName         String?
+  parentPhone        String?
+  isBooked           Boolean   @default(false)
+  notes              String?
+  postMeetingRemarks String?
+  completedAt        DateTime?
+  createdAt          DateTime  @default(now())
 
   @@index([schoolId, date])
 }
@@ -1276,10 +1280,13 @@ model DisciplineRecord {
   school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   studentId   String
   date        String
+  entryType   String   @default("INCIDENT") // "MERIT" | "INCIDENT"
+  points      Int      @default(0)
   category    String
   severity    String   @default("LOW")
   description String
   actionTaken String?
+  escalated   Boolean  @default(false)
   recordedBy  String
   createdAt   DateTime @default(now())
 
@@ -1430,9 +1437,12 @@ model TransferCertificate {
   lastClassAttended String
   promotedToClass   String?
   udisePen          String?
-  apaarId           String?
-  remarks           String?
-  createdAt         DateTime @default(now())
+  apaarId            String?
+  remarks            String?
+  currentInstitution String?
+  alumniPhone        String?
+  alumniEmail        String?
+  createdAt          DateTime @default(now())
 
   @@unique([schoolId, tcNumber])
   @@index([schoolId, issueDate])
@@ -1594,7 +1604,9 @@ model EventPhoto {
   eventTitle        String
   eventDate         String
   caption           String?
-  imageData         String
+  imageData         String?
+  storageKey        String?
+  sizeBytes         Int?
   uploadedByStaffId String
   uploadedByName    String
   createdAt         DateTime        @default(now())

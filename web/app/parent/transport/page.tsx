@@ -18,14 +18,17 @@ interface TransportData {
       isOnline: boolean;
       currentLat?: number;
       currentLng?: number;
-      stops: { name: string; pickupTime: string }[];
+      speedKmH?: number;
+      lastUpdated?: string;
+      stops: { name?: string; stopName?: string; pickupTime: string }[];
     } | null;
   };
-  busBoardings: { id: string; eventType: string; stopName: string; loggedAt: string }[];
+  busBoardings: { id: string; action?: string; eventType?: string; stopName: string; loggedAt: string }[];
 }
 
 export default function ParentTransportPage() {
-  const { activeSchool, activeStudentId } = useAuth();
+  const { activeSchool, activeStudentId, isFeatureEnabled } = useAuth();
+  const showLiveMap = isFeatureEnabled('transport', 'parentLiveBusMap', true);
   const [data, setData] = useState<TransportData | null>(null);
 
   const loadData = useCallback(async () => {
@@ -39,9 +42,15 @@ export default function ParentTransportPage() {
 
   useEffect(() => {
     loadData();
+    const timer = setInterval(loadData, 15000);
+    return () => clearInterval(timer);
   }, [loadData]);
 
   const route = data?.student?.busRoute;
+  const hasCoords = typeof route?.currentLat === 'number' && typeof route?.currentLng === 'number';
+  const mapUrl = hasCoords
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${route!.currentLng! - 0.015}%2C${route!.currentLat! - 0.01}%2C${route!.currentLng! + 0.015}%2C${route!.currentLat! + 0.01}&layer=mapnik&marker=${route!.currentLat!}%2C${route!.currentLng!}`
+    : '';
 
   return (
     <div>
@@ -71,11 +80,29 @@ export default function ParentTransportPage() {
             <p className="text-slate-600 mb-4 flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-slate-400" /> Driver: {route.driverName} ({route.driverPhone})
             </p>
+            {showLiveMap && hasCoords && (
+              <div className="mb-4 rounded-lg overflow-hidden border border-slate-200">
+                <iframe
+                  title="Live Bus Location"
+                  src={mapUrl}
+                  className="w-full h-56 border-0"
+                  loading="lazy"
+                />
+                <div className="px-3 py-2 bg-slate-50 flex items-center justify-between text-[11px] text-slate-600 tabular-nums">
+                  <span>Speed: <strong>{route.speedKmH ?? 0} km/h</strong></span>
+                  <span>
+                    {route.lastUpdated
+                      ? `Updated ${new Date(route.lastUpdated).toLocaleTimeString()}`
+                      : 'Auto-refreshes every 15s'}
+                  </span>
+                </div>
+              </div>
+            )}
             {route.stops && route.stops.length > 0 && (
               <div className="border-t border-slate-200 pt-3 space-y-1.5">
                 {route.stops.map((s, idx) => (
                   <div key={idx} className="flex justify-between tabular-nums">
-                    <span className="font-medium text-slate-800">{s.name}</span>
+                    <span className="font-medium text-slate-800">{s.stopName || s.name}</span>
                     <span className="text-slate-500">{s.pickupTime}</span>
                   </div>
                 ))}
@@ -90,7 +117,7 @@ export default function ParentTransportPage() {
                 {data.busBoardings.map((b) => (
                   <div key={b.id} className="py-2 flex justify-between">
                     <span>{b.stopName}</span>
-                    <Badge variant="info">{b.eventType}</Badge>
+                    <Badge variant="info">{b.action || b.eventType}</Badge>
                   </div>
                 ))}
               </div>

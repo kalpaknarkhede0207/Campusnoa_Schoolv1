@@ -39,6 +39,7 @@ export interface SchoolTemplateConfig {
     SCHOOL_ADMIN?: boolean;
     TEACHER?: boolean;
     PARENT?: boolean;
+    DRIVER?: boolean;
   };
   welcomeBannerUrl?: string | null;
   welcomeSubtitle?: string;
@@ -102,6 +103,8 @@ export function getHomePathForRole(role?: string | null): string {
       return '/teacher';
     case 'PARENT':
       return '/parent';
+    case 'DRIVER':
+      return '/driver';
     default:
       return '/dashboard';
   }

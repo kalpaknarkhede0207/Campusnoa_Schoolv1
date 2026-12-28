@@ -23,10 +23,27 @@ interface BusRouteItem {
 }
 
 export default function TransportPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
+  const showDriverGps = isFeatureEnabled('transport', 'driverLiveGps', true);
   const [routes, setRoutes] = useState<BusRouteItem[]>([]);
   const [logs, setLogs] = useState<{ id: string; busRouteId: string; logType: string; date: string; amount: number; liters?: number; notes?: string }[]>([]);
   const [logForm, setLogForm] = useState({ busRouteId: '', logType: 'DIESEL' as 'DIESEL' | 'SERVICE', amount: 3500, liters: 38, notes: '' });
+  const [driverRouteId, setDriverRouteId] = useState<string | null>(null);
+  const [driverForm, setDriverForm] = useState({ fullName: '', phone: '', password: '' });
+  const [driverMsg, setDriverMsg] = useState('');
+
+  const handleCreateDriver = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!driverRouteId || !activeSchool?.id) return;
+    await apiFetch(`/operations/transport/${driverRouteId}/driver`, {
+      method: 'POST',
+      schoolId: activeSchool.id,
+      body: JSON.stringify(driverForm),
+    });
+    setDriverMsg(`Driver login created for ${driverForm.phone}. They can sign in with their phone number.`);
+    setDriverRouteId(null);
+    setDriverForm({ fullName: '', phone: '', password: '' });
+  };
 
   const loadData = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -94,6 +111,19 @@ export default function TransportPage() {
               <p className="flex items-center gap-1 font-mono text-blue-700">
                 <MapPin className="w-3.5 h-3.5" /> {r.currentLat.toFixed(4)}, {r.currentLng.toFixed(4)}
               </p>
+              {showDriverGps && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDriverRouteId(r.id);
+                    setDriverForm({ fullName: r.driverName, phone: r.driverPhone, password: '' });
+                    setDriverMsg('');
+                  }}
+                  className="mt-1.5 px-2.5 py-1 rounded bg-[#06285B] text-white text-[11px] font-semibold"
+                >
+                  Setup / Reset Driver Login
+                </button>
+              )}
             </div>
 
             <div className="mt-3 space-y-1">
@@ -108,6 +138,47 @@ export default function TransportPage() {
           </Card>
         ))}
       </div>
+
+      {driverMsg && (
+        <Card className="p-3 mt-4 bg-emerald-50 border-emerald-200 text-emerald-800 text-xs font-medium">
+          {driverMsg}
+        </Card>
+      )}
+
+      {driverRouteId && (
+        <Card className="p-4 mt-4 text-xs border-blue-200 bg-blue-50/40">
+          <h3 className="text-sm font-semibold text-slate-900 mb-2">Create / Reset Driver Mobile Login</h3>
+          <form onSubmit={handleCreateDriver} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input
+              required
+              placeholder="Driver Full Name"
+              value={driverForm.fullName}
+              onChange={(e) => setDriverForm({ ...driverForm, fullName: e.target.value })}
+              className="px-2.5 py-1.5 rounded border border-slate-300 bg-white"
+            />
+            <input
+              required
+              placeholder="Driver Phone Number"
+              value={driverForm.phone}
+              onChange={(e) => setDriverForm({ ...driverForm, phone: e.target.value })}
+              className="px-2.5 py-1.5 rounded border border-slate-300 bg-white"
+            />
+            <input
+              required
+              minLength={6}
+              type="password"
+              placeholder="Temporary Password (6+ chars)"
+              value={driverForm.password}
+              onChange={(e) => setDriverForm({ ...driverForm, password: e.target.value })}
+              className="px-2.5 py-1.5 rounded border border-slate-300 bg-white"
+            />
+            <div className="flex gap-2">
+              <Button type="submit" size="sm">Save Login</Button>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setDriverRouteId(null)}>Cancel</Button>
+            </div>
+          </form>
+        </Card>
+      )}
 
       <Card className="p-5 mt-5 text-xs">
         <h2 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-1.5">

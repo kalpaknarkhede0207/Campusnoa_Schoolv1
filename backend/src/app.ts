@@ -27,6 +27,8 @@ import aiRoutes from './routes/ai.routes';
 import complianceRoutes from './routes/compliance.routes';
 import mastersRoutes from './routes/masters.routes';
 import accountingRoutes from './routes/accounting.routes';
+import storageRoutes from './routes/storage.routes';
+import driverRoutes from './routes/driver.routes';
 
 export function createApp() {
   const app = express();
@@ -97,6 +99,8 @@ export function createApp() {
   app.use('/api/compliance', complianceRoutes);
   app.use('/api/masters', mastersRoutes);
   app.use('/api/accounting', accountingRoutes);
+  app.use('/api/storage', storageRoutes);
+  app.use('/api/driver', driverRoutes);
 
   app.use(errorHandler);
   return app;

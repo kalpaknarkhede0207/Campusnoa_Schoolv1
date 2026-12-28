@@ -13,6 +13,7 @@ export interface AuthPayload {
   staffId?: string | null;
   studentId?: string | null;
   siblingGroupCode?: string | null;
+  assignedBusRouteId?: string | null;
 }
 
 export interface AssignedClass {
