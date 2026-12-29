@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth';
+import { DrawerMenuButton } from '../../components/AppDrawer';
 import { apiFetch } from '../../lib/api';
 import { Avatar } from '../../components/ui';
 import { COLORS, RADIUS } from '../../theme';
@@ -105,7 +106,10 @@ export function ParentHomeScreen({
       >
         {/* Exact Figma Header */}
         <View style={styles.nav}>
-          <Text style={styles.title}>My Child</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <DrawerMenuButton />
+            <Text style={styles.title}>My Child</Text>
+          </View>
           {st ? (
             <TouchableOpacity style={styles.swPill} onPress={cycleSibling} activeOpacity={0.75}>
               <Text style={[styles.swTxt, { color: brand.primary }]}>

@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../lib/auth';
 import { COLORS } from '../theme';
+import { DrawerProvider } from '../components/AppDrawer';
+import { ModuleEntry, TEACHER_MODULES } from './moduleRegistry';
+import { ModuleListScreen } from '../screens/shared/ModuleListScreen';
 import { TeacherHomeScreen } from '../screens/teacher/TeacherHomeScreen';
 import { TeacherAttendanceScreen } from '../screens/teacher/TeacherAttendanceScreen';
 import { TeacherStudentsScreen } from '../screens/teacher/TeacherStudentsScreen';
@@ -10,8 +15,9 @@ import { TeacherPhotosScreen } from '../screens/teacher/TeacherPhotosScreen';
 import { TeacherMoreScreen } from '../screens/teacher/TeacherMoreScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-export function TeacherTabs() {
+function TeacherTabBar() {
   const { isModuleEnabled, brand } = useAuth();
 
   return (
@@ -51,5 +57,34 @@ export function TeacherTabs() {
       )}
       <Tab.Screen name="More" component={TeacherMoreScreen} />
     </Tab.Navigator>
+  );
+}
+
+export function TeacherTabs() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const navigation = useNavigation<any>();
+
+  const handleNavigateModule = useCallback(
+    (entry: ModuleEntry) => {
+      if (entry.tabName) {
+        navigation.navigate('TeacherMain', { screen: entry.tabName });
+      } else {
+        navigation.navigate('ModuleDetail', { module: entry });
+      }
+    },
+    [navigation]
+  );
+
+  return (
+    <DrawerProvider
+      modules={TEACHER_MODULES}
+      onNavigateModule={handleNavigateModule}
+      roleLabel="Teacher"
+    >
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="TeacherMain" component={TeacherTabBar} />
+        <Stack.Screen name="ModuleDetail" component={ModuleListScreen as React.ComponentType<object>} />
+      </Stack.Navigator>
+    </DrawerProvider>
   );
 }

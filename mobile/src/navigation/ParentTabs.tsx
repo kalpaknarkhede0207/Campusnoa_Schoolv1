@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../lib/auth';
 import { COLORS } from '../theme';
+import { DrawerProvider } from '../components/AppDrawer';
+import { ModuleEntry, PARENT_MODULES } from './moduleRegistry';
+import { ModuleListScreen } from '../screens/shared/ModuleListScreen';
 import { ParentHomeScreen } from '../screens/parent/ParentHomeScreen';
 import { ParentUpdatesScreen } from '../screens/parent/ParentUpdatesScreen';
 import { ParentFeesScreen } from '../screens/parent/ParentFeesScreen';
@@ -10,8 +15,9 @@ import { ParentPhotosScreen } from '../screens/parent/ParentPhotosScreen';
 import { ParentMoreScreen } from '../screens/parent/ParentMoreScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-export function ParentTabs() {
+function ParentTabBar() {
   const { isModuleEnabled, brand } = useAuth();
 
   return (
@@ -53,5 +59,34 @@ export function ParentTabs() {
       )}
       <Tab.Screen name="More" component={ParentMoreScreen} />
     </Tab.Navigator>
+  );
+}
+
+export function ParentTabs() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const navigation = useNavigation<any>();
+
+  const handleNavigateModule = useCallback(
+    (entry: ModuleEntry) => {
+      if (entry.tabName) {
+        navigation.navigate('ParentMain', { screen: entry.tabName });
+      } else {
+        navigation.navigate('ModuleDetail', { module: entry });
+      }
+    },
+    [navigation]
+  );
+
+  return (
+    <DrawerProvider
+      modules={PARENT_MODULES}
+      onNavigateModule={handleNavigateModule}
+      roleLabel="Parent"
+    >
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="ParentMain" component={ParentTabBar} />
+        <Stack.Screen name="ModuleDetail" component={ModuleListScreen as React.ComponentType<object>} />
+      </Stack.Navigator>
+    </DrawerProvider>
   );
 }

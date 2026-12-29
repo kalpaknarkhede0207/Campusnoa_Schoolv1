@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth';
+import { DrawerMenuButton } from '../../components/AppDrawer';
 import { apiFetch } from '../../lib/api';
 import { COLORS, RADIUS } from '../../theme';
 
@@ -102,7 +103,8 @@ export function PrincipalHomeScreen({
       >
         {/* Exact Figma Header */}
         <View style={styles.nav}>
-          <View style={{ flex: 1 }}>
+          <DrawerMenuButton />
+          <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={[styles.eyebrow, { color: brand.teal }]} numberOfLines={1}>
               {(activeSchool?.name || 'CAMPUSNOA PUBLIC SCHOOL').toUpperCase()}
             </Text>

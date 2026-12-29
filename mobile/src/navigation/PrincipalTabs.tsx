@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../lib/auth';
 import { COLORS } from '../theme';
+import { DrawerProvider } from '../components/AppDrawer';
+import { ModuleEntry, PRINCIPAL_MODULES } from './moduleRegistry';
+import { ModuleListScreen } from '../screens/shared/ModuleListScreen';
 import { PrincipalHomeScreen } from '../screens/principal/PrincipalHomeScreen';
 import { PrincipalStudentsScreen } from '../screens/principal/PrincipalStudentsScreen';
 import { PrincipalAttendanceScreen } from '../screens/principal/PrincipalAttendanceScreen';
@@ -10,8 +15,9 @@ import { PrincipalFeesScreen } from '../screens/principal/PrincipalFeesScreen';
 import { PrincipalMoreScreen } from '../screens/principal/PrincipalMoreScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-export function PrincipalTabs() {
+function PrincipalTabBar() {
   const { isModuleEnabled, brand } = useAuth();
 
   return (
@@ -54,4 +60,37 @@ export function PrincipalTabs() {
       <Tab.Screen name="More" component={PrincipalMoreScreen} />
     </Tab.Navigator>
   );
+}
+
+function PrincipalDrawerHost() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const navigation = useNavigation<any>();
+
+  const handleNavigateModule = useCallback(
+    (entry: ModuleEntry) => {
+      if (entry.tabName) {
+        navigation.navigate('PrincipalMain', { screen: entry.tabName });
+      } else {
+        navigation.navigate('ModuleDetail', { module: entry });
+      }
+    },
+    [navigation]
+  );
+
+  return (
+    <DrawerProvider
+      modules={PRINCIPAL_MODULES}
+      onNavigateModule={handleNavigateModule}
+      roleLabel="Principal / Admin"
+    >
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="PrincipalMain" component={PrincipalTabBar} />
+        <Stack.Screen name="ModuleDetail" component={ModuleListScreen as React.ComponentType<object>} />
+      </Stack.Navigator>
+    </DrawerProvider>
+  );
+}
+
+export function PrincipalTabs() {
+  return <PrincipalDrawerHost />;
 }

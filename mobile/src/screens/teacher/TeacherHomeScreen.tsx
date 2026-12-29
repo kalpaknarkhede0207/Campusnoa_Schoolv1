@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth';
+import { DrawerMenuButton } from '../../components/AppDrawer';
 import { apiFetch } from '../../lib/api';
 import { Avatar, Card } from '../../components/ui';
 import { COLORS, RADIUS } from '../../theme';
@@ -59,7 +60,8 @@ export function TeacherHomeScreen({
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View style={styles.header}>
-          <View style={{ flex: 1 }}>
+          <DrawerMenuButton />
+          <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={[styles.eyebrow, { color: brand.teal }]}>MY CLASSES</Text>
             <Text style={styles.title} numberOfLines={1}>
               {data?.staff?.name || 'Teacher Home'}
