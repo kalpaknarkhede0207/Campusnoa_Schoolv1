@@ -176,7 +176,7 @@ export default function DashboardOverviewPage() {
           </p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {activeSchool?.name || 'Today’s School Summary'}
               </h2>
               <p className="text-xs sm:text-sm text-sky-100/90 mt-1">

@@ -12,7 +12,9 @@ interface ParentAttData {
 }
 
 export default function ParentAttendancePage() {
-  const { activeSchool, activeStudentId } = useAuth();
+  const { activeSchool, activeStudentId, isFeatureEnabled } = useAuth();
+  const showRfid = isFeatureEnabled('attendance', 'tab_att_rfid', true);
+  const showDailyActivity = isFeatureEnabled('attendance', 'tab_att_daily_activity', true);
   const [data, setData] = useState<ParentAttData | null>(null);
 
   const loadData = useCallback(async () => {
@@ -28,16 +30,22 @@ export default function ParentAttendancePage() {
     loadData();
   }, [loadData]);
 
+  const cardCols = 1 + (showRfid ? 1 : 0) + (showDailyActivity ? 1 : 0);
+
   return (
     <div>
       <PageHeader
         title="Attendance & Daily Updates"
-        description="Monthly attendance calendar, RFID gate timings, nails/uniform checks, and tiffin completion."
+        description={
+          showRfid || showDailyActivity
+            ? 'Monthly attendance calendar, campus updates, and daily care notes.'
+            : 'Monthly attendance calendar and daily attendance register.'
+        }
       />
 
       {data && <AttendanceCalendarGrid attendances={data.attendances} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className={`grid grid-cols-1 gap-5 ${cardCols === 3 ? 'lg:grid-cols-3' : cardCols === 2 ? 'lg:grid-cols-2' : ''}`}>
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Attendance Register</h2>
           <div className="divide-y divide-slate-100 text-xs tabular-nums">
@@ -52,37 +60,47 @@ export default function ParentAttendancePage() {
           </div>
         </Card>
 
-        <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">RFID Campus Logs</h2>
-          <div className="divide-y divide-slate-100 text-xs tabular-nums">
-            {data?.rfidLogs.map((r) => (
-              <div key={r.id} className="py-2 flex justify-between">
-                <div>
-                  <p className="font-medium text-slate-900 font-mono">{r.rfidCardNo}</p>
-                  <p className="text-[11px] text-slate-500">
-                    {r.date} • In {r.inTime}{r.outTime ? ` / Out ${r.outTime}` : ''}
-                  </p>
+        {showRfid && (
+          <Card className="p-5">
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">RFID Campus Logs</h2>
+            <div className="divide-y divide-slate-100 text-xs tabular-nums">
+              {data?.rfidLogs.map((r) => (
+                <div key={r.id} className="py-2 flex justify-between">
+                  <div>
+                    <p className="font-medium text-slate-900 font-mono">{r.rfidCardNo}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {r.date} • In {r.inTime}{r.outTime ? ` / Out ${r.outTime}` : ''}
+                    </p>
+                  </div>
+                  <Badge variant="info">{r.status}</Badge>
                 </div>
-                <Badge variant="info">{r.status}</Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
+              ))}
+              {!data?.rfidLogs.length && (
+                <p className="py-2 text-slate-500">No RFID logs recorded yet.</p>
+              )}
+            </div>
+          </Card>
+        )}
 
-        <Card className="p-5">
-          <h2 className="text-sm font-semibold text-slate-900 mb-3">Daily Care Notes</h2>
-          <div className="divide-y divide-slate-100 text-xs tabular-nums">
-            {data?.dailyActivities.map((d) => (
-              <div key={d.id} className="py-2">
-                <div className="flex justify-between">
-                  <span className="font-medium text-slate-900">{d.activityType}</span>
-                  <Badge variant="success">{d.activityPoint}</Badge>
+        {showDailyActivity && (
+          <Card className="p-5">
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">Daily Care Notes</h2>
+            <div className="divide-y divide-slate-100 text-xs tabular-nums">
+              {data?.dailyActivities.map((d) => (
+                <div key={d.id} className="py-2">
+                  <div className="flex justify-between">
+                    <span className="font-medium text-slate-900">{d.activityType}</span>
+                    <Badge variant="success">{d.activityPoint}</Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{d.date}{d.remark ? ` • ${d.remark}` : ''}</p>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">{d.date}{d.remark ? ` • ${d.remark}` : ''}</p>
-              </div>
-            ))}
-          </div>
-        </Card>
+              ))}
+              {!data?.dailyActivities.length && (
+                <p className="py-2 text-slate-500">No daily care notes yet.</p>
+              )}
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );

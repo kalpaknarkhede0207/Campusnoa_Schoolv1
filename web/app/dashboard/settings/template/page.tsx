@@ -167,6 +167,9 @@ export default function TemplateStudioPage() {
   // Panel C: Modules & Role Access
   const [enabledModules, setEnabledModules] = useState<Record<string, boolean>>({});
   const [allowPrincipalAttendanceMarking, setAllowPrincipalAttendanceMarking] = useState(false);
+  const [checkInWindowEnabled, setCheckInWindowEnabled] = useState(false);
+  const [checkInStartTime, setCheckInStartTime] = useState('07:30');
+  const [checkInEndTime, setCheckInEndTime] = useState('09:30');
 
   // Panel F: Vendor Plan & Licensing (SUPER_ADMIN only)
   const [planName, setPlanName] = useState('Full Campus ERP');
@@ -298,6 +301,10 @@ export default function TemplateStudioPage() {
     setFooterNote(typeof cfg.footerNote === 'string' && cfg.footerNote ? cfg.footerNote : 'Thank you for trusting our institution.');
     setShowPoweredBy(cfg.showPoweredBy !== false);
     setAllowPrincipalAttendanceMarking(cfg.allowPrincipalAttendanceMarking === true);
+    const savedWin = cfg.staffCheckInWindow;
+    setCheckInWindowEnabled(savedWin?.enabled === true);
+    setCheckInStartTime(typeof savedWin?.startTime === 'string' && savedWin.startTime ? savedWin.startTime : '07:30');
+    setCheckInEndTime(typeof savedWin?.endTime === 'string' && savedWin.endTime ? savedWin.endTime : '09:30');
     setUpiId(typeof cfg.upiId === 'string' ? cfg.upiId : '');
     setUpiPayeeName(typeof cfg.upiPayeeName === 'string' ? cfg.upiPayeeName : '');
     setEnabledSubFeatures(
@@ -524,6 +531,11 @@ export default function TemplateStudioPage() {
             footerNote: footerNote.trim(),
             showPoweredBy,
             allowPrincipalAttendanceMarking,
+            staffCheckInWindow: {
+              enabled: checkInWindowEnabled,
+              startTime: checkInStartTime || '07:30',
+              endTime: checkInEndTime || '09:30',
+            },
             upiId: upiId.trim(),
             upiPayeeName: upiPayeeName.trim(),
             enabledSubFeatures,
@@ -1346,6 +1358,52 @@ export default function TemplateStudioPage() {
                       <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
                     )}
                   </button>
+
+                  <div className="mt-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">
+                          Staff Self GPS Check-In Time Window (IST)
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Control the daily school hours when Teachers can tap <strong>Self GPS Check-in</strong>. Outside this window, check-in closes automatically.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCheckInWindowEnabled((v) => !v)}
+                        aria-label="Toggle staff check-in time window"
+                      >
+                        {checkInWindowEnabled ? (
+                          <ToggleRight className="w-6 h-6 text-[#00735F]" />
+                        ) : (
+                          <ToggleLeft className="w-6 h-6 text-slate-400" />
+                        )}
+                      </button>
+                    </div>
+                    {checkInWindowEnabled && (
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <label className="text-[11px] font-medium text-slate-700">
+                          Window Opens (IST)
+                          <input
+                            type="time"
+                            value={checkInStartTime}
+                            onChange={(e) => setCheckInStartTime(e.target.value)}
+                            className="mt-1 w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                          />
+                        </label>
+                        <label className="text-[11px] font-medium text-slate-700">
+                          Window Closes (IST)
+                          <input
+                            type="time"
+                            value={checkInEndTime}
+                            onChange={(e) => setCheckInEndTime(e.target.value)}
+                            className="mt-1 w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                          />
+                        </label>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </Card>
             </>

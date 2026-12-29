@@ -8,10 +8,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const DISMISS_KEY = 'campusnoa_install_dismissed_v1';
+
 export function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIosSafari, setIsIosSafari] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(true);
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
@@ -24,6 +26,16 @@ export function InstallAppBanner() {
       setInstalled(true);
       return;
     }
+
+    try {
+      if (window.localStorage.getItem(DISMISS_KEY) === '1') {
+        setDismissed(true);
+        return;
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    setDismissed(false);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -43,11 +55,27 @@ export function InstallAppBanner() {
 
   if (installed || dismissed || (!deferredPrompt && !isIosSafari)) return null;
 
+  const handleDismiss = () => {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(DISMISS_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
+
   const handleInstall = async () => {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
     const res = await deferredPrompt.userChoice;
-    if (res.outcome === 'accepted') setInstalled(true);
+    if (res.outcome === 'accepted') {
+      setInstalled(true);
+      try {
+        window.localStorage.setItem(DISMISS_KEY, '1');
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
     setDeferredPrompt(null);
   };
 
@@ -86,7 +114,7 @@ export function InstallAppBanner() {
         <button
           type="button"
           aria-label="Dismiss install banner"
-          onClick={() => setDismissed(true)}
+          onClick={handleDismiss}
           className="p-1 rounded-full text-slate-500 hover:bg-white/70"
         >
           <X className="w-3.5 h-3.5" />

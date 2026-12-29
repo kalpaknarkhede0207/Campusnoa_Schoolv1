@@ -181,6 +181,29 @@ router.post('/attendance/check-in', async (req: AuthenticatedRequest, res) => {
   const school = await prisma.school.findUnique({ where: { id: schoolId } });
   if (!school) throw new HttpError(404, 'School not found');
 
+  // Enforce Template Studio Staff Self GPS Check-In Time Window (IST)
+  const cfg =
+    school.templateConfig && typeof school.templateConfig === 'object'
+      ? (school.templateConfig as Record<string, unknown>)
+      : {};
+  const win = cfg.staffCheckInWindow as
+    | { enabled?: boolean; startTime?: string; endTime?: string }
+    | undefined;
+  if (win?.enabled && win.startTime && win.endTime) {
+    const istHHMM = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    if (istHHMM < win.startTime || istHHMM > win.endTime) {
+      throw new HttpError(
+        403,
+        `Self GPS check-in is only open between ${win.startTime} and ${win.endTime} IST (current time: ${istHHMM} IST).`
+      );
+    }
+  }
+
   const today = data.date || new Date().toISOString().slice(0, 10);
   const nowTime = data.inTime || new Date().toTimeString().slice(0, 8);
 

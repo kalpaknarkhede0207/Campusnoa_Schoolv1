@@ -41,6 +41,11 @@ export interface SchoolTemplateConfig {
     PARENT?: boolean;
     DRIVER?: boolean;
   };
+  staffCheckInWindow?: {
+    enabled?: boolean;
+    startTime?: string;
+    endTime?: string;
+  };
   welcomeBannerUrl?: string | null;
   welcomeSubtitle?: string;
   customMenuLabels?: Record<string, string>;

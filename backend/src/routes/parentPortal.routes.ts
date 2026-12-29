@@ -11,6 +11,7 @@ import {
 } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
 import { requirePortalModule } from '../middleware/moduleAccess';
+import { isSubFeatureEnabledFromConfig, requireSubFeature } from '../middleware/subFeatureAccess';
 import { resolveReadUrl } from '../services/storage.service';
 
 const router = Router();
@@ -52,6 +53,18 @@ router.get('/overview', resolveStudentScope, async (req: AuthenticatedRequest, r
   });
   if (!student) throw new HttpError(404, 'Student not found');
 
+  const schoolRow = await prisma.school.findUnique({
+    where: { id: schoolId },
+    select: { templateConfig: true },
+  });
+  const rfidEnabled = isSubFeatureEnabledFromConfig(schoolRow?.templateConfig, 'attendance', 'tab_att_rfid', true);
+  const dailyActivityEnabled = isSubFeatureEnabledFromConfig(
+    schoolRow?.templateConfig,
+    'attendance',
+    'tab_att_daily_activity',
+    true
+  );
+
   const [
     attendances,
     dailyActivities,
@@ -73,8 +86,12 @@ router.get('/overview', resolveStudentScope, async (req: AuthenticatedRequest, r
     calendar,
   ] = await Promise.all([
     prisma.studentAttendance.findMany({ where: { schoolId, studentId }, orderBy: { date: 'desc' }, take: 30 }),
-    prisma.dailyActivityLog.findMany({ where: { schoolId, studentId }, orderBy: { date: 'desc' }, take: 15 }),
-    prisma.rfidAttendanceLog.findMany({ where: { schoolId, studentId }, orderBy: { date: 'desc' }, take: 15 }),
+    dailyActivityEnabled
+      ? prisma.dailyActivityLog.findMany({ where: { schoolId, studentId }, orderBy: { date: 'desc' }, take: 15 })
+      : Promise.resolve([]),
+    rfidEnabled
+      ? prisma.rfidAttendanceLog.findMany({ where: { schoolId, studentId }, orderBy: { date: 'desc' }, take: 15 })
+      : Promise.resolve([]),
     prisma.feeStructure.findMany({ where: { schoolId, className: student.className } }),
     prisma.feePayment.findMany({ where: { schoolId, studentId }, orderBy: { createdAt: 'desc' } }),
     prisma.homework.findMany({ where: { schoolId, className: student.className, section: student.section }, orderBy: { createdAt: 'desc' }, take: 10 }),
@@ -404,7 +421,7 @@ router.get('/photos', resolveStudentScope, requirePortalModule('eventPhotos'), a
   res.json({ photos: resolvedPhotos });
 });
 
-router.get('/discipline', resolveStudentScope, async (req: AuthenticatedRequest, res) => {
+router.get('/discipline', resolveStudentScope, requireSubFeature('discipline', 'parentDisciplineView', true), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
   const studentId = req.targetStudentId!;
   const records = await prisma.disciplineRecord.findMany({

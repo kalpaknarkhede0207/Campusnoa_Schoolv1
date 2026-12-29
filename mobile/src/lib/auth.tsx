@@ -19,6 +19,13 @@ export interface SchoolTemplateConfig {
     SCHOOL_ADMIN?: boolean;
     TEACHER?: boolean;
     PARENT?: boolean;
+    DRIVER?: boolean;
+  };
+  enabledSubFeatures?: Record<string, Record<string, boolean>>;
+  staffCheckInWindow?: {
+    enabled?: boolean;
+    startTime?: string;
+    endTime?: string;
   };
   welcomeBannerUrl?: string | null;
   welcomeSubtitle?: string;
@@ -73,6 +80,7 @@ interface AuthContextValue {
   selectStudent: (studentId: string) => Promise<void>;
   refreshSchool: () => Promise<void>;
   isModuleEnabled: (moduleKey?: string, role?: string) => boolean;
+  isFeatureEnabled: (moduleKey: string, featureKey: string, defaultValue?: boolean) => boolean;
   getLabel: (key: string, fallback: string) => string;
 }
 
@@ -193,6 +201,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [activeSchool]
   );
 
+  const isFeatureEnabled = useCallback(
+    (moduleKey: string, featureKey: string, defaultValue = true) => {
+      if (!isModuleEnabled(moduleKey)) return false;
+      const subMap = activeSchool?.templateConfig?.enabledSubFeatures;
+      const val = subMap?.[moduleKey]?.[featureKey];
+      if (typeof val === 'boolean') return val;
+      return defaultValue;
+    },
+    [activeSchool, isModuleEnabled]
+  );
+
   const getLabel = useCallback(
     (key: string, fallback: string) => {
       const cfg = activeSchool?.templateConfig;
@@ -221,6 +240,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         selectStudent,
         refreshSchool,
         isModuleEnabled,
+        isFeatureEnabled,
         getLabel,
       }}
     >

@@ -34,6 +34,21 @@ export default function TeacherHomePage() {
   const [preview, setPreview] = useState<QuickCommandPreview | null>(null);
   const [cmdMsg, setCmdMsg] = useState('');
   const [checkingIn, setCheckingIn] = useState(false);
+  const [checkInError, setCheckInError] = useState('');
+
+  const checkInWin = (activeSchool?.templateConfig as { staffCheckInWindow?: { enabled?: boolean; startTime?: string; endTime?: string } } | undefined)?.staffCheckInWindow;
+  const nowIstHHMM = new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const isCheckInClosedByTime = Boolean(
+    checkInWin?.enabled &&
+      checkInWin.startTime &&
+      checkInWin.endTime &&
+      (nowIstHHMM < checkInWin.startTime || nowIstHHMM > checkInWin.endTime)
+  );
 
   const loadData = useCallback(async () => {
     if (!activeSchool?.id) return;
@@ -48,6 +63,7 @@ export default function TeacherHomePage() {
   const handleSelfCheckIn = async () => {
     if (!activeSchool?.id || !data?.staff?.id) return;
     setCheckingIn(true);
+    setCheckInError('');
     try {
       const lat = activeSchool.geoFenceLat ?? 23.2599;
       const lng = activeSchool.geoFenceLng ?? 77.4126;
@@ -61,6 +77,8 @@ export default function TeacherHomePage() {
         }),
       });
       await loadData();
+    } catch (err) {
+      setCheckInError(err instanceof Error ? err.message : 'Check-in failed');
     } finally {
       setCheckingIn(false);
     }
@@ -145,14 +163,29 @@ export default function TeacherHomePage() {
             : 'Loading schedule...'
         }
         actions={
-          <Button onClick={handleSelfCheckIn} disabled={checkingIn || Boolean(data?.selfAttendance)}>
-            <MapPin className="w-3.5 h-3.5" />
-            {data?.selfAttendance
-              ? `Checked In (${data.selfAttendance.inTime})`
-              : checkingIn
-                ? 'Checking In...'
-                : 'Self GPS Check-in'}
-          </Button>
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              onClick={handleSelfCheckIn}
+              disabled={checkingIn || Boolean(data?.selfAttendance) || isCheckInClosedByTime}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              {data?.selfAttendance
+                ? `Checked In (${data.selfAttendance.inTime})`
+                : isCheckInClosedByTime
+                  ? `Check-in Closed (${checkInWin?.startTime}–${checkInWin?.endTime} IST)`
+                  : checkingIn
+                    ? 'Checking In...'
+                    : 'Self GPS Check-in'}
+            </Button>
+            {checkInWin?.enabled && !data?.selfAttendance && (
+              <span className="text-[11px] text-[#52627A]">
+                Allowed window: {checkInWin.startTime} – {checkInWin.endTime} IST
+              </span>
+            )}
+            {checkInError && (
+              <span className="text-[11px] font-medium text-rose-700">{checkInError}</span>
+            )}
+          </div>
         }
       />
 
