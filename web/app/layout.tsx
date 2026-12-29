@@ -1,9 +1,24 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, Montserrat } from 'next/font/google';
 import { AuthProvider } from '@/lib/auth-context';
 import './globals.css';
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
 export const viewport: Viewport = {
-  themeColor: '#06285B',
+  themeColor: '#0B2545',
   viewportFit: 'cover',
 };
 
@@ -29,8 +44,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
+      <body className="font-sans antialiased bg-[#F2F6F9] text-[#0B2545]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { getHomePathForRole, useAuth } from '@/lib/auth-context';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
+import { OfflineBanner } from '@/components/ui/ScreenState';
 import { JobStatusBar } from './JobStatusBar';
 
 type NavItem = {
@@ -246,6 +247,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 p-3.5 sm:p-6 pb-24 lg:pb-6 max-w-[1400px] w-full mx-auto">
+          <OfflineBanner />
           {children}
         </main>
       </div>

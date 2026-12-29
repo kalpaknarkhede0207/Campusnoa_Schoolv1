@@ -116,7 +116,7 @@ export default function LoginPage() {
       </section>
 
       {/* RIGHT PANEL — Clean Sign-In Form */}
-      <section className="lg:col-span-5 flex flex-col justify-between bg-[#F4F7FA] px-5 sm:px-8 py-8 lg:px-10">
+      <section className="lg:col-span-5 flex flex-col justify-between bg-[#F2F6F9] px-5 sm:px-8 py-8 lg:px-10">
         {/* Compact mobile campus header */}
         <div className="lg:hidden mb-6 rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
           <div className="relative h-32 w-full">
@@ -138,14 +138,14 @@ export default function LoginPage() {
         </div>
 
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-full max-w-[440px] bg-white border border-slate-200 rounded-2xl p-7 sm:p-8 shadow-sm border-t-4 border-t-[#009B72]">
+          <div className="w-full max-w-[440px] bg-white border border-slate-200 rounded-[14px] p-7 sm:p-8 shadow-sm border-t-4 border-t-[#00735F]">
             <InstallAppBanner />
             <div className="space-y-1">
-              <h2 className="text-2xl font-extrabold text-[#06285B] tracking-tight">
+              <h2 className="text-2xl font-bold text-[#0B2545] tracking-tight">
                 Welcome back
               </h2>
-              <p className="text-xs text-slate-500">
-                Sign in with your school email, Roll No., or Staff ID.
+              <p className="text-xs text-[#52627A]">
+                Sign in with your mobile number, school email, or Staff ID. Your role is detected automatically.
               </p>
             </div>
 
