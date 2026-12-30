@@ -86,9 +86,12 @@ function formatTimer(secs: number) {
 }
 
 export default function ParentFeesPage() {
-  const { activeSchool, activeStudentId, getLabel, isFeatureEnabled } = useAuth();
+  const { activeSchool, activeStudentId, getLabel, isRoleFeatureEnabled } = useAuth();
   const idLabel = getLabel('scholarNoLabel', 'Roll No.');
-  const upiEnabled = isFeatureEnabled('fees', 'upiQrPayments', true);
+  const upiEnabled = isRoleFeatureEnabled('PARENT', 'fees', 'upiQrPayments', {
+    schoolModuleKey: 'fees',
+    schoolFeatureKey: 'upiQrPayments',
+  });
   const [data, setData] = useState<ParentFeesData | null>(null);
   const [installment, setInstallment] = useState('Term 2 Fee');
   const [amount, setAmount] = useState(5500);

@@ -27,8 +27,11 @@ interface TransportData {
 }
 
 export default function ParentTransportPage() {
-  const { activeSchool, activeStudentId, isFeatureEnabled } = useAuth();
-  const showLiveMap = isFeatureEnabled('transport', 'parentLiveBusMap', true);
+  const { activeSchool, activeStudentId, isRoleFeatureEnabled } = useAuth();
+  const showLiveMap = isRoleFeatureEnabled('PARENT', 'transport', 'busLiveGps', {
+    schoolModuleKey: 'transport',
+    schoolFeatureKey: 'parentLiveBusMap',
+  });
   const [data, setData] = useState<TransportData | null>(null);
 
   const loadData = useCallback(async () => {

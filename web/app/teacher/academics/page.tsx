@@ -53,7 +53,19 @@ interface GeneratedQuiz {
 }
 
 export default function TeacherAcademicsPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isRoleFeatureEnabled } = useAuth();
+  const showHw = isRoleFeatureEnabled('TEACHER', 'academics', 'assignHomework', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_homework',
+  });
+  const showPlans = isRoleFeatureEnabled('TEACHER', 'academics', 'lessonPlans', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_lesson_plans',
+  });
+  const showNotes = isRoleFeatureEnabled('TEACHER', 'academics', 'chapterNotes', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_notes',
+  });
   const [staffId, setStaffId] = useState('');
   const [classes, setClasses] = useState<{ className: string; section: string }[]>([]);
   const [homework, setHomework] = useState<HomeworkItem[]>([]);
@@ -255,10 +267,12 @@ export default function TeacherAcademicsPage() {
 
       <div className="flex flex-wrap gap-1.5 mb-5 border-b border-slate-200 pb-2">
         {[
-          { key: 'hw', label: 'Homework, Classwork & Quiz' },
-          { key: 'plans', label: 'Lesson Plans & Teacher Diary' },
-          { key: 'notes', label: 'Chapter Notes' },
-        ].map((t) => (
+          { key: 'hw', label: 'Homework, Classwork & Quiz', visible: showHw },
+          { key: 'plans', label: 'Lesson Plans & Teacher Diary', visible: showPlans },
+          { key: 'notes', label: 'Chapter Notes', visible: showNotes },
+        ]
+          .filter((t) => t.visible)
+          .map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key as typeof tab)}

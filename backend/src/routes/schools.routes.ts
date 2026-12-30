@@ -7,6 +7,7 @@ import {
   COLOR_PRESETS,
   MODULE_CATALOG,
   PORTAL_MODULES,
+  ROLE_SUB_FEATURE_CATALOG,
   SUB_FEATURE_CATALOG,
   TEMPLATE_PRESETS,
   defaultRoleModuleAccess,
@@ -25,6 +26,7 @@ router.get('/presets', (_req, res) => {
     colorPresets: COLOR_PRESETS,
     moduleCatalog: MODULE_CATALOG,
     subFeatureCatalog: SUB_FEATURE_CATALOG,
+    roleSubFeatureCatalog: ROLE_SUB_FEATURE_CATALOG,
     portalModules: PORTAL_MODULES,
     defaultRoleModuleAccess: defaultRoleModuleAccess(),
   });

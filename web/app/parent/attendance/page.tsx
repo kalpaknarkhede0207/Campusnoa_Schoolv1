@@ -12,9 +12,15 @@ interface ParentAttData {
 }
 
 export default function ParentAttendancePage() {
-  const { activeSchool, activeStudentId, isFeatureEnabled } = useAuth();
-  const showRfid = isFeatureEnabled('attendance', 'tab_att_rfid', true);
-  const showDailyActivity = isFeatureEnabled('attendance', 'tab_att_daily_activity', true);
+  const { activeSchool, activeStudentId, isRoleFeatureEnabled } = useAuth();
+  const showRfid = isRoleFeatureEnabled('PARENT', 'attendance', 'rfidLogs', {
+    schoolModuleKey: 'attendance',
+    schoolFeatureKey: 'tab_att_rfid',
+  });
+  const showDailyActivity = isRoleFeatureEnabled('PARENT', 'attendance', 'dailyActivity', {
+    schoolModuleKey: 'attendance',
+    schoolFeatureKey: 'tab_att_daily_activity',
+  });
   const [data, setData] = useState<ParentAttData | null>(null);
 
   const loadData = useCallback(async () => {

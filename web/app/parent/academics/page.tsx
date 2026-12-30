@@ -18,7 +18,15 @@ interface ParentAcademics {
 }
 
 export default function ParentAcademicsPage() {
-  const { activeSchool, activeStudentId } = useAuth();
+  const { activeSchool, activeStudentId, isRoleFeatureEnabled } = useAuth();
+  const showHomework = isRoleFeatureEnabled('PARENT', 'academics', 'homework', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_homework',
+  });
+  const showProgressCards = isRoleFeatureEnabled('PARENT', 'academics', 'progressCards', {
+    schoolModuleKey: 'exams',
+    schoolFeatureKey: 'tab_exams_progress_cards',
+  });
   const [data, setData] = useState<ParentAcademics | null>(null);
 
   const loadData = useCallback(async () => {
@@ -42,6 +50,7 @@ export default function ParentAcademicsPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+        {showHomework && (
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Assigned Homework</h2>
           <div className="divide-y divide-slate-100">
@@ -61,7 +70,9 @@ export default function ParentAcademicsPage() {
             )}
           </div>
         </Card>
+        )}
 
+        {showProgressCards && (
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Progress Cards</h2>
           {data?.progressCards.length ? (
@@ -95,6 +106,7 @@ export default function ParentAcademicsPage() {
             <p className="text-slate-500">No progress cards published yet.</p>
           )}
         </Card>
+        )}
       </div>
     </div>
   );

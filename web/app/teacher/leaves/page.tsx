@@ -56,9 +56,15 @@ interface MyBalance {
 }
 
 export default function TeacherLeavesAndPtmPage() {
-  const { activeSchool, isFeatureEnabled } = useAuth();
-  const showPtmWa = isFeatureEnabled('campusLife', 'ptmWhatsappReminder', true);
-  const showPtmRemarks = isFeatureEnabled('campusLife', 'ptmPostMeetingRemarks', true);
+  const { activeSchool, isRoleFeatureEnabled } = useAuth();
+  const showPtmWa = isRoleFeatureEnabled('TEACHER', 'staff', 'ptmWhatsapp', {
+    schoolModuleKey: 'campusLife',
+    schoolFeatureKey: 'ptmWhatsappReminder',
+  });
+  const showPtmRemarks = isRoleFeatureEnabled('TEACHER', 'staff', 'ptmSlots', {
+    schoolModuleKey: 'campusLife',
+    schoolFeatureKey: 'ptmPostMeetingRemarks',
+  });
   const [studentLeaves, setStudentLeaves] = useState<StudentLeave[]>([]);
   const [myLeaves, setMyLeaves] = useState<StaffLeave[]>([]);
   const [slots, setSlots] = useState<PtmSlot[]>([]);

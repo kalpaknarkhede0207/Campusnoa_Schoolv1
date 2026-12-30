@@ -233,6 +233,8 @@ export interface SubFeatureItem {
   defaultEnabled: boolean;
   kind?: 'tab' | 'policy';
   href?: string;
+  schoolModuleKey?: string;
+  schoolFeatureKey?: string;
 }
 
 export const SUB_FEATURE_CATALOG: Record<string, SubFeatureItem[]> = {
@@ -324,4 +326,78 @@ export const SUB_FEATURE_CATALOG: Record<string, SubFeatureItem[]> = {
     { key: 'threeStrikeEscalation', label: '3-Strike Auto-Escalation', description: 'Auto-flag Principal when a student reaches 3+ incidents.', defaultEnabled: true, kind: 'policy' },
     { key: 'parentDisciplineView', label: 'Parent Behavior View', description: 'Allow parents to view merits & incidents.', defaultEnabled: true, kind: 'policy' },
   ],
+};
+
+export const ROLE_SUB_FEATURE_CATALOG: Record<'TEACHER' | 'PARENT', Record<string, SubFeatureItem[]>> = {
+  TEACHER: {
+    attendance: [
+      { key: 'rollRegister', label: 'Roll Call Register', description: 'Mark daily Present / Absent / Late for assigned classes.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_register' },
+      { key: 'rfidLogs', label: 'RFID Gate View', description: 'View student RFID swipe logs inside Attendance & Care.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_rfid' },
+      { key: 'dailyActivity', label: 'Daily Activity & Hygiene', description: 'Log tiffin, nails, water & uniform checks.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_daily_activity' },
+      { key: 'staffSelfCheckIn', label: 'Staff Self GPS Check-in', description: 'Show GPS self check-in button on Teacher Home.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'staff', schoolFeatureKey: 'tab_staff_attendance' },
+    ],
+    academics: [
+      { key: 'assignHomework', label: 'Assign Homework', description: 'Post daily homework for assigned classes.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_homework' },
+      { key: 'homeworkAttachments', label: 'Homework PDF & Image Uploads', description: 'Allow teachers to attach PDFs & photos to homework.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_homework' },
+      { key: 'classworkLog', label: 'Classwork Log', description: 'Record daily topics taught and classroom activities.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_classwork' },
+      { key: 'lessonPlans', label: 'Lesson Plans', description: 'Create and track weekly/monthly lesson plans.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_lesson_plans' },
+      { key: 'chapterNotes', label: 'Chapter Notes', description: 'Publish study notes & worksheets for students.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_notes' },
+      { key: 'aiQuizGenerator', label: 'AI Quiz Generator', description: 'Generate instant MCQ practice quizzes from a topic.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'exams', schoolFeatureKey: 'tab_exams_online' },
+      { key: 'timetableBuilder', label: 'Class Timetable Builder', description: 'Allow teachers to create/edit their class timetable.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'exams', schoolFeatureKey: 'tab_exams_timetable' },
+    ],
+    exams: [
+      { key: 'marksEntry', label: 'Marks Entry', description: 'Enter student exam marks by class & subject.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'exams', schoolFeatureKey: 'tab_exams_broadsheet' },
+      { key: 'nepHpc', label: 'NEP Holistic Progress Card', description: 'Evaluate 360° skills & holistic remarks.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'exams', schoolFeatureKey: 'tab_exams_hpc' },
+    ],
+    staff: [
+      { key: 'leaveRequest', label: 'Apply Staff Leave', description: 'Allow teachers to submit leave requests.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'staff', schoolFeatureKey: 'tab_staff_leaves' },
+      { key: 'ptmSlots', label: 'PTM Slots & Remarks', description: 'View booked PTM meetings and save remarks.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'campusLife', schoolFeatureKey: 'tab_cl_events' },
+      { key: 'ptmWhatsapp', label: 'PTM WhatsApp Reminders', description: 'Show one-tap WhatsApp reminder button on PTM slots.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'campusLife', schoolFeatureKey: 'ptmWhatsappReminder' },
+    ],
+    eventPhotos: [
+      { key: 'uploadEventPhotos', label: 'Upload Event Photos', description: 'Upload private tagged photos for parents.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'campusLife', schoolFeatureKey: 'tab_cl_gallery' },
+    ],
+    communication: [
+      { key: 'circulars', label: 'Circulars & Notices', description: 'View and publish class circulars.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'communication', schoolFeatureKey: 'tab_comm_circulars' },
+      { key: 'parentChat', label: 'Parent Messages / Inbox', description: 'Send and read messages with parents.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'communication', schoolFeatureKey: 'tab_comm_inbox' },
+    ],
+  },
+  PARENT: {
+    attendance: [
+      { key: 'attendanceCalendar', label: 'Attendance Calendar', description: 'Monthly attendance summary & day-wise status.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_register' },
+      { key: 'rfidLogs', label: 'RFID Gate Swipes', description: 'Show child gate check-in / check-out swipe times.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_rfid' },
+      { key: 'dailyActivity', label: 'Daily Activity & Hygiene', description: 'Show tiffin, nails, water & uniform reports.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'attendance', schoolFeatureKey: 'tab_att_daily_activity' },
+    ],
+    academics: [
+      { key: 'homework', label: 'Assigned Homework', description: 'View daily class homework & due dates.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_homework' },
+      { key: 'homeworkAttachments', label: 'Homework Attachment Downloads', description: 'Allow parents to view/download PDFs & photos.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'academics', schoolFeatureKey: 'tab_acad_homework' },
+      { key: 'progressCards', label: 'Term Progress Cards', description: 'View published marks, grades & teacher remarks.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'exams', schoolFeatureKey: 'tab_exams_progress_cards' },
+    ],
+    fees: [
+      { key: 'feeSummary', label: 'Fee Dues Summary', description: 'Show pending fees and installment breakup.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'fees', schoolFeatureKey: 'tab_fees_pending' },
+      { key: 'upiQrPayments', label: 'Dynamic UPI QR Payments', description: 'Show PhonePe / GPay / Paytm / BHIM 2-min QR.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'fees', schoolFeatureKey: 'upiQrPayments' },
+      { key: 'receiptDownloads', label: 'Receipt Download', description: 'View and download official paid fee receipts.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'fees', schoolFeatureKey: 'tab_fees_receipts' },
+    ],
+    requests: [
+      { key: 'studentLeave', label: 'Apply Student Leave', description: 'Submit leave requests for linked child.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'transport', schoolFeatureKey: 'tab_ops_leaves' },
+      { key: 'gatePickupPin', label: 'Gate Pickup PIN Request', description: 'Generate 4-digit security PIN for early pickup.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'transport', schoolFeatureKey: 'tab_ops_gate_desk' },
+    ],
+    profile: [
+      { key: 'childProfile', label: 'Child Profile', description: 'View student details & emergency info.', defaultEnabled: true, kind: 'tab' },
+      { key: 'authorizedPickups', label: 'Authorized Pickup Persons', description: 'Manage approved family/guardian pickup list.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'transport', schoolFeatureKey: 'tab_ops_gate_passes' },
+    ],
+    transport: [
+      { key: 'busRouteDetails', label: 'Bus Route & Driver Info', description: 'Show assigned route, stops & driver contact.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'transport', schoolFeatureKey: 'tab_ops_transport' },
+      { key: 'busLiveGps', label: 'Live Bus GPS Map', description: 'Show live OpenStreetMap location updates.', defaultEnabled: true, kind: 'policy', schoolModuleKey: 'transport', schoolFeatureKey: 'parentLiveBusMap' },
+    ],
+    eventPhotos: [
+      { key: 'privatePhotoGallery', label: 'Private Child Photo Gallery', description: 'View school event photos tagged with their child.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'campusLife', schoolFeatureKey: 'tab_cl_gallery' },
+    ],
+    communication: [
+      { key: 'ptmBooking', label: 'PTM Slot Booking', description: 'Book parent-teacher meeting slots.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'campusLife', schoolFeatureKey: 'tab_cl_events' },
+      { key: 'foodMenu', label: 'Mid-Day Food Menu', description: 'View weekly school meal menu.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'campusLife', schoolFeatureKey: 'tab_cl_food_menu' },
+      { key: 'circulars', label: 'Circulars & Notices', description: 'Read official school announcements.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'communication', schoolFeatureKey: 'tab_comm_circulars' },
+      { key: 'feedback', label: 'Feedback & Complaints', description: 'Submit suggestions or concerns to school office.', defaultEnabled: true, kind: 'tab', schoolModuleKey: 'communication', schoolFeatureKey: 'tab_comm_feedback' },
+    ],
+  },
 };

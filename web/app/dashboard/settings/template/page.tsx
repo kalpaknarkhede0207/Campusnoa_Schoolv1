@@ -28,6 +28,10 @@ import { apiFetch } from '@/lib/api';
 import { Button, Card, PageHeader } from '@/components/ui/Primitives';
 import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
 import {
+  RoleModulesStudio,
+  RoleSubFeaturesState,
+} from '@/components/settings/RoleModulesStudio';
+import {
   DEFAULT_FEE_REMINDER_TEMPLATE,
   DEFAULT_PAYMENT_ACK_TEMPLATE,
   renderFeeReminderMessage,
@@ -207,8 +211,14 @@ export default function TemplateStudioPage() {
 
   // Inner Sub-Features & Automated WhatsApp Fee Reminder Timeline
   const [subFeatureCatalog, setSubFeatureCatalog] = useState<Record<string, SubFeatureItem[]>>({});
+  const [roleSubFeatureCatalog, setRoleSubFeatureCatalog] = useState<
+    Record<'TEACHER' | 'PARENT', Record<string, SubFeatureItem[]>>
+  >({ TEACHER: {}, PARENT: {} });
   const [enabledSubFeatures, setEnabledSubFeatures] = useState<Record<string, boolean>>({});
-  const [expandedModuleKey, setExpandedModuleKey] = useState<string>('fees');
+  const [roleSubFeatures, setRoleSubFeatures] = useState<RoleSubFeaturesState>({
+    TEACHER: {},
+    PARENT: {},
+  });
   const [reminderEnabled, setReminderEnabled] = useState(true);
   const [daysBeforeDue, setDaysBeforeDue] = useState(7);
   const [remindOnDueDate, setRemindOnDueDate] = useState(true);
@@ -228,6 +238,7 @@ export default function TemplateStudioPage() {
       colorPresets: ColorPreset[];
       moduleCatalog: ModuleCatalogItem[];
       subFeatureCatalog?: Record<string, SubFeatureItem[]>;
+      roleSubFeatureCatalog?: Record<'TEACHER' | 'PARENT', Record<string, SubFeatureItem[]>>;
       portalModules?: Record<string, PortalModuleItem[]>;
     }>('/schools/presets')
       .then((res) => {
@@ -235,6 +246,7 @@ export default function TemplateStudioPage() {
         setColorPresets(res.colorPresets);
         setModuleCatalog(res.moduleCatalog);
         if (res.subFeatureCatalog) setSubFeatureCatalog(res.subFeatureCatalog);
+        if (res.roleSubFeatureCatalog) setRoleSubFeatureCatalog(res.roleSubFeatureCatalog);
         if (res.portalModules) setPortalModules(res.portalModules);
       })
       .catch(() => {});
@@ -350,6 +362,15 @@ export default function TemplateStudioPage() {
       }
     }
     setRoleModuleAccess(mergedRoleAccess);
+
+    const savedRoleSubs =
+      cfg.roleSubFeatures && typeof cfg.roleSubFeatures === 'object'
+        ? cfg.roleSubFeatures
+        : { TEACHER: {}, PARENT: {} };
+    setRoleSubFeatures({
+      TEACHER: savedRoleSubs.TEACHER && typeof savedRoleSubs.TEACHER === 'object' ? { ...savedRoleSubs.TEACHER } : {},
+      PARENT: savedRoleSubs.PARENT && typeof savedRoleSubs.PARENT === 'object' ? { ...savedRoleSubs.PARENT } : {},
+    });
   }, [activeSchool, moduleCatalog, portalModules]);
 
   const groupedModules = useMemo(() => {
@@ -563,6 +584,7 @@ export default function TemplateStudioPage() {
               signatureRight: signatureRight.trim() || 'Principal',
             },
             roleModuleAccess,
+            roleSubFeatures,
           },
         }),
       });
@@ -1058,352 +1080,74 @@ export default function TemplateStudioPage() {
                 </div>
               </Card>
 
-              <Card className="p-5 space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-[#009B72]" />
-                    <h2 className="text-[15px] font-bold text-slate-900">Active Modules (Feature Flags)</h2>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {enabledCount} / {moduleCatalog.length} Enabled
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  {Object.entries(groupedModules).map(([category, items]) => (
-                    <div key={category} className="space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        {category}
-                      </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                        {items.map((mod) => {
-                          const isLicensed = licensedModules[mod.key] !== false;
-                          const on = isLicensed && enabledModules[mod.key] !== false;
-                          return (
-                            <button
-                              key={mod.key}
-                              type="button"
-                              disabled={!canEdit || !isLicensed}
-                              onClick={() =>
-                                setEnabledModules((prev) => ({
-                                  ...prev,
-                                  [mod.key]: !on,
-                                }))
-                              }
-                              className={`flex items-start justify-between gap-3 p-3 rounded-lg border text-left transition-all ${
-                                !isLicensed
-                                  ? 'bg-amber-50/40 border-amber-200 cursor-not-allowed'
-                                  : on
-                                    ? 'bg-emerald-50/40 border-emerald-200 hover:bg-emerald-50/70'
-                                    : 'bg-slate-50 border-slate-200 opacity-75 hover:opacity-100'
-                              }`}
-                            >
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <p className="text-xs font-semibold text-slate-900">{mod.label}</p>
-                                  {!isLicensed && (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                                      <Lock className="w-2.5 h-2.5" /> Locked • Upgrade
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
-                                  {isLicensed
-                                    ? mod.description
-                                    : 'Not included in your current plan. Contact Kalvion Technologies to unlock.'}
-                                </p>
-                              </div>
-                              {!isLicensed ? (
-                                <Lock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                              ) : on ? (
-                                <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
-                              ) : (
-                                <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
+              <RoleModulesStudio
+                canEdit={canEdit}
+                moduleCatalog={moduleCatalog}
+                subFeatureCatalog={subFeatureCatalog}
+                roleSubFeatureCatalog={roleSubFeatureCatalog}
+                portalModules={{
+                  TEACHER: portalModules.TEACHER || [],
+                  PARENT: portalModules.PARENT || [],
+                }}
+                licensedModules={licensedModules}
+                enabledModules={enabledModules}
+                enabledSubFeatures={enabledSubFeatures}
+                roleModuleAccess={roleModuleAccess}
+                roleSubFeatures={roleSubFeatures}
+                allowPrincipalAttendanceMarking={allowPrincipalAttendanceMarking}
+                onChangeEnabledModules={setEnabledModules}
+                onChangeEnabledSubFeatures={setEnabledSubFeatures}
+                onChangeRoleModuleAccess={setRoleModuleAccess}
+                onChangeRoleSubFeatures={setRoleSubFeatures}
+                onTogglePrincipalAttendance={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
+              />
 
-              <Card className="p-5 space-y-4">
-                <div>
-                  <h2 className="text-[15px] font-bold text-slate-900">
-                    Customize Inner Features (Inside Each Module)
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Fine-tune exactly which buttons, tabs, and policies are active inside every enabled module for this school.
-                  </p>
-                </div>
+              <Card className="p-4 sm:p-5">
                 <div className="space-y-2.5">
-                  {Object.entries(subFeatureCatalog).map(([moduleKey, subItems]) => {
-                    const modMeta = moduleCatalog.find((m) => m.key === moduleKey);
-                    const modLicensed = licensedModules[moduleKey] !== false;
-                    const modEnabled = modLicensed && enabledModules[moduleKey] !== false;
-                    const isOpen = expandedModuleKey === moduleKey;
-                    const activeSubCount = subItems.filter((sf) =>
-                      typeof enabledSubFeatures[sf.key] === 'boolean'
-                        ? enabledSubFeatures[sf.key]
-                        : sf.defaultEnabled
-                    ).length;
-
-                    return (
-                      <div
-                        key={moduleKey}
-                        className={`rounded-xl border overflow-hidden ${
-                          modEnabled ? 'border-slate-200 bg-white' : 'border-slate-200/70 bg-slate-50 opacity-70'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setExpandedModuleKey(isOpen ? '' : moduleKey)}
-                          className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-xs font-bold text-slate-900 truncate">
-                              {modMeta?.label || moduleKey}
-                            </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">
-                              {activeSubCount} / {subItems.length} ON
-                            </span>
-                            {!modEnabled && (
-                              <span className="text-[10px] font-semibold text-amber-700 whitespace-nowrap">
-                                Parent Module OFF
-                              </span>
-                            )}
-                          </div>
-                          <ChevronDown
-                            className={`w-4 h-4 text-slate-400 transition-transform shrink-0 ${
-                              isOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (() => {
-                          const tabItems = subItems.filter((sf) => sf.kind === 'tab');
-                          const policyItems = subItems.filter((sf) => sf.kind !== 'tab');
-                          const renderToggle = (sf: SubFeatureItem) => {
-                            const checked =
-                              typeof enabledSubFeatures[sf.key] === 'boolean'
-                                ? enabledSubFeatures[sf.key]
-                                : sf.defaultEnabled;
-                            return (
-                              <button
-                                key={sf.key}
-                                type="button"
-                                disabled={!canEdit || !modEnabled}
-                                onClick={() =>
-                                  setEnabledSubFeatures((prev) => ({
-                                    ...prev,
-                                    [sf.key]: !checked,
-                                  }))
-                                }
-                                className={`flex items-start justify-between gap-2.5 p-2.5 rounded-lg border text-left transition-all ${
-                                  checked
-                                    ? 'bg-emerald-50/40 border-emerald-200'
-                                    : 'bg-slate-50 border-slate-200 opacity-80'
-                                } ${!modEnabled ? 'cursor-not-allowed' : ''}`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-slate-900">{sf.label}</p>
-                                  <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                                    {sf.description}
-                                  </p>
-                                </div>
-                                {checked ? (
-                                  <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
-                                ) : (
-                                  <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
-                                )}
-                              </button>
-                            );
-                          };
-                          return (
-                            <div className="px-4 pb-3.5 pt-2 border-t border-slate-100 space-y-3">
-                              {tabItems.length > 0 && (
-                                <div className="space-y-1.5">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                    Tabs &amp; Pages Inside Module ({tabItems.length})
-                                  </p>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                    {tabItems.map(renderToggle)}
-                                  </div>
-                                </div>
-                              )}
-                              {policyItems.length > 0 && (
-                                <div className="space-y-1.5">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                    Policies &amp; Field Options ({policyItems.length})
-                                  </p>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                    {policyItems.map(renderToggle)}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-
-              <Card className="p-5 space-y-4">
-                <div>
-                  <h2 className="text-[15px] font-bold text-slate-900">
-                    Portal Access by Role (Teacher &amp; Parent)
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Control exactly which modules each role portal can access. A module is enabled only when both its school-wide switch above and its role switch here are ON.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {(['TEACHER', 'PARENT'] as const).map((role) => {
-                    const items = portalModules[role] || [];
-                    const roleTitle = role === 'TEACHER' ? 'Teacher Portal' : 'Parent Portal';
-                    return (
-                      <div
-                        key={role}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5"
-                      >
-                        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                          {roleTitle}
-                        </p>
-                        <div className="space-y-1.5">
-                          {items.map((item) => {
-                            const isLicensed = licensedModules[item.key] !== false;
-                            const schoolEnabled = isLicensed && enabledModules[item.key] !== false;
-                            const roleOn = roleModuleAccess[role]?.[item.key] !== false;
-                            const effectiveOn = schoolEnabled && roleOn;
-                            return (
-                              <button
-                                key={`${role}-${item.key}`}
-                                type="button"
-                                disabled={!canEdit || !schoolEnabled}
-                                onClick={() =>
-                                  setRoleModuleAccess((prev) => ({
-                                    ...prev,
-                                    [role]: {
-                                      ...(prev[role] || {}),
-                                      [item.key]: !roleOn,
-                                    },
-                                  }))
-                                }
-                                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition-all ${
-                                  !isLicensed
-                                    ? 'bg-amber-50/50 border-amber-200 opacity-85 cursor-not-allowed'
-                                    : !schoolEnabled
-                                      ? 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
-                                      : effectiveOn
-                                        ? 'bg-white border-emerald-200 hover:bg-emerald-50/40'
-                                        : 'bg-white border-slate-200 opacity-80 hover:opacity-100'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-slate-900 truncate">
-                                    {item.label}
-                                  </p>
-                                  {!isLicensed ? (
-                                    <p className="text-[10px] font-medium text-amber-700">
-                                      Locked • Upgrade plan
-                                    </p>
-                                  ) : (
-                                    !schoolEnabled && (
-                                      <p className="text-[10px] font-medium text-slate-500">
-                                        School-wide OFF
-                                      </p>
-                                    )
-                                  )}
-                                </div>
-                                {!isLicensed ? (
-                                  <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                                ) : effectiveOn ? (
-                                  <ToggleRight className="w-5 h-5 text-[#009B72] shrink-0" />
-                                ) : (
-                                  <ToggleLeft className="w-5 h-5 text-slate-400 shrink-0" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-3 border-t border-slate-100">
-                  <button
-                    type="button"
-                    disabled={!canEdit}
-                    onClick={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
-                    className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-lg border text-left transition-all ${
-                      allowPrincipalAttendanceMarking
-                        ? 'bg-emerald-50/50 border-emerald-200'
-                        : 'bg-slate-50 border-slate-200'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900">
-                        Allow Principal to Mark Attendance (Owner-Principal Mode)
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-[#0B2545]">
+                        Staff Self GPS Check-In Time Window (IST)
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Keep <strong>OFF</strong> when the school has teaching staff — Principals will see a view-only attendance tracker showing which teacher marked each class. Turn <strong>ON</strong> only when the Principal is the school owner and marks attendance directly.
+                      <p className="text-xs text-[#52627A]">
+                        Control the daily school hours when Teachers can tap <strong>Self GPS Check-in</strong>. Outside this window, check-in closes automatically.
                       </p>
                     </div>
-                    {allowPrincipalAttendanceMarking ? (
-                      <ToggleRight className="w-6 h-6 text-[#009B72] shrink-0" />
-                    ) : (
-                      <ToggleLeft className="w-6 h-6 text-slate-400 shrink-0" />
-                    )}
-                  </button>
-
-                  <div className="mt-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold text-slate-900">
-                          Staff Self GPS Check-In Time Window (IST)
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          Control the daily school hours when Teachers can tap <strong>Self GPS Check-in</strong>. Outside this window, check-in closes automatically.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setCheckInWindowEnabled((v) => !v)}
-                        aria-label="Toggle staff check-in time window"
-                      >
-                        {checkInWindowEnabled ? (
-                          <ToggleRight className="w-6 h-6 text-[#00735F]" />
-                        ) : (
-                          <ToggleLeft className="w-6 h-6 text-slate-400" />
-                        )}
-                      </button>
-                    </div>
-                    {checkInWindowEnabled && (
-                      <div className="grid grid-cols-2 gap-3 pt-1">
-                        <label className="text-[11px] font-medium text-slate-700">
-                          Window Opens (IST)
-                          <input
-                            type="time"
-                            value={checkInStartTime}
-                            onChange={(e) => setCheckInStartTime(e.target.value)}
-                            className="mt-1 w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs"
-                          />
-                        </label>
-                        <label className="text-[11px] font-medium text-slate-700">
-                          Window Closes (IST)
-                          <input
-                            type="time"
-                            value={checkInEndTime}
-                            onChange={(e) => setCheckInEndTime(e.target.value)}
-                            className="mt-1 w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs"
-                          />
-                        </label>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => setCheckInWindowEnabled((v) => !v)}
+                      aria-label="Toggle staff check-in time window"
+                    >
+                      {checkInWindowEnabled ? (
+                        <ToggleRight className="w-7 h-7 text-[#00735F]" />
+                      ) : (
+                        <ToggleLeft className="w-7 h-7 text-slate-400" />
+                      )}
+                    </button>
                   </div>
+                  {checkInWindowEnabled && (
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <label className="text-xs font-medium text-[#0B2545]">
+                        Window opens (IST)
+                        <input
+                          type="time"
+                          value={checkInStartTime}
+                          onChange={(e) => setCheckInStartTime(e.target.value)}
+                          className="mt-1 w-full px-3 py-2 rounded-[10px] border border-slate-300 bg-white text-xs"
+                        />
+                      </label>
+                      <label className="text-xs font-medium text-[#0B2545]">
+                        Window closes (IST)
+                        <input
+                          type="time"
+                          value={checkInEndTime}
+                          onChange={(e) => setCheckInEndTime(e.target.value)}
+                          className="mt-1 w-full px-3 py-2 rounded-[10px] border border-slate-300 bg-white text-xs"
+                        />
+                      </label>
+                    </div>
+                  )}
                 </div>
               </Card>
             </>

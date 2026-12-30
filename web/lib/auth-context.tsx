@@ -52,6 +52,7 @@ export interface SchoolTemplateConfig {
   documentSettings?: SchoolDocumentSettings;
   enabledClasses?: string[];
   roleModuleAccess?: Record<string, Record<string, boolean>>;
+  roleSubFeatures?: Record<'TEACHER' | 'PARENT', Record<string, Record<string, boolean>>>;
   upiId?: string;
   upiPayeeName?: string;
   [key: string]: unknown;
@@ -128,6 +129,12 @@ interface AuthContextValue {
   refreshSchools: () => Promise<void>;
   isModuleEnabled: (moduleKey?: string, role?: string) => boolean;
   isFeatureEnabled: (moduleKey: string, featureKey: string, defaultValue?: boolean) => boolean;
+  isRoleFeatureEnabled: (
+    role: 'TEACHER' | 'PARENT',
+    moduleKey: string,
+    featureKey: string,
+    options?: { schoolModuleKey?: string; schoolFeatureKey?: string; defaultValue?: boolean }
+  ) => boolean;
   isModuleLicensed: (moduleKey?: string) => boolean;
   isRoleEnabledInApp: (role: string) => boolean;
   getLabel: (key: string, fallback: string) => string;
@@ -312,6 +319,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [activeSchool, isModuleEnabled]
   );
 
+  const isRoleFeatureEnabled = useCallback(
+    (
+      role: 'TEACHER' | 'PARENT',
+      moduleKey: string,
+      featureKey: string,
+      options?: { schoolModuleKey?: string; schoolFeatureKey?: string; defaultValue?: boolean }
+    ) => {
+      const defaultValue = options?.defaultValue ?? true;
+      // 1. Smart cascade: if disabled at school/Principal level, hide for Teacher/Parent automatically
+      if (options?.schoolModuleKey && !isModuleEnabled(options.schoolModuleKey)) {
+        return false;
+      }
+      if (options?.schoolModuleKey && options?.schoolFeatureKey) {
+        if (!isFeatureEnabled(options.schoolModuleKey, options.schoolFeatureKey, true)) {
+          return false;
+        }
+      }
+      // 2. Role-level module toggle
+      const roleMods = activeSchool?.templateConfig?.roleModuleAccess;
+      if (roleMods && typeof roleMods === 'object' && roleMods[role]?.[moduleKey] === false) {
+        return false;
+      }
+      // 3. Role-level inner feature toggle
+      const roleSub = activeSchool?.templateConfig?.roleSubFeatures?.[role]?.[moduleKey];
+      if (roleSub && typeof roleSub === 'object' && typeof roleSub[featureKey] === 'boolean') {
+        return roleSub[featureKey];
+      }
+      return defaultValue;
+    },
+    [activeSchool, isModuleEnabled, isFeatureEnabled]
+  );
+
   const getLabel = useCallback(
     (key: string, fallback: string) => {
       const cfg = activeSchool?.templateConfig;
@@ -345,6 +384,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshSchools,
         isModuleEnabled,
         isFeatureEnabled,
+        isRoleFeatureEnabled,
         isModuleLicensed,
         isRoleEnabledInApp,
         getLabel,
