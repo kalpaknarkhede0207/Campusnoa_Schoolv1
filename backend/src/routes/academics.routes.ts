@@ -4,6 +4,7 @@ import { prisma } from '../config/database';
 import { primaryClassSchema } from '../config/constants';
 import { authenticate, authorize, AuthenticatedRequest, resolveTenant } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
+import { isValidSchoolKey, resolveHomeworkAttachment } from '../services/storage.service';
 
 const router = Router();
 router.use(authenticate, resolveTenant);
@@ -23,7 +24,18 @@ router.get('/homework', async (req: AuthenticatedRequest, res) => {
     include: { createdBy: { select: { name: true } } },
     orderBy: { createdAt: 'desc' },
   });
-  res.json({ homework });
+  const resolvedHomework = await Promise.all(
+    homework.map(async (item) => {
+      const urls = Array.isArray(item.attachmentUrls)
+        ? item.attachmentUrls.filter((u): u is string => typeof u === 'string')
+        : [];
+      return {
+        ...item,
+        attachmentUrls: await Promise.all(urls.map(resolveHomeworkAttachment)),
+      };
+    })
+  );
+  res.json({ homework: resolvedHomework });
 });
 
 const homeworkSchema = z.object({
@@ -34,7 +46,7 @@ const homeworkSchema = z.object({
   description: z.string().min(1),
   assignDate: z.string().min(4),
   dueDate: z.string().min(4),
-  attachmentUrls: z.array(z.string()).optional(),
+  attachmentUrls: z.array(z.string()).max(5, 'Maximum 5 attachments allowed').optional(),
   videoUrl: z.string().optional(),
   pushNotification: z.boolean().default(true),
   smsNotification: z.boolean().default(false),
@@ -44,10 +56,24 @@ const homeworkSchema = z.object({
 router.post('/homework', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
   const data = homeworkSchema.parse(req.body);
+  if (data.attachmentUrls) {
+    for (const url of data.attachmentUrls) {
+      if (url.startsWith('r2://')) {
+        const key = url.slice('r2://'.length);
+        if (!isValidSchoolKey(key, schoolId, 'homework')) {
+          throw new HttpError(400, 'Invalid homework attachment key.');
+        }
+      }
+    }
+  }
   const item = await prisma.homework.create({
     data: { ...data, schoolId },
   });
-  res.status(201).json({ homework: item });
+  const rawUrls = Array.isArray(item.attachmentUrls)
+    ? item.attachmentUrls.filter((u): u is string => typeof u === 'string')
+    : [];
+  const resolvedUrls = await Promise.all(rawUrls.map(resolveHomeworkAttachment));
+  res.status(201).json({ homework: { ...item, attachmentUrls: resolvedUrls } });
 });
 
 router.delete('/homework/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'), async (req: AuthenticatedRequest, res) => {

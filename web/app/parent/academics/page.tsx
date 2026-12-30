@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
 import { Badge, Card, PageHeader } from '@/components/ui/Primitives';
+import { AttachmentList } from '@/components/ui/HomeworkAttachmentPicker';
 
 interface ParentAcademics {
-  homework: { id: string; subject: string; title: string; description: string; dueDate: string }[];
+  homework: { id: string; subject: string; title: string; description: string; dueDate: string; attachmentUrls?: string[] }[];
   progressCards: {
     id: string;
     examName: string;
@@ -20,6 +21,10 @@ interface ParentAcademics {
 export default function ParentAcademicsPage() {
   const { activeSchool, activeStudentId, isRoleFeatureEnabled } = useAuth();
   const showHomework = isRoleFeatureEnabled('PARENT', 'academics', 'homework', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_homework',
+  });
+  const showAttachments = isRoleFeatureEnabled('PARENT', 'academics', 'homeworkAttachments', {
     schoolModuleKey: 'academics',
     schoolFeatureKey: 'tab_acad_homework',
   });
@@ -63,6 +68,7 @@ export default function ParentAcademicsPage() {
                   </div>
                   <p className="font-semibold text-slate-900 mt-1">{h.title}</p>
                   <p className="text-slate-600 mt-0.5">{h.description}</p>
+                  {showAttachments && <AttachmentList urls={h.attachmentUrls} />}
                 </div>
               ))
             ) : (

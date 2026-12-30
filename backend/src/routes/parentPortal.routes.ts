@@ -12,7 +12,7 @@ import {
 import { HttpError } from '../middleware/errorHandler';
 import { requirePortalModule } from '../middleware/moduleAccess';
 import { isSubFeatureEnabledFromConfig, requireSubFeature } from '../middleware/subFeatureAccess';
-import { resolveReadUrl } from '../services/storage.service';
+import { resolveHomeworkAttachment, resolveReadUrl } from '../services/storage.service';
 
 const router = Router();
 router.use(authenticate, resolveTenant, authorize('PARENT'));
@@ -172,7 +172,17 @@ router.get('/overview', resolveStudentScope, async (req: AuthenticatedRequest, r
     rfidLogs,
     feeStructures,
     feePayments,
-    homework,
+    homework: await Promise.all(
+      homework.map(async (item) => {
+        const urls = Array.isArray(item.attachmentUrls)
+          ? item.attachmentUrls.filter((u): u is string => typeof u === 'string')
+          : [];
+        return {
+          ...item,
+          attachmentUrls: await Promise.all(urls.map(resolveHomeworkAttachment)),
+        };
+      })
+    ),
     circulars: circulars.map((c) => ({ ...c, isAcknowledged: ackSet.has(c.id) })),
     leaves,
     gatePasses,

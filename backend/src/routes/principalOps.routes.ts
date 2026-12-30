@@ -84,8 +84,14 @@ router.patch('/inquiries/:id', async (req: AuthenticatedRequest, res) => {
   const existing = await prisma.admissionInquiry.findFirst({ where: { id, schoolId } });
   if (!existing) throw new HttpError(404, 'Admission inquiry not found');
 
-  const { status } = z.object({ status: z.enum(['NEW', 'VISITED', 'REGISTERED', 'ADMITTED', 'CLOSED']) }).parse(req.body);
-  const inquiry = await prisma.admissionInquiry.update({ where: { id }, data: { status } });
+  const data = z
+    .object({
+      status: z.enum(['NEW', 'VISITED', 'REGISTERED', 'ADMITTED', 'CLOSED']).optional(),
+      followUpDate: z.string().optional(),
+      notes: z.string().optional(),
+    })
+    .parse(req.body);
+  const inquiry = await prisma.admissionInquiry.update({ where: { id }, data });
   res.json({ inquiry });
 });
 

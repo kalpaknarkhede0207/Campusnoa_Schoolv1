@@ -1,11 +1,37 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/database';
-import { authenticate, authorize, AuthenticatedRequest, resolveTenant } from '../middleware/auth';
+import { authenticate, authorize, AuthenticatedRequest, resolveTeacherScope, resolveTenant } from '../middleware/auth';
 import { HttpError } from '../middleware/errorHandler';
 
 const router = Router();
 router.use(authenticate, resolveTenant);
+
+async function ensureTeacherClassAccess(req: AuthenticatedRequest, className: string, section: string) {
+  if (req.user?.role !== 'TEACHER') return;
+  await new Promise<void>((resolve, reject) => {
+    resolveTeacherScope(req, {} as never, (err?: unknown) => {
+      if (err) reject(err);
+      else resolve();
+    });
+  });
+  const assigned = req.assignedClasses || [];
+  if (assigned.length > 0 && !assigned.some((c) => c.className === className && c.section === section)) {
+    throw new HttpError(403, `You can only edit timetables for your assigned classes.`);
+  }
+}
+
+const timetableSlotSchema = z.object({
+  className: z.string().min(1),
+  section: z.string().min(1),
+  day: z.enum(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  periodNumber: z.number().int().min(1).max(12),
+  startTime: z.string().min(2),
+  endTime: z.string().min(2),
+  subject: z.string().min(1),
+  teacherName: z.string().min(1),
+  room: z.string().optional(),
+});
 
 // TIMETABLE
 router.get('/timetable', async (req: AuthenticatedRequest, res) => {
@@ -22,22 +48,59 @@ router.get('/timetable', async (req: AuthenticatedRequest, res) => {
   res.json({ slots });
 });
 
-router.post('/timetable', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: AuthenticatedRequest, res) => {
+router.post('/timetable', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'), async (req: AuthenticatedRequest, res) => {
   const schoolId = req.tenantSchoolId!;
-  const schema = z.object({
-    className: z.string().min(1),
-    section: z.string().min(1),
-    day: z.enum(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-    periodNumber: z.number().int().min(1).max(12),
-    startTime: z.string().min(2),
-    endTime: z.string().min(2),
-    subject: z.string().min(1),
-    teacherName: z.string().min(1),
-    room: z.string().optional(),
+  const data = timetableSlotSchema.parse(req.body);
+  await ensureTeacherClassAccess(req, data.className, data.section);
+
+  const existingClassSlot = await prisma.timetableSlot.findFirst({
+    where: {
+      schoolId,
+      className: data.className,
+      section: data.section,
+      day: data.day,
+      periodNumber: data.periodNumber,
+    },
   });
-  const data = schema.parse(req.body);
+  if (existingClassSlot) {
+    throw new HttpError(
+      409,
+      `${data.className}-${data.section} already has ${existingClassSlot.subject} on ${data.day} Period ${data.periodNumber}. Edit or delete it first.`
+    );
+  }
+
   const slot = await prisma.timetableSlot.create({ data: { ...data, schoolId } });
   res.status(201).json({ slot });
+});
+
+router.put('/timetable/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'), async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const id = String(req.params.id);
+  const existing = await prisma.timetableSlot.findFirst({ where: { id, schoolId } });
+  if (!existing) throw new HttpError(404, 'Timetable slot not found');
+  await ensureTeacherClassAccess(req, existing.className, existing.section);
+
+  const data = timetableSlotSchema.partial().parse(req.body);
+  if (data.className && data.section) {
+    await ensureTeacherClassAccess(req, data.className, data.section);
+  }
+
+  const slot = await prisma.timetableSlot.update({
+    where: { id },
+    data,
+  });
+  res.json({ slot });
+});
+
+router.delete('/timetable/:id', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER'), async (req: AuthenticatedRequest, res) => {
+  const schoolId = req.tenantSchoolId!;
+  const id = String(req.params.id);
+  const existing = await prisma.timetableSlot.findFirst({ where: { id, schoolId } });
+  if (!existing) throw new HttpError(404, 'Timetable slot not found');
+  await ensureTeacherClassAccess(req, existing.className, existing.section);
+
+  await prisma.timetableSlot.delete({ where: { id } });
+  res.json({ message: 'Deleted' });
 });
 
 // EXAM SCHEDULES

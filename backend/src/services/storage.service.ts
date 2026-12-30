@@ -13,7 +13,15 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Map<string, string>([
   ['image/webp', 'webp'],
 ]);
 
+export const ALLOWED_HOMEWORK_MIME_TYPES = new Map<string, string>([
+  ['image/jpeg', 'jpg'],
+  ['image/png', 'png'],
+  ['image/webp', 'webp'],
+  ['application/pdf', 'pdf'],
+]);
+
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB after client-side compression
+export const MAX_HOMEWORK_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB per homework PDF/image
 
 let cachedClient: S3Client | null = null;
 
@@ -55,7 +63,7 @@ function getClient(): { client: S3Client; bucket: string } {
   return { client: cachedClient, bucket: cfg.bucket };
 }
 
-export type StorageFolder = 'events' | 'students' | 'gallery' | 'branding';
+export type StorageFolder = 'events' | 'students' | 'gallery' | 'branding' | 'homework';
 
 export async function createUploadUrl(params: {
   schoolId: string;
@@ -63,9 +71,14 @@ export async function createUploadUrl(params: {
   contentType: string;
   expiresIn?: number;
 }): Promise<{ uploadUrl: string; storageKey: string; expiresIn: number }> {
-  const ext = ALLOWED_IMAGE_MIME_TYPES.get(params.contentType);
+  const allowedMap = params.folder === 'homework' ? ALLOWED_HOMEWORK_MIME_TYPES : ALLOWED_IMAGE_MIME_TYPES;
+  const ext = allowedMap.get(params.contentType);
   if (!ext) {
-    throw new Error('Unsupported image format. Use JPEG, PNG, or WebP.');
+    throw new Error(
+      params.folder === 'homework'
+        ? 'Unsupported file format. Use PDF, JPEG, PNG, or WebP.'
+        : 'Unsupported image format. Use JPEG, PNG, or WebP.'
+    );
   }
 
   const now = new Date();
@@ -151,6 +164,14 @@ export async function deleteObject(storageKey?: string | null): Promise<void> {
   } catch (err) {
     console.warn(`Failed to delete R2 object ${storageKey}:`, err);
   }
+}
+
+export async function resolveHomeworkAttachment(raw: string): Promise<string> {
+  if (raw.startsWith('r2://')) {
+    const storageKey = raw.slice('r2://'.length);
+    return resolveReadUrl(storageKey, '', 1800);
+  }
+  return raw;
 }
 
 export function isValidSchoolKey(storageKey: string, schoolId: string, folder?: StorageFolder): boolean {

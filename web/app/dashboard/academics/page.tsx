@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api';
 import { PRIMARY_CLASSES, PRIMARY_SUBJECTS, SECTIONS } from '@/lib/constants';
 import { SectionTabs } from '@/components/layout/SectionTabs';
 import { Badge, Button, Card, Modal, PageHeader } from '@/components/ui/Primitives';
+import { AttachmentList, HomeworkAttachmentPicker } from '@/components/ui/HomeworkAttachmentPicker';
 import { ACADEMICS_TABS } from './_tabs';
 
 interface Homework {
@@ -18,6 +19,7 @@ interface Homework {
   description: string;
   assignDate: string;
   dueDate: string;
+  attachmentUrls?: string[];
 }
 
 export default function HomeworkPage() {
@@ -33,6 +35,7 @@ export default function HomeworkPage() {
     description: '',
     assignDate: new Date().toISOString().slice(0, 10),
     dueDate: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
+    attachmentUrls: [] as string[],
     pushNotification: true,
     smsNotification: false,
   });
@@ -57,7 +60,7 @@ export default function HomeworkPage() {
       body: JSON.stringify(form),
     });
     setOpenAdd(false);
-    setForm({ ...form, title: '', description: '' });
+    setForm({ ...form, title: '', description: '', attachmentUrls: [] });
     loadData();
   };
 
@@ -101,6 +104,7 @@ export default function HomeworkPage() {
               </div>
               <h3 className="text-sm font-semibold text-slate-900 mt-2">{hw.title}</h3>
               <p className="text-xs text-slate-600 mt-1">{hw.description}</p>
+              <AttachmentList urls={hw.attachmentUrls} />
             </div>
             <div className="mt-4 pt-2.5 border-t border-slate-100 flex justify-between text-[11px] text-slate-500 tabular-nums">
               <span>Assigned: {hw.assignDate}</span>
@@ -155,6 +159,11 @@ export default function HomeworkPage() {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className="w-full px-3 py-2 rounded-md border border-slate-300 text-xs"
+          />
+          <HomeworkAttachmentPicker
+            schoolId={activeSchool?.id}
+            value={form.attachmentUrls}
+            onChange={(urls) => setForm({ ...form, attachmentUrls: urls })}
           />
           <div className="grid grid-cols-2 gap-3">
             <div>

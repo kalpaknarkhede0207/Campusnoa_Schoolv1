@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
 import { ALL_SCHOOL_SUBJECTS } from '@/lib/constants';
 import { Badge, Button, Card, PageHeader } from '@/components/ui/Primitives';
+import { AttachmentList, HomeworkAttachmentPicker } from '@/components/ui/HomeworkAttachmentPicker';
 
 interface HomeworkItem {
   id: string;
@@ -15,6 +16,7 @@ interface HomeworkItem {
   title: string;
   description: string;
   dueDate: string;
+  attachmentUrls?: string[];
 }
 
 interface LessonPlanItem {
@@ -66,6 +68,10 @@ export default function TeacherAcademicsPage() {
     schoolModuleKey: 'academics',
     schoolFeatureKey: 'tab_acad_notes',
   });
+  const showHwAttachments = isRoleFeatureEnabled('TEACHER', 'academics', 'homeworkAttachments', {
+    schoolModuleKey: 'academics',
+    schoolFeatureKey: 'tab_acad_homework',
+  });
   const [staffId, setStaffId] = useState('');
   const [classes, setClasses] = useState<{ className: string; section: string }[]>([]);
   const [homework, setHomework] = useState<HomeworkItem[]>([]);
@@ -80,6 +86,7 @@ export default function TeacherAcademicsPage() {
     title: '',
     description: '',
     dueDate: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10),
+    attachmentUrls: [] as string[],
   });
   const [cwForm, setCwForm] = useState({ subject: 'Mathematics', topicTaught: '', activity: '' });
   const [planForm, setPlanForm] = useState({
@@ -136,7 +143,7 @@ export default function TeacherAcademicsPage() {
         assignDate: new Date().toISOString().slice(0, 10),
       }),
     });
-    setHwForm({ ...hwForm, title: '', description: '' });
+    setHwForm({ ...hwForm, title: '', description: '', attachmentUrls: [] });
     setMsg(`Homework posted to Class ${cls}-${sec}.`);
     loadData();
   };
@@ -329,6 +336,13 @@ export default function TeacherAcademicsPage() {
                   onChange={(e) => setHwForm({ ...hwForm, description: e.target.value })}
                   className="w-full px-3 py-2 rounded-md border border-slate-300 text-xs"
                 />
+                {showHwAttachments && (
+                  <HomeworkAttachmentPicker
+                    schoolId={activeSchool?.id}
+                    value={hwForm.attachmentUrls}
+                    onChange={(urls) => setHwForm({ ...hwForm, attachmentUrls: urls })}
+                  />
+                )}
                 <Button type="submit">Post Homework</Button>
               </form>
             </Card>
@@ -403,12 +417,13 @@ export default function TeacherAcademicsPage() {
                 <p className="text-slate-500 py-4">No homework posted for this section.</p>
               ) : (
                 classHomework.map((h) => (
-                  <div key={h.id} className="py-2.5 flex items-center justify-between">
-                    <div>
+                  <div key={h.id} className="py-2.5 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
                       <p className="font-semibold text-slate-900">{h.title}</p>
                       <p className="text-slate-500">{h.description}</p>
+                      <AttachmentList urls={h.attachmentUrls} />
                     </div>
-                    <div className="text-right tabular-nums">
+                    <div className="text-right tabular-nums shrink-0">
                       <Badge variant="info">{h.subject}</Badge>
                       <p className="text-[11px] text-slate-400 mt-1">Due {h.dueDate}</p>
                     </div>
