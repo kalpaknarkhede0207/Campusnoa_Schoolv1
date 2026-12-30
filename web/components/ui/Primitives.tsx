@@ -18,7 +18,7 @@ export function Card({
   const hasCustomBg = /\bbg-/.test(className);
   const surface =
     variant === 'hero'
-      ? 'bg-gradient-to-br from-[#0B2545] via-[#0F3560] to-[#0A66C2] text-white border border-[#0B2545] shadow-sm'
+      ? 'bg-[#0B2545] text-white border border-[#0B2545] shadow-sm'
       : `${hasCustomBg ? '' : 'bg-white '}border border-slate-200/90 shadow-[0_1px_2px_rgba(11,37,69,0.04)]`;
 
   return (
@@ -89,13 +89,13 @@ const ACCENT_STYLES: Record<
   'blue' | 'emerald' | 'amber' | 'indigo' | 'rose' | 'violet' | 'sky',
   { border: string; iconBox: string }
 > = {
-  blue: { border: 'border-t-2 border-t-blue-700', iconBox: 'bg-blue-50 text-blue-700 border-blue-200/80' },
-  indigo: { border: 'border-t-2 border-t-indigo-600', iconBox: 'bg-indigo-50 text-indigo-700 border-indigo-200/80' },
-  emerald: { border: 'border-t-2 border-t-emerald-600', iconBox: 'bg-emerald-50 text-emerald-700 border-emerald-200/80' },
-  violet: { border: 'border-t-2 border-t-violet-600', iconBox: 'bg-violet-50 text-violet-700 border-violet-200/80' },
-  amber: { border: 'border-t-2 border-t-amber-600', iconBox: 'bg-amber-50 text-amber-700 border-amber-200/80' },
-  sky: { border: 'border-t-2 border-t-sky-600', iconBox: 'bg-sky-50 text-sky-700 border-sky-200/80' },
-  rose: { border: 'border-t-2 border-t-rose-600', iconBox: 'bg-rose-50 text-rose-700 border-rose-200/80' },
+  blue: { border: '', iconBox: 'bg-[#EFF6FF] text-[#0A66C2] border-[#BFDBFE]/70' },
+  indigo: { border: '', iconBox: 'bg-[#EFF6FF] text-[#0B2545] border-slate-200' },
+  emerald: { border: '', iconBox: 'bg-[#DDF2ED] text-[#00735F] border-[#00735F]/20' },
+  violet: { border: '', iconBox: 'bg-slate-100 text-[#0B2545] border-slate-200' },
+  amber: { border: '', iconBox: 'bg-[#FFF7ED] text-[#9A4B00] border-[#FCD34D]/60' },
+  sky: { border: '', iconBox: 'bg-[#EFF6FF] text-[#0A66C2] border-[#BFDBFE]/70' },
+  rose: { border: '', iconBox: 'bg-rose-50 text-rose-700 border-rose-200/80' },
 };
 
 export function StatCard({
@@ -115,7 +115,7 @@ export function StatCard({
   return (
     <Card className={`p-3.5 sm:p-4 flex items-start justify-between gap-2 ${style.border}`}>
       <div className="min-w-0">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 leading-tight">
+        <p className="text-xs font-medium text-[#52627A] leading-tight">
           {title}
         </p>
         <p className="mt-1 sm:mt-1.5 text-lg sm:text-2xl leading-tight font-bold sm:font-semibold text-slate-900 tabular-nums break-words">
@@ -207,9 +207,9 @@ export function QuickTile({
   return (
     <Link
       href={href}
-      className={`group bg-white rounded-2xl md:rounded-lg border border-slate-200/90 p-3 sm:p-3.5 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 transition-all active:scale-[0.98] hover:shadow-sm ${style.hoverBorder}`}
+      className={`group bg-white rounded-[14px] border border-slate-200/90 p-3 sm:p-3.5 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 transition-all active:scale-[0.98] hover:shadow-sm ${style.hoverBorder}`}
     >
-      <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl md:rounded-lg border flex items-center justify-center shrink-0 ${style.iconBg}`}>
+      <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] border flex items-center justify-center shrink-0 ${style.iconBg}`}>
         {icon}
       </div>
       <div className="min-w-0 w-full">

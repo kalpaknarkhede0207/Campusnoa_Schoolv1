@@ -9,7 +9,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   FileText,
-  Sparkles,
+  CalendarDays,
   Bus,
   KeyRound,
   UserCheck,
@@ -151,8 +151,8 @@ export default function DashboardOverviewPage() {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent flex flex-col justify-end p-5 sm:p-6">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-              Good Morning, Principal
+            <p className="text-xs font-semibold text-emerald-200">
+              Good morning, Principal
             </p>
             <h2 className="text-xl sm:text-2xl font-bold text-white drop-shadow-sm">
               {activeSchool?.name}
@@ -166,13 +166,10 @@ export default function DashboardOverviewPage() {
         </div>
       ) : (
         <div
-          className="mb-5 rounded-[20px] p-5 sm:p-6 text-white shadow-sm border border-white/10"
-          style={{
-            background: 'linear-gradient(120deg, var(--brand-primary, #06285B) 0%, var(--brand-secondary, #009B72) 100%)',
-          }}
+          className="mb-5 rounded-[14px] p-5 sm:p-6 text-white shadow-sm bg-[#0B2545] border border-[#0B2545]"
         >
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
-            Good Morning, Principal
+          <p className="text-xs font-medium text-[#DDF2ED]">
+            Good morning, Principal
           </p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -192,7 +189,7 @@ export default function DashboardOverviewPage() {
               </Link>
               <Link
                 href="/dashboard/fees"
-                className="px-4 py-2 rounded-full bg-white text-[#06285B] hover:bg-slate-100 text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                className="px-4 py-2 rounded-[10px] bg-white text-[#0B2545] hover:bg-slate-100 text-xs sm:text-sm font-semibold shadow-sm transition-colors"
               >
                 Fees &amp; Receipts
               </Link>
@@ -210,12 +207,12 @@ export default function DashboardOverviewPage() {
       ) : (
         <>
           {brief && (
-            <Card className="p-4 sm:p-5 mb-5 rounded-[20px] border-slate-200/80 shadow-sm">
+            <Card className="p-4 sm:p-5 mb-5 rounded-[14px] border-slate-200/80">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#009B72]" />
-                  <h2 className="text-sm font-bold tracking-tight text-slate-900">
-                    Today&apos;s Summary • {brief.date}
+                  <CalendarDays className="w-4 h-4 text-[#00735F]" />
+                  <h2 className="text-sm font-bold tracking-tight text-[#0B2545]">
+                    Today&apos;s summary • {brief.date}
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -311,7 +308,7 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="mb-5">
-            <h2 className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
+            <h2 className="text-sm font-semibold text-[#52627A] mb-2.5">
               Quick Access Desks
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3">

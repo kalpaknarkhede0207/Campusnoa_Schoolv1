@@ -187,12 +187,12 @@ export default function ParentHomePage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="w-6 h-6 text-[#009B72]" />
+                    <User className="w-6 h-6 text-[#00735F]" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#009B72]">
-                    Class Teacher • Emergency Contact
+                  <p className="text-xs font-semibold text-[#00735F]">
+                    Class teacher • Emergency contact
                   </p>
                   <p className="text-sm font-bold text-slate-900 truncate">
                     {data.classTeacher.name}
@@ -205,7 +205,7 @@ export default function ParentHomePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`tel:${data.classTeacher.phone}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#009B72] text-white text-xs font-semibold hover:bg-[#007D5B]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#00735F] text-white text-xs font-semibold hover:bg-[#005E4E]"
                 >
                   <Phone className="w-3.5 h-3.5" /> Call {data.classTeacher.phone}
                 </a>
@@ -223,8 +223,8 @@ export default function ParentHomePage() {
             <Card variant="hero" className="p-5 flex flex-col justify-between">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-blue-200 font-semibold">
-                    Active Child Profile
+                  <p className="text-xs text-slate-300 font-medium">
+                    Active child profile
                   </p>
                   <p className="text-lg font-semibold text-white mt-1">
                     {data.student.firstName} {data.student.lastName}
@@ -252,40 +252,40 @@ export default function ParentHomePage() {
               </div>
             </Card>
 
-            <Card className="p-4 border-t-2 border-t-emerald-600 flex items-center justify-between gap-3">
+            <Card className="p-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[13px] font-semibold uppercase tracking-wide text-slate-500">
+                <p className="text-xs font-medium text-[#52627A]">
                   Attendance
                 </p>
-                <p className="mt-1 text-xl font-semibold text-slate-900 tabular-nums">
+                <p className="mt-1 text-xl font-semibold text-[#0B2545] tabular-nums">
                   {data.kpis.presentDays} / {data.kpis.totalMarkedDays} Days
                 </p>
-                <p className="text-[13px] text-emerald-700 font-medium mt-0.5">
+                <p className="text-[13px] text-[#00735F] font-medium mt-0.5">
                   {data.kpis.totalMarkedDays - data.kpis.presentDays} Absent / Leave
                 </p>
               </div>
-              <RadialRing percentage={data.kpis.attendancePct} color="#059669" />
+              <RadialRing percentage={data.kpis.attendancePct} color="#00735F" />
             </Card>
 
-            <Card className="p-4 border-t-2 border-t-violet-600 flex items-center justify-between gap-3">
+            <Card className="p-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[13px] font-semibold uppercase tracking-wide text-slate-500">
-                  Fees Status
+                <p className="text-xs font-medium text-[#52627A]">
+                  Fees status
                 </p>
-                <p className="mt-1 text-xl font-semibold text-slate-900 tabular-nums">
+                <p className="mt-1 text-xl font-semibold text-[#0B2545] tabular-nums">
                   ₹{data.kpis.balance.toLocaleString('en-IN')} Due
                 </p>
-                <Link href="/parent/fees" className="text-[13px] text-violet-700 font-semibold hover:underline mt-0.5 inline-block">
+                <Link href="/parent/fees" className="text-[13px] text-[#0A66C2] font-semibold hover:underline mt-0.5 inline-block">
                   Paid ₹{data.kpis.paidAmount.toLocaleString('en-IN')} → Pay
                 </Link>
               </div>
-              <RadialRing percentage={feePaidPct} color="#6D28D9" />
+              <RadialRing percentage={feePaidPct} color="#0A66C2" />
             </Card>
           </div>
 
           <div className="mb-5">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
-              Quick Services
+            <h2 className="text-sm font-semibold text-[#52627A] mb-2.5">
+              Quick services
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               <QuickTile href="/parent/profile" title="Profile & ID" subtitle="Authorized pickups" icon={<User className="w-5 h-5" />} tone="indigo" />

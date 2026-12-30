@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Sparkles, Clock, AlertTriangle, CheckCircle2, CalendarCheck, BookOpen, Award, MessageSquare } from 'lucide-react';
+import { MapPin, Command, Clock, AlertTriangle, CheckCircle2, CalendarCheck, BookOpen, Award, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
 import { Badge, Button, Card, PageHeader, QuickTile, StatCard } from '@/components/ui/Primitives';
@@ -223,8 +223,8 @@ export default function TeacherHomePage() {
           </div>
 
           <div className="mb-5">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
-              Quick Teaching Actions
+            <h2 className="text-sm font-semibold text-[#52627A] mb-2.5">
+              Quick teaching actions
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <QuickTile href="/teacher/attendance" title="30s Attendance" subtitle="Mark & hygiene care" icon={<CalendarCheck className="w-5 h-5" />} tone="emerald" />
@@ -237,8 +237,8 @@ export default function TeacherHomePage() {
 
           <Card className="p-4 mb-5">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 mb-2">
-              <Sparkles className="w-4 h-4 text-blue-700" />
-              Teacher Quick Command (Preview Before Saving)
+              <Command className="w-4 h-4 text-[#0A66C2]" />
+              Teacher quick command (preview before saving)
             </div>
             <form onSubmit={handleParseCommand} className="flex flex-col sm:flex-row gap-2">
               <input
