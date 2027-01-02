@@ -40,7 +40,11 @@ interface ChildProfile {
 }
 
 export default function ParentProfilePage() {
-  const { activeSchool, activeStudentId } = useAuth();
+  const { activeSchool, activeStudentId, isRoleFeatureEnabled } = useAuth();
+  const showRfid = isRoleFeatureEnabled('PARENT', 'attendance', 'rfidLogs', {
+    schoolModuleKey: 'attendance',
+    schoolFeatureKey: 'tab_att_rfid',
+  });
   const [data, setData] = useState<ChildProfile | null>(null);
 
   const loadData = useCallback(async () => {
@@ -111,7 +115,9 @@ export default function ParentProfilePage() {
                 <div><p className="text-slate-400">Date of Birth</p><p>{st.dateOfBirth}</p></div>
                 <div><p className="text-slate-400">Father</p><p>{st.fatherName} ({st.fatherMobile})</p></div>
                 <div><p className="text-slate-400">Mother</p><p>{st.motherName}</p></div>
-                <div><p className="text-slate-400">RFID Card</p><p className="font-mono">{st.rfidCardNo || '—'}</p></div>
+                {showRfid && (
+                  <div><p className="text-slate-400">RFID Card</p><p className="font-mono">{st.rfidCardNo || '—'}</p></div>
+                )}
                 <div><p className="text-slate-400">Medical Alert</p><p className="text-rose-700 font-medium">{st.medicalAlert || 'None'}</p></div>
                 <div className="col-span-2"><p className="text-slate-400">Address</p><p>{st.address}</p></div>
               </div>

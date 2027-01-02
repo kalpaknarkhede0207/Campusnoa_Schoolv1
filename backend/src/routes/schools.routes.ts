@@ -9,6 +9,7 @@ import {
   PORTAL_MODULES,
   ROLE_SUB_FEATURE_CATALOG,
   SUB_FEATURE_CATALOG,
+  TEACHER_DELEGATABLE_MODULES,
   TEMPLATE_PRESETS,
   defaultRoleModuleAccess,
   getPresetById,
@@ -27,6 +28,7 @@ router.get('/presets', (_req, res) => {
     moduleCatalog: MODULE_CATALOG,
     subFeatureCatalog: SUB_FEATURE_CATALOG,
     roleSubFeatureCatalog: ROLE_SUB_FEATURE_CATALOG,
+    teacherDelegatableModules: TEACHER_DELEGATABLE_MODULES,
     portalModules: PORTAL_MODULES,
     defaultRoleModuleAccess: defaultRoleModuleAccess(),
   });

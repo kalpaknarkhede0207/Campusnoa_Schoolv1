@@ -28,7 +28,8 @@ interface StudentRow {
 }
 
 export default function StudentsPage() {
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
+  const showRfid = isFeatureEnabled('attendance', 'tab_att_rfid', true);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [classFilter, setClassFilter] = useState('All');
@@ -209,7 +210,7 @@ export default function StudentsPage() {
                 <th className="px-4 py-3">Student &amp; Roll No.</th>
                 <th className="px-4 py-3">Class / Sec</th>
                 <th className="px-4 py-3">Father &amp; Mobile</th>
-                <th className="px-4 py-3">RFID / Transport</th>
+                <th className="px-4 py-3">{showRfid ? 'RFID / Transport' : 'Transport'}</th>
                 <th className="px-4 py-3 text-right">Profile</th>
               </tr>
             </thead>
@@ -271,15 +272,19 @@ export default function StudentsPage() {
                       </a>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge variant={s.rfidCardNo ? 'success' : 'default'}>
-                        {s.rfidCardNo || 'Unassigned'}
-                      </Badge>
-                      {s.transportOpted && s.busRoute && (
-                        <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-1">
+                      {showRfid && (
+                        <Badge variant={s.rfidCardNo ? 'success' : 'default'}>
+                          {s.rfidCardNo || 'Unassigned'}
+                        </Badge>
+                      )}
+                      {s.transportOpted && s.busRoute ? (
+                        <p className={`text-[11px] text-slate-500 flex items-center gap-1 ${showRfid ? 'mt-1' : ''}`}>
                           <Bus className="w-3 h-3 text-slate-400" />
                           {s.busRoute.routeNumber} ({s.busStopName})
                         </p>
-                      )}
+                      ) : !showRfid ? (
+                        <span className="text-[11px] text-slate-400">Self / Parent drop</span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link

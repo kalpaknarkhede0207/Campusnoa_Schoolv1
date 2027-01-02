@@ -401,3 +401,61 @@ export const ROLE_SUB_FEATURE_CATALOG: Record<'TEACHER' | 'PARENT', Record<strin
     ],
   },
 };
+
+export interface DelegatableModuleItem {
+  key: string;
+  label: string;
+  description: string;
+  href: string;
+}
+
+export const TEACHER_DELEGATABLE_MODULES: DelegatableModuleItem[] = [
+  {
+    key: 'timetable',
+    label: 'Class Timetable Builder',
+    description: 'Let teachers create and update weekly class timetables on behalf of the Principal.',
+    href: '/teacher/timetable',
+  },
+  {
+    key: 'admissions',
+    label: 'Admissions & Enquiries',
+    description: 'Transfer enquiry follow-ups, call notes, and school visit tracking to teachers.',
+    href: '/dashboard/admissions',
+  },
+  {
+    key: 'circulars',
+    label: 'Publish Circulars & Notices',
+    description: 'Allow teachers to draft and publish school circulars and announcements.',
+    href: '/dashboard/communication',
+  },
+  {
+    key: 'gatePasses',
+    label: 'Gate Passes & Student Leaves',
+    description: 'Allow teachers to review and approve student leave and early gate pass requests.',
+    href: '/dashboard/operations/gate-passes',
+  },
+  {
+    key: 'certificates',
+    label: 'Bonafide & Study Certificates',
+    description: 'Allow teachers to prepare student certificates for Principal sign-off.',
+    href: '/dashboard/operations/certificates',
+  },
+  {
+    key: 'discipline',
+    label: 'Behavior & House Points',
+    description: 'Allow teachers to log merits, incidents, and update house standings.',
+    href: '/dashboard/discipline',
+  },
+  {
+    key: 'examSchedules',
+    label: 'Exam Date Sheets & Rooms',
+    description: 'Allow teachers to create term exam schedules and room seating plans.',
+    href: '/dashboard/exams/schedules',
+  },
+  {
+    key: 'eventGallery',
+    label: 'Event Gallery & Calendar',
+    description: 'Allow teachers to manage school event photos and academic calendar entries.',
+    href: '/dashboard/campus-life/gallery',
+  },
+];

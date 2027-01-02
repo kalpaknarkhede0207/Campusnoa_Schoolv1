@@ -13,6 +13,7 @@ export interface RoleNavItem {
   icon: React.ComponentType<{ className?: string }>;
   exact?: boolean;
   moduleKey?: string;
+  delegationKey?: string;
 }
 
 export function RoleShell({
@@ -26,7 +27,7 @@ export function RoleShell({
   navItems: RoleNavItem[];
   children: React.ReactNode;
 }) {
-  const { user, activeSchool, loading, logout, isModuleEnabled, getMenuLabel } = useAuth();
+  const { user, activeSchool, loading, logout, isModuleEnabled, isTeacherDelegated, getMenuLabel } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -50,7 +51,12 @@ export function RoleShell({
     );
   }
 
-  const visibleNav = navItems.filter((item) => isModuleEnabled(item.moduleKey, user.role));
+  const visibleNav = navItems.filter((item) => {
+    if (item.delegationKey && !isTeacherDelegated(item.delegationKey)) {
+      return false;
+    }
+    return isModuleEnabled(item.moduleKey, user.role);
+  });
   const bottomNav = visibleNav.slice(0, 4);
   const moreNav = visibleNav.slice(4);
   const matchedNavItem = navItems.find((item) =>

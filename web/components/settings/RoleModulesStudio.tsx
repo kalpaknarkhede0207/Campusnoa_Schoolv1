@@ -39,6 +39,13 @@ export interface StudioPortalModuleItem {
   route: string;
 }
 
+export interface StudioDelegatableItem {
+  key: string;
+  label: string;
+  description: string;
+  href: string;
+}
+
 export type RoleSubFeaturesState = Record<'TEACHER' | 'PARENT', Record<string, Record<string, boolean>>>;
 
 interface RoleModulesStudioProps {
@@ -46,17 +53,20 @@ interface RoleModulesStudioProps {
   moduleCatalog: StudioModuleItem[];
   subFeatureCatalog: Record<string, StudioSubFeatureItem[]>;
   roleSubFeatureCatalog: Record<'TEACHER' | 'PARENT', Record<string, StudioSubFeatureItem[]>>;
+  teacherDelegatableModules: StudioDelegatableItem[];
   portalModules: Record<'TEACHER' | 'PARENT', StudioPortalModuleItem[]>;
   licensedModules: Record<string, boolean>;
   enabledModules: Record<string, boolean>;
   enabledSubFeatures: Record<string, boolean>;
   roleModuleAccess: Record<string, Record<string, boolean>>;
   roleSubFeatures: RoleSubFeaturesState;
+  teacherDelegatedModules: Record<string, boolean>;
   allowPrincipalAttendanceMarking: boolean;
   onChangeEnabledModules: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   onChangeEnabledSubFeatures: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   onChangeRoleModuleAccess: React.Dispatch<React.SetStateAction<Record<string, Record<string, boolean>>>>;
   onChangeRoleSubFeatures: React.Dispatch<React.SetStateAction<RoleSubFeaturesState>>;
+  onChangeTeacherDelegatedModules: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   onTogglePrincipalAttendance: () => void;
 }
 
@@ -68,17 +78,20 @@ export function RoleModulesStudio({
   moduleCatalog,
   subFeatureCatalog,
   roleSubFeatureCatalog,
+  teacherDelegatableModules,
   portalModules,
   licensedModules,
   enabledModules,
   enabledSubFeatures,
   roleModuleAccess,
   roleSubFeatures,
+  teacherDelegatedModules,
   allowPrincipalAttendanceMarking,
   onChangeEnabledModules,
   onChangeEnabledSubFeatures,
   onChangeRoleModuleAccess,
   onChangeRoleSubFeatures,
+  onChangeTeacherDelegatedModules,
   onTogglePrincipalAttendance,
 }: RoleModulesStudioProps) {
   const [roleView, setRoleView] = useState<StudioRoleView>('PRINCIPAL');
@@ -471,6 +484,7 @@ export function RoleModulesStudio({
 
       {/* Teacher or Parent Role Grid */}
       {(roleView === 'TEACHER' || roleView === 'PARENT') && (
+        <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {(portalModules[roleView] || [])
             .filter((mod) => {
@@ -596,6 +610,42 @@ export function RoleModulesStudio({
                 </Card>
               );
             })}
+        </div>
+
+        {roleView === 'TEACHER' && teacherDelegatableModules.length > 0 && (
+          <Card className="p-4 sm:p-5 space-y-3 border border-[#0A66C2]/25 bg-white">
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h3 className="text-sm font-bold text-[#0B2545]">
+                  Delegated Principal Tasks (Transfer to Teacher App)
+                </h3>
+                <p className="text-xs text-[#52627A] mt-0.5">
+                  Hand over selected Principal tasks to teachers when needed — each task appears automatically in the Teacher Portal sidebar.
+                </p>
+              </div>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#0A66C2] border border-blue-200">
+                {teacherDelegatableModules.filter((d) => teacherDelegatedModules[d.key] === true).length} / {teacherDelegatableModules.length} delegated
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {teacherDelegatableModules.map((item) => {
+                const isOn = teacherDelegatedModules[item.key] === true;
+                return renderToggleRow({
+                  key: `delegate-${item.key}`,
+                  label: item.label,
+                  description: item.description,
+                  checked: isOn,
+                  disabled: !canEdit,
+                  onClick: () =>
+                    onChangeTeacherDelegatedModules((prev) => ({
+                      ...prev,
+                      [item.key]: !isOn,
+                    })),
+                });
+              })}
+            </div>
+          </Card>
+        )}
         </div>
       )}
     </div>

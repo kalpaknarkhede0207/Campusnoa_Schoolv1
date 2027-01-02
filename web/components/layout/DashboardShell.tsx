@@ -84,24 +84,39 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
 
 const ADMIN_ROLES = ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT'];
 
+const DELEGATED_ROUTE_MAP: Array<{ prefix: string; key: string }> = [
+  { prefix: '/dashboard/admissions', key: 'admissions' },
+  { prefix: '/dashboard/communication', key: 'circulars' },
+  { prefix: '/dashboard/operations/gate-passes', key: 'gatePasses' },
+  { prefix: '/dashboard/operations/certificates', key: 'certificates' },
+  { prefix: '/dashboard/discipline', key: 'discipline' },
+  { prefix: '/dashboard/exams/schedules', key: 'examSchedules' },
+  { prefix: '/dashboard/campus-life/gallery', key: 'eventGallery' },
+];
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const { user, activeSchool, loading, logout, isModuleEnabled, getMenuLabel } = useAuth();
+  const { user, activeSchool, loading, logout, isModuleEnabled, isTeacherDelegated, getMenuLabel } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
 
+  const delegatedMatch = DELEGATED_ROUTE_MAP.find((r) => pathname.startsWith(r.prefix));
+  const isAllowedDelegatedTeacher = Boolean(
+    user?.role === 'TEACHER' && delegatedMatch && isTeacherDelegated(delegatedMatch.key)
+  );
+
   useEffect(() => {
     if (!loading) {
       if (!user) {
         router.replace('/login');
-      } else if (!ADMIN_ROLES.includes(user.role)) {
+      } else if (!ADMIN_ROLES.includes(user.role) && !isAllowedDelegatedTeacher) {
         router.replace(getHomePathForRole(user.role));
       }
     }
-  }, [loading, user, router]);
+  }, [loading, user, router, isAllowedDelegatedTeacher]);
 
-  if (loading || !user || !ADMIN_ROLES.includes(user.role)) {
+  if (loading || !user || (!ADMIN_ROLES.includes(user.role) && !isAllowedDelegatedTeacher)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f3f5f8]">
         <p className="text-xs font-medium text-slate-500">Loading workspace...</p>

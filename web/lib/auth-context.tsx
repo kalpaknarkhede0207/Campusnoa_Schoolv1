@@ -53,6 +53,7 @@ export interface SchoolTemplateConfig {
   enabledClasses?: string[];
   roleModuleAccess?: Record<string, Record<string, boolean>>;
   roleSubFeatures?: Record<'TEACHER' | 'PARENT', Record<string, Record<string, boolean>>>;
+  teacherDelegatedModules?: Record<string, boolean>;
   upiId?: string;
   upiPayeeName?: string;
   [key: string]: unknown;
@@ -135,6 +136,7 @@ interface AuthContextValue {
     featureKey: string,
     options?: { schoolModuleKey?: string; schoolFeatureKey?: string; defaultValue?: boolean }
   ) => boolean;
+  isTeacherDelegated: (delegationKey: string) => boolean;
   isModuleLicensed: (moduleKey?: string) => boolean;
   isRoleEnabledInApp: (role: string) => boolean;
   getLabel: (key: string, fallback: string) => string;
@@ -351,6 +353,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [activeSchool, isModuleEnabled, isFeatureEnabled]
   );
 
+  const isTeacherDelegated = useCallback(
+    (delegationKey: string) => {
+      const delegated = activeSchool?.templateConfig?.teacherDelegatedModules;
+      if (delegated && typeof delegated === 'object' && delegated[delegationKey] === true) {
+        return true;
+      }
+      return false;
+    },
+    [activeSchool]
+  );
+
   const getLabel = useCallback(
     (key: string, fallback: string) => {
       const cfg = activeSchool?.templateConfig;
@@ -385,6 +398,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isModuleEnabled,
         isFeatureEnabled,
         isRoleFeatureEnabled,
+        isTeacherDelegated,
         isModuleLicensed,
         isRoleEnabledInApp,
         getLabel,

@@ -4,10 +4,19 @@ import { prisma } from '../config/database';
 import { SCHOOL_CLASSES, schoolClassSchema } from '../config/constants';
 import { nextCounter } from '../utils/counters';
 import { authenticate, authorize, AuthenticatedRequest, resolveTenant } from '../middleware/auth';
+import { authorizeOrDelegated } from '../middleware/delegation';
 import { HttpError } from '../middleware/errorHandler';
 
 const router = Router();
-router.use(authenticate, resolveTenant, authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT'));
+router.use(authenticate, resolveTenant, (req: AuthenticatedRequest, res, next) => {
+  if (req.path.startsWith('/inquiries')) {
+    return authorizeOrDelegated('admissions', 'SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT')(req, res, next);
+  }
+  if (req.path.startsWith('/discipline')) {
+    return authorizeOrDelegated('discipline', 'SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT')(req, res, next);
+  }
+  return authorize('SUPER_ADMIN', 'SCHOOL_ADMIN', 'ACCOUNTANT')(req, res, next);
+});
 
 // Morning 60s Principal Brief
 router.get('/morning-brief', async (req: AuthenticatedRequest, res) => {

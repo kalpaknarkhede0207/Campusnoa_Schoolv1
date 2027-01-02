@@ -27,6 +27,7 @@ interface StudentDetail {
   motherName: string;
   address: string;
   rfidCardNo?: string;
+  photoUrl?: string | null;
   busStopName?: string;
   busRoute?: { routeNumber: string; routeName: string; busNumber: string };
   attendances: { id: string; date: string; status: string; markedVia: string }[];
@@ -38,7 +39,8 @@ const DOC_TYPES = ['BIRTH_CERT', 'AADHAAR', 'APAAR_CARD', 'PREV_TC', 'PHOTO', 'C
 
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { activeSchool } = useAuth();
+  const { activeSchool, isFeatureEnabled } = useAuth();
+  const showRfid = isFeatureEnabled('attendance', 'tab_att_rfid', true);
   const [student, setStudent] = useState<StudentDetail | null>(null);
   const [docs, setDocs] = useState<{ docType: string; status: string; docNumber?: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,11 +119,20 @@ export default function StudentDetailPage() {
               <span className="font-semibold uppercase text-slate-800">{activeSchool?.name}</span>
               <span>{activeSchool?.session}</span>
             </div>
-            <div className="mt-4 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-md bg-slate-100 border border-slate-300 flex items-center justify-center font-bold text-slate-700">
-                {student.firstName.charAt(0)}
+            <div className="mt-4 flex items-center gap-3.5">
+              <div className="w-20 h-20 rounded-[12px] overflow-hidden bg-[#F2F6F9] border-2 border-slate-200 flex items-center justify-center font-bold text-xl text-[#0B2545] shrink-0">
+                {student.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={student.photoUrl}
+                    alt={`${student.firstName} ${student.lastName}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  `${student.firstName.charAt(0)}${student.lastName.charAt(0) || ''}`.toUpperCase()
+                )}
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900">
                   {student.firstName} {student.lastName}
                 </h3>
@@ -146,11 +157,30 @@ export default function StudentDetailPage() {
                 <span className="text-slate-500">House</span>
                 <span className="font-medium">{student.house || '-'}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">RFID Tag</span>
-                <span className="font-mono">{student.rfidCardNo || 'Unassigned'}</span>
-              </div>
+              {showRfid && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">RFID Tag</span>
+                  <span className="font-mono">{student.rfidCardNo || 'Unassigned'}</span>
+                </div>
+              )}
             </div>
+            {(activeSchool?.stampUrl || activeSchool?.principalSignatureUrl) && (
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-end justify-end gap-3">
+                {activeSchool?.stampUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={activeSchool.stampUrl} alt="School Stamp" className="h-10 w-10 object-contain opacity-85" />
+                )}
+                <div className="text-center">
+                  {activeSchool?.principalSignatureUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={activeSchool.principalSignatureUrl} alt="Principal Signature" className="h-8 object-contain mx-auto" />
+                  )}
+                  <p className="text-[9px] font-semibold text-[#52627A] border-t border-slate-300 pt-0.5 mt-0.5">
+                    Principal Signature
+                  </p>
+                </div>
+              </div>
+            )}
           </Card>
 
           <Card className="p-5">

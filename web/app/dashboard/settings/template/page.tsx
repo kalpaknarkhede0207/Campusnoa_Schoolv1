@@ -30,6 +30,7 @@ import { CampusNoaLogo } from '@/components/ui/CampusNoaLogo';
 import {
   RoleModulesStudio,
   RoleSubFeaturesState,
+  StudioDelegatableItem,
 } from '@/components/settings/RoleModulesStudio';
 import {
   DEFAULT_FEE_REMINDER_TEMPLATE,
@@ -219,6 +220,8 @@ export default function TemplateStudioPage() {
     TEACHER: {},
     PARENT: {},
   });
+  const [teacherDelegatableModules, setTeacherDelegatableModules] = useState<StudioDelegatableItem[]>([]);
+  const [teacherDelegatedModules, setTeacherDelegatedModules] = useState<Record<string, boolean>>({});
   const [reminderEnabled, setReminderEnabled] = useState(true);
   const [daysBeforeDue, setDaysBeforeDue] = useState(7);
   const [remindOnDueDate, setRemindOnDueDate] = useState(true);
@@ -239,6 +242,7 @@ export default function TemplateStudioPage() {
       moduleCatalog: ModuleCatalogItem[];
       subFeatureCatalog?: Record<string, SubFeatureItem[]>;
       roleSubFeatureCatalog?: Record<'TEACHER' | 'PARENT', Record<string, SubFeatureItem[]>>;
+      teacherDelegatableModules?: StudioDelegatableItem[];
       portalModules?: Record<string, PortalModuleItem[]>;
     }>('/schools/presets')
       .then((res) => {
@@ -247,6 +251,7 @@ export default function TemplateStudioPage() {
         setModuleCatalog(res.moduleCatalog);
         if (res.subFeatureCatalog) setSubFeatureCatalog(res.subFeatureCatalog);
         if (res.roleSubFeatureCatalog) setRoleSubFeatureCatalog(res.roleSubFeatureCatalog);
+        if (res.teacherDelegatableModules) setTeacherDelegatableModules(res.teacherDelegatableModules);
         if (res.portalModules) setPortalModules(res.portalModules);
       })
       .catch(() => {});
@@ -371,6 +376,12 @@ export default function TemplateStudioPage() {
       TEACHER: savedRoleSubs.TEACHER && typeof savedRoleSubs.TEACHER === 'object' ? { ...savedRoleSubs.TEACHER } : {},
       PARENT: savedRoleSubs.PARENT && typeof savedRoleSubs.PARENT === 'object' ? { ...savedRoleSubs.PARENT } : {},
     });
+
+    const savedDelegated =
+      cfg.teacherDelegatedModules && typeof cfg.teacherDelegatedModules === 'object'
+        ? { ...cfg.teacherDelegatedModules }
+        : {};
+    setTeacherDelegatedModules(savedDelegated);
   }, [activeSchool, moduleCatalog, portalModules]);
 
   const groupedModules = useMemo(() => {
@@ -585,6 +596,7 @@ export default function TemplateStudioPage() {
             },
             roleModuleAccess,
             roleSubFeatures,
+            teacherDelegatedModules,
           },
         }),
       });
@@ -1085,6 +1097,7 @@ export default function TemplateStudioPage() {
                 moduleCatalog={moduleCatalog}
                 subFeatureCatalog={subFeatureCatalog}
                 roleSubFeatureCatalog={roleSubFeatureCatalog}
+                teacherDelegatableModules={teacherDelegatableModules}
                 portalModules={{
                   TEACHER: portalModules.TEACHER || [],
                   PARENT: portalModules.PARENT || [],
@@ -1094,11 +1107,13 @@ export default function TemplateStudioPage() {
                 enabledSubFeatures={enabledSubFeatures}
                 roleModuleAccess={roleModuleAccess}
                 roleSubFeatures={roleSubFeatures}
+                teacherDelegatedModules={teacherDelegatedModules}
                 allowPrincipalAttendanceMarking={allowPrincipalAttendanceMarking}
                 onChangeEnabledModules={setEnabledModules}
                 onChangeEnabledSubFeatures={setEnabledSubFeatures}
                 onChangeRoleModuleAccess={setRoleModuleAccess}
                 onChangeRoleSubFeatures={setRoleSubFeatures}
+                onChangeTeacherDelegatedModules={setTeacherDelegatedModules}
                 onTogglePrincipalAttendance={() => setAllowPrincipalAttendanceMarking((prev) => !prev)}
               />
 
